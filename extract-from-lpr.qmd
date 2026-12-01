@@ -213,6 +213,21 @@ If `read_register("uaf_adm")` cannot find the register, your project was not
 given the open-contact tables. DST lists them as `UAF_ADM` and `UAF_DIAG`, and
 you can ask DST to add them to your delivery.
 
+Sundhedsdatastyrelsen's rule is that a contact moves from the open tables to
+`lpr_adm` in the year it ends, so the two should not share a contact. That
+DST's copy follows the rule is not documented, so check it. The key below is
+Sundhedsdatastyrelsen's key for a contact ([Understand
+LPR](understand-lpr.qmd#lpr2-open-contacts)), and the count should be 0:
+
+```r
+uaf_adm %>%
+  filter(year == !!uaf_last_year) %>%
+  semi_join(lpr_adm, by = c("pnr", "c_sgh", "c_afd", "c_pattype",
+                            "d_inddto", "v_indtime", "v_indminut")) %>%
+  count() %>%
+  collect()
+```
+
 ### Step 2: LPR3 {#step-2-lpr3}
 
 `lpr_a_kontakt` + `lpr_a_diagnose`, from early 2019 onwards. Same shape,
@@ -599,10 +614,16 @@ get_lpr_diagnoses <- function(pnr_vector, icd_codes = NULL, diagtypes = c("A", "
     }
   }
   if (open_contacts) {
-    uaf_adm  <- uaf_adm %>% rename_with(tolower)                     # LPR2 somatic contacts still open
-    uaf_diag <- read_register("uaf_diag") %>% rename_with(tolower)   # their diagnoses
-    uaf_last_year <- uaf_adm %>% summarise(last_year = max(year, na.rm = TRUE)) %>%
-      collect() %>% pull(last_year)                                   # last year of the open tables
+    uaf_adm  <- uaf_adm  %>% rename_with(tolower)                    # LPR2 somatic contacts still open
+    uaf_diag <- uaf_diag %>% rename_with(tolower)                    # their diagnoses
+    uaf_years <- uaf_adm %>% distinct(year) %>% collect() %>% pull(year)
+    # One year value can mean the column labels the delivery, not the year, and
+    # then every yearly table would be stacked (step 1 above)
+    if (length(uaf_years) == 1) {
+      warning("uaf_adm has a single value of year. Check that it is split by year ",
+              "(Extract from LPR, step 1), or open contacts may be counted twice.")
+    }
+    uaf_last_year <- max(uaf_years, na.rm = TRUE)                    # last year of the open tables
   }
   # Some deliveries rename the psychiatric keys (v_cpr, k_recnum, v_recnum).
   # any_of() renames them if they are there and does nothing if they are not.
