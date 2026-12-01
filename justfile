@@ -108,8 +108,8 @@ build-readme:
 
 # Generate a Quarto include file with the contributors
 build-contributors:
-  sh ./tools/get-contributors.sh steno-aarhus/registers-guide > includes/_contributors.qmd
-  Rscript tools/build-contributors-list.R steno-aarhus/registers-guide includes/_contributors-list.qmd
+  sh ./tools/get-contributors.sh register-guide/registers-guide > includes/_contributors.qmd
+  Rscript tools/build-contributors-list.R register-guide/registers-guide includes/_contributors-list.qmd
 
 # Build the website using Quarto
 build-website:

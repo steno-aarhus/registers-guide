@@ -7,15 +7,15 @@
 <!-- TODO: uncomment when we use releases -->
 
 <!-- [![GitHub
-Release](https://img.shields.io/github/v/release/steno-aarhus/registers-guide.svg)](https://github.com/steno-aarhus/registers-guide/releases/latest) -->
+Release](https://img.shields.io/github/v/release/register-guide/registers-guide.svg)](https://github.com/register-guide/registers-guide/releases/latest) -->
 
 [![Copier](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/copier-org/copier/master/img/badge/badge-grayscale-inverted-border-teal.json?raw=true.svg)](https://github.com/copier-org/copier)
 [![GitHub
-License](https://img.shields.io/github/license/steno-aarhus/registers-guide.svg)](https://github.com/steno-aarhus/registers-guide/blob/main/LICENSE.md)
+License](https://img.shields.io/github/license/register-guide/registers-guide.svg)](https://github.com/register-guide/registers-guide/blob/main/LICENSE.md)
 [![Build
-website](https://github.com/steno-aarhus/registers-guide/actions/workflows/build-website.yml/badge.svg)](https://github.com/steno-aarhus/registers-guide/actions/workflows/build-website.yml)
+website](https://github.com/register-guide/registers-guide/actions/workflows/build-website.yml/badge.svg)](https://github.com/register-guide/registers-guide/actions/workflows/build-website.yml)
 [![pre-commit.ci
-status](https://results.pre-commit.ci/badge/github/steno-aarhus/registers-guide/main.svg)](https://results.pre-commit.ci/latest/github/steno-aarhus/registers-guide/main)
+status](https://results.pre-commit.ci/badge/github/register-guide/registers-guide/main.svg)](https://results.pre-commit.ci/latest/github/register-guide/registers-guide/main)
 [![lifecycle](https://lifecycle.r-lib.org/articles/figures/lifecycle-experimental.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 [![Project Status: WIP – Initial development is in progress, but there
 has not yet been a stable, usable release suitable for the
