@@ -86,7 +86,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-1cdf8d3c48d834530773a0cab8be7da6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-09f8af1e44e4ef4f394a74dca0ee9d58.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -690,7 +690,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>Use this page when your outcome is a cost: healthcare costs, lost earnings or both, summed per person over follow-up. It covers the analysis side: what to estimate, how to describe costs, which models fit them, how to handle censoring and uncertainty, and how to bring costs to one price year. Where the cost of each hospital contact, prescription or service comes from is in <a href="./healthcare-costs.html">Healthcare costs</a>.</p>
-<p>You start from an analysis dataset with one row per person: the summed cost in DKK (Danish kroner) over follow-up, follow-up time, exposure and covariates (<a href="./data-manipulation.html">Phase 12</a>). Bring each year’s costs to one price year and discount them before you sum them per person (<a href="#price-year">Prices</a>, <a href="#discounting">Discounting</a>). You end with mean costs per group and an excess cost with a confidence interval.</p>
+<p>You start from an analysis dataset with one row per person: the summed cost in DKK (Danish kroner) over follow-up, follow-up time, exposure and covariates. <a href="./healthcare-costs.html#cost-per-person">Healthcare costs</a> shows how to build the cost column from the registers. Each year’s costs are brought to one price year and discounted before they are summed per person (<a href="#price-year">Prices</a>, <a href="#discounting">Discounting</a>), so read those two sections before you build it. The other columns come from <a href="./data-manipulation.html">Phase 12</a>. You end with mean costs per group and an excess cost with a confidence interval.</p>
 <div class="callout callout-style-simple callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -775,7 +775,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="models" class="level2">
 <h2 class="anchored" data-anchor-id="models">Choosing a model</h2>
 <p>For the crude comparison in a large cohort you need no model. Mihaylova et al.&nbsp;recommend simple methods “in large samples where the near-normality of sample means is assured” (<a href="https://doi.org/10.1002/hec.1653">Mihaylova et al. 2011</a>), such as a difference in means with a normal-based confidence interval, and Barber and Thompson recommend the bootstrap as a check (<a href="https://doi.org/10.1002/1097-0258%2820001215%2919:23%3C3219::AID-SIM623%3E3.0.CO;2-P">Barber &amp; Thompson 2000</a>).</p>
-<p>When you adjust or standardise, use the two-part model below: costs are skewed and many people have none, and it handles both. The two fold-outs after it explain how to choose the GLM (generalised linear model) family for its second part, and why taking the log of the costs is not the way round the skewness.</p>
+<p>When you adjust or standardise and many people have no cost, the two-part model below is the default: it handles both the zeros and the skew. It is not the only valid choice. In a large cohort, linear regression on the raw costs also estimates the mean, and Mihaylova et al.&nbsp;note that it is unclear what share of zeros makes a two-part model worth it (<a href="https://doi.org/10.1002/hec.1653">Mihaylova et al. 2011</a>). The two fold-outs after it explain how to choose the GLM (generalised linear model) family for its second part, and why taking the log of the costs is not the way round the skewness.</p>
 <section id="two-part" class="level3">
 <h3 class="anchored" data-anchor-id="two-part">Two-part model for costs with many zeros</h3>
 <p>When many people have no cost, a two-part model fits the zeros and the positive costs separately (<a href="https://doi.org/10.1177/1536867X1501500102">Belotti et al. 2015</a>):</p>
@@ -819,7 +819,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>A generalised linear model with a log link models the mean cost on the DKK scale directly: the predicted mean is exp(xβ), with no smearing factor. <code>exp()</code> of a coefficient is a ratio of mean costs. A difference in DKK comes from standardisation, as in the <a href="#two-part">two-part model</a> above.</p>
+<p>A generalised linear model with a log link models the mean cost on the DKK scale directly: the predicted mean is exp(xβ), with no smearing factor. <code>exp()</code> of a coefficient is a ratio of mean costs among people with any cost, because part 2 only models them. A difference in DKK comes from standardisation, as in the <a href="#two-part">two-part model</a> above.</p>
 <p>The variance function (the GLM family) says how the variance grows with the mean. The estimate of the mean is usually robust to a wrong variance function, but the precision is not (<a href="https://doi.org/10.1002/hec.1653">Mihaylova et al. 2011</a>). Manning and Mullahy write the variance as a power of the mean, var(y | x) proportional to E(y | x)^λ, and propose a Park-type test to estimate λ: regress the log of the squared raw-scale residual on the log of the predicted mean, and read off the slope (<a href="https://doi.org/10.1016/S0167-6296%2801%2900086-8">Manning &amp; Mullahy 2001</a>, who call it a modified Park test).</p>
 <table class="caption-top table">
 <colgroup>
@@ -907,7 +907,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="callout-body-container callout-body">
 <p>The average of the observed costs, over everyone or over the uncensored cases only, “can be severely biased, and the standard survival analysis techniques are not applicable” (<a href="https://doi.org/10.2307/2533947">Lin et al.&nbsp;1997</a>). Kaplan-Meier with cost in place of time fails because the cost accumulated up to censoring is not independent of the cost up to death (<a href="https://doi.org/10.2147/CEOR.S31552">Wijeysundera et al. 2012</a>). Two estimators were developed for this:</p>
 <ul>
-<li><strong>Lin et al.&nbsp;1997</strong> split follow-up into intervals, take the mean cost in each interval among those alive at its start, and weight it by the Kaplan-Meier probability of being alive at the start. The estimator is consistent only if censoring happens at the interval boundaries (<a href="https://doi.org/10.2307/2533947">Lin et al. 1997</a>).</li>
+<li><strong>Lin et al.&nbsp;1997</strong> split follow-up into intervals, take the mean cost in each interval among those alive at its start, and weight it by the Kaplan-Meier probability of being alive at the start. The estimator is consistent if censoring happens at the interval boundaries, and the authors find the bias small when it does not (<a href="https://doi.org/10.2307/2533947">Lin et al. 1997</a>).</li>
 <li><strong>Bang &amp; Tsiatis 2000</strong> weight each person with complete follow-up by the inverse of the probability of remaining uncensored, which allows censoring at any time (<a href="https://doi.org/10.1093/biomet/87.2.329">Bang &amp; Tsiatis 2000</a>). The partitioned version also uses the costs a censored person had in the periods before censoring. It needs cost per period, which register data give (<a href="https://doi.org/10.2147/CEOR.S31552">Wijeysundera et al. 2012</a>).</li>
 </ul>
 <p>Wijeysundera et al.&nbsp;give a worked example for readers without an advanced statistical background, cite simulations in which the simple weighted estimator became unstable with more than 50% censoring, and describe phase-based costing as an alternative when censoring is heavy (<a href="https://doi.org/10.2147/CEOR.S31552">Wijeysundera et al.&nbsp;2012</a>).</p>
