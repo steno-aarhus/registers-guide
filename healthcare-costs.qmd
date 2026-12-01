@@ -145,14 +145,21 @@ section 3).
   years to one price year before you sum or compare across years, and use the
   tariff year as the year you convert from ([how](analysing-costs.qmd#price-year)).
 
-There are two consistent ways to choose rows. The first is one tariff system:
-take one file and its three activity years. The prices compare across those
-years, but you get three years at most. The second is each year's own tariffs:
-take each activity year from the file with the same tariff year
-(`aktivitetsaar` equal to the year in the file name). There are no files for
-tariff years 2019 and 2020, so take those two activity years from the 2021
-file. The second way follows from how DST builds the files; it is not a DST
-recommendation.
+Use each year's own tariffs: take each activity year from the file with the
+same tariff year (`aktivitetsaar` equal to the year in the file name, which
+fastreg gives you as `year`). There are no files for tariff years 2019 and
+2020, so take those two activity years from the 2021 file. This follows from
+how DST builds the files; it is not a DST recommendation. The [recipe
+below](#cost-per-person) does this.
+
+<details>
+<summary>The other consistent way: one tariff system</summary>
+
+Take one file and its three activity years. The prices then compare across
+those years without a price index, but you get three years at most, so it only
+fits a study whose costs all fall within three years.
+
+</details>
 
 ## Price per contact or per hospital course: use one, not both {#drg-price-level}
 
@@ -227,6 +234,61 @@ ones "i det nye DRG" (in the new DRG), in `DRG_KONTAKTER` and `DRG_SGHFORLOB`
 DRGPSYK_HEL](https://www.dst.dk/extranet/ForskningVariabellister/Registerhistorik/DRGPSYK_HEL.html),
 15 January 2024). The two statements do not agree. Tabulate `speciale` (the department's
 specialty) in your own delivery before you assume that psychiatric contacts are present or absent.
+
+## From the registers to a cost per person {#cost-per-person}
+
+The recipe below takes the hospital courses in `DRG_SGHFORLOB` (the [course
+price](#drg-price-level)), with each activity year priced in its own tariff
+year (see [above](#drg-tariff-year)). It keeps the courses that ended during
+each person's follow-up, brings the prices to one price year and sums them
+per person. A course counts in the year it ended, as `aktivitetsaar` does.
+This is somatic hospital care only: add the other sources the same way, with
+their gaps in mind ([where costs come from](#sources)). If your follow-up is
+longer than a year, discount each course before the sum
+([Discounting](analysing-costs.qmd#discounting)).
+
+```r
+library(fastreg) # read_register()
+library(dplyr)
+library(readr)   # read_csv()
+
+# cohort: one row per person with pnr, index_date and censor_date (the end of
+# follow-up, as on Link your extracts)
+# price_index: one row per year with the columns year and index, taken from
+# StatBank PRIS8 or the Danish Regions' health price index (see Analysing costs)
+price_index <- read_csv("path/to/price_index.csv")
+PRICE_YEAR  <- 2024                                  # the price year you report in
+base_index  <- price_index$index[price_index$year == PRICE_YEAR]
+
+courses <- read_register("drg_sghforlob") %>%
+  rename_with(tolower) %>%
+  # year is the tariff year (the year in the file name). Keep each activity year
+  # from the file with the same tariff year; 2019 and 2020 come from the 2021 file
+  filter(year == aktivitetsaar | (aktivitetsaar %in% c(2019, 2020) & year == 2021)) %>%
+  semi_join(cohort %>% select(pnr), by = "pnr", copy = TRUE) %>%
+  select(pnr, tariff_year = year, course_end = udtidspunkt_drgsghf,
+         cost = totalpris_drgsghf) %>%
+  collect() %>%
+  mutate(course_end = as.Date(course_end))          # datetime -> date, now in R
+
+hospital_cost <- courses %>%
+  inner_join(cohort %>% select(pnr, index_date, censor_date), by = "pnr") %>%
+  filter(course_end > index_date, course_end <= censor_date) %>%   # ended during follow-up
+  left_join(price_index, by = c("tariff_year" = "year")) %>%
+  mutate(cost = cost * base_index / index) %>%      # from tariff-year prices to PRICE_YEAR prices
+  group_by(pnr) %>%
+  summarise(hospital_cost = sum(cost), .groups = "drop")
+
+# A person with no course during follow-up has a cost of 0, not a missing value
+cohort <- cohort %>%
+  left_join(hospital_cost, by = "pnr") %>%
+  mutate(hospital_cost = coalesce(hospital_cost, 0))
+```
+
+Check before you go on: count the courses per `tariff_year` (each activity
+year should come from one file only), and look at `price_index` for every
+`tariff_year` you have, since a year missing from it gives a missing cost.
+How to analyse the result is on [Analysing costs](analysing-costs.qmd).
 
 ## See also
 
