@@ -79,9 +79,6 @@ TO <- as.Date("2023-12-31")
 # Pages that are not run, and why. Keep this list short and honest: every
 # entry here is a page the about page should name as an exception.
 SKIP_PAGES <- c(
-  "analysing-costs.qmd" = "no cost data in fiktive: no DRG tables, and sssy has too few services for a cost per person; the method was tested on data simulated in R",
-  "family-links.qmd" = "fiktive cannot make FTBARN (adoption markers) yet",
-  "healthcare-costs.qmd" = "fiktive cannot make the DRG tables (drg_sghforlob) yet",
   "hospital-medication.qmd" = "fiktive has no hospital medication register (SMR)",
   "darter-index.qmd" = "DARTER only: paths and registers of the DARTER project",
   "darter-pitfalls.qmd" = "DARTER only: paths and registers of the DARTER project",
@@ -119,9 +116,14 @@ PAGE_TIMEOUT <- 600
 # fastreg reads a register as a dataset partitioned by year=YYYY, like the
 # converted DST deliveries. fiktive's tables have no year column, so the year of
 # the row's first date column is used (rows without a date go in the last
-# year of the window).
+# year of the window). DST delivers the DRG tables one file per tariff year,
+# which for 2021 on is the activity year, so those use aktivitetsaar.
 add_year <- function(tbl) {
   if ("year" %in% names(tbl)) return(tbl)
+  if ("aktivitetsaar" %in% names(tbl)) {
+    tbl$year <- as.integer(tbl$aktivitetsaar)
+    return(tbl)
+  }
   date_cols <- names(tbl)[vapply(tbl, inherits, logical(1), what = "Date")]
   year <- if (length(date_cols)) as.integer(format(tbl[[date_cols[1]]], "%Y")) else NA_integer_
   year[is.na(year)] <- as.integer(format(TO, "%Y"))
