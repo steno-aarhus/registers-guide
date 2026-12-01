@@ -135,7 +135,9 @@
 
 **Joins to other registers:**
 
-- `pnr` joins to **BEF** (many-to-one).
+- `cpr_barn` joins to **BEF** (many-to-one).
+- `cpr_moder` joins to **BEF** (many-to-one).
+- `cpr_fader` joins to **BEF** (many-to-one).
 
 <details>
 <summary>Value sets for the coded columns (1)</summary>
