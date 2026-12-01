@@ -963,8 +963,8 @@ Many ATC conditions at once: <code>regmorbidity::mb_extract_medication_batch()</
 <tbody>
 <tr class="odd">
 <td>All codes have the same length</td>
-<td><code>substr()</code> + <code>%in%</code></td>
-<td>Faster, and easy to read</td>
+<td><code>substr()</code> + <code>semi_join()</code></td>
+<td>Easy to read</td>
 </tr>
 <tr class="even">
 <td>Codes have different lengths</td>
@@ -973,16 +973,17 @@ Many ATC conditions at once: <code>regmorbidity::mb_extract_medication_batch()</
 </tr>
 </tbody>
 </table>
-<p><strong>All codes the same length.</strong> Cut <code>atc</code> down to that length, then check whether the result is on your list:</p>
+<p><strong>All codes the same length.</strong> Cut <code>atc</code> down to that length, then keep the rows whose result is on your list. <code>semi_join()</code> does the “is it on my list” part. <code>filter(substr(atc, 1, 3) %in% my_codes)</code> reads more naturally, but on <code>read_register()</code> from fastreg 0.14.1, the version on CRAN, <code>%in%</code> on a text column stops with the error “filter pushdown … not supported yet” (see <a href="./extract-from-lpr.html#before-you-run">Extract from LPR</a>):</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># filter, select, collect</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Four drug groups, all three characters long</span></span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>my_codes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"A10"</span>, <span class="st">"C09"</span>, <span class="st">"N02"</span>, <span class="st">"M01"</span>)</span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>lmdb <span class="sc">%&gt;%</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">substr</span>(atc, <span class="dv">1</span>, <span class="dv">3</span>) <span class="sc">%in%</span> <span class="sc">!!</span>my_codes) <span class="sc">%&gt;%</span> <span class="co"># keep the first 3 characters, look them up</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, atc, eksd) <span class="sc">%&gt;%</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">atc3 =</span> <span class="fu">substr</span>(atc, <span class="dv">1</span>, <span class="dv">3</span>)) <span class="sc">%&gt;%</span>                              <span class="co"># the first 3 characters</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">atc3 =</span> my_codes), <span class="at">by =</span> <span class="st">"atc3"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="co"># keep those on your list</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, atc, eksd) <span class="sc">%&gt;%</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>substr(atc, 1, 3)</code> means “the first three characters of <code>atc</code>”. Change the <code>3</code> to match your codes: use <code>1, 5</code> for five-character codes such as <code>A10BA</code>.</p>
 <p><strong>Codes of different lengths.</strong> One <code>substr()</code> cannot serve <code>N02</code> and <code>A10BA</code> at the same time, because they need different cut lengths. Use <code>grepl()</code> instead, which matches whatever you give it:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>lmdb <span class="sc">%&gt;%</span></span>
@@ -995,7 +996,7 @@ Many ATC conditions at once: <code>regmorbidity::mb_extract_medication_batch()</
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>In doubt? Use <code>grepl()</code>.</strong> It works for every code length, so it is never wrong. <code>substr()</code> + <code>%in%</code> was about twice as fast on a twenty-million-row test, which is worth having when you fetch many drug groups at once, but a correct slow filter beats a fast broken one.</p>
+<p><strong>In doubt? Use <code>grepl()</code>.</strong> It works for every code length and every fastreg version, so it is never wrong.</p>
 </div>
 </div>
 </div>
