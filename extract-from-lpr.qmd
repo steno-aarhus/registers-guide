@@ -156,7 +156,9 @@ lpr_diag <- read_register("lpr_diag") %>% rename_with(tolower)
 
 lpr2_dm <- lpr_adm %>%
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>%   # ONLY your cohort. OMIT this line if you want the WHOLE population
-  select(pnr, recnum, c_pattype, date_contact = d_inddto, date_end = d_uddto) %>%  # d_inddto is RENAMED to date_contact (see below); c_pattype and d_uddto are for a sensitivity analysis in step 4
+  # d_inddto is RENAMED to date_contact (see below); c_pattype and d_uddto
+  # are kept for the sensitivity analyses in step 4
+  select(pnr, recnum, c_pattype, date_contact = d_inddto, date_end = d_uddto) %>%
   inner_join(
     lpr_diag %>%                                    # diagnosis register: has recnum + ICD code, but neither pnr nor date
       semi_join(tibble(c_diagtype = c("A", "B")),   # A + B = action/secondary diagnoses; add "G" if you also want underlying conditions
@@ -193,7 +195,9 @@ uaf_last_year <- uaf_adm %>%                        # the last year of the open 
 lpr2_open_dm <- uaf_adm %>%
   filter(year == !!uaf_last_year) %>%               # ONLY the last year: the contacts still open when DST took its copy
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>%
-  select(pnr, recnum, c_pattype, date_contact = d_inddto, date_end = d_uddto) %>%  # d_inddto = the date the contact started; d_uddto is empty, the contact has not ended
+  # d_inddto = the date the contact started; d_uddto is empty, the contact
+  # has not ended
+  select(pnr, recnum, c_pattype, date_contact = d_inddto, date_end = d_uddto) %>%
   inner_join(
     uaf_diag %>%
       filter(year == !!uaf_last_year,               # the same year on the diagnosis table
@@ -303,8 +307,7 @@ lpr2_psyk_dm <- psyk_adm %>%
 
 This works only because the steps produced the same column names. The names
 in `bind_rows()` go into a column `source`, so you can always see where a row
-came from, for example to leave out the open contacts
-(`filter(source != "lpr2_open")`) in a sensitivity analysis:
+came from:
 
 ```r
 dm_dx <- bind_rows(
@@ -314,7 +317,8 @@ dm_dx <- bind_rows(
   lpr3      = lpr3_dm,
   .id = "source"              # the names above become the column source
 )
-# Columns: source | pnr | recnum | c_pattype | date_contact | date_end | c_diag | c_diagtype | icd3 | dw_ek_kontakt
+# Columns: source | pnr | recnum | c_pattype | date_contact | date_end |
+#          c_diag | c_diagtype | icd3 | dw_ek_kontakt
 # (recnum, c_pattype and date_end are empty on LPR3 rows, dw_ek_kontakt on LPR2 rows)
 ```
 
@@ -756,7 +760,8 @@ get_lpr_diagnoses <- function(pnr_vector, icd_codes = NULL, diagtypes = c("A", "
   # sensitivity analyses on the LPR2 diagnosis date (step 4 above)
   bind_rows(lpr2 = lpr2_dx, lpr2_open = lpr2_open_dx,
             lpr2_psyk = lpr2_psyk_dx, lpr3 = lpr3_dx, .id = "source") %>%
-    select(source, pnr, c_pattype, date_contact, date_end, c_diag, c_diagtype, icd3) # drop join keys (recnum/dw_ek_kontakt)
+    # drop the join keys (recnum, dw_ek_kontakt)
+    select(source, pnr, c_pattype, date_contact, date_end, c_diag, c_diagtype, icd3)
 }
 ```
 
