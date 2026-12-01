@@ -116,11 +116,13 @@ fastreg](parquet-and-fastreg.qmd#convert-sas-to-parquet).
 
 The code filters to your cohort with `semi_join(tibble(pnr = ...))` rather than
 `filter(pnr %in% ...)`, because it pushes down into Arrow/DuckDB better and needs
-no `!!` - see [`semi_join()`](function-guide.qmd#semi-join). You still need `!!`
-for a local code list inside `filter()`, e.g. `substr(c_diag, 2, 4) %in% !!CODES`.
-`CODES` must then hold three-character codes. The left side is always three
-characters, so a four-character code such as `E119` silently matches nothing:
-filter on `E11` and narrow afterwards on the full `c_diag`.
+no `!!` - see [`semi_join()`](function-guide.qmd#semi-join). It keeps the
+diagnosis types the same way, `semi_join(tibble(c_diagtype = c("A", "B")))`:
+on `read_register()` from fastreg 0.14.1, the version on CRAN,
+`filter(c_diagtype %in% c("A", "B"))` on a text column stops with the error
+"filter pushdown ... not supported yet". The codes themselves are matched with
+`grepl()` and a regular expression, which works with every version and matches
+three- and four-character codes alike.
 
 ## One outcome: filter on your codes {#one-outcome}
 
@@ -154,8 +156,9 @@ lpr2_dm <- lpr_adm %>%
   select(pnr, recnum, date_contact = d_inddto) %>%  # d_inddto is RENAMED to date_contact (see below)
   inner_join(
     lpr_diag %>%                                    # diagnosis register: has recnum + ICD code, but neither pnr nor date
-      filter(c_diagtype %in% c("A", "B"),           # A + B = action/secondary diagnoses; add "G" if you also want underlying conditions
-             grepl(CODES_REGEX, c_diag)) %>%         # keep only your codes - filter BEFORE collect (D-prefix in the regex)
+      semi_join(tibble(c_diagtype = c("A", "B")),   # A + B = action/secondary diagnoses; add "G" if you also want underlying conditions
+                by = "c_diagtype", copy = TRUE) %>%
+      filter(grepl(CODES_REGEX, c_diag)) %>%        # keep only your codes - filter BEFORE collect (D-prefix in the regex)
       select(recnum, c_diag, c_diagtype),
     by = "recnum"                                   # recnum = the key linking contact and diagnosis in LPR2
   ) %>%
@@ -191,8 +194,8 @@ lpr2_open_dm <- uaf_adm %>%
   inner_join(
     uaf_diag %>%
       filter(year == !!uaf_last_year,               # the same year on the diagnosis table
-             c_diagtype %in% c("A", "B"),
              grepl(CODES_REGEX, c_diag)) %>%
+      semi_join(tibble(c_diagtype = c("A", "B")), by = "c_diagtype", copy = TRUE) %>%
       select(recnum, c_diag, c_diagtype),
     by = "recnum"
   ) %>%
@@ -257,8 +260,8 @@ lpr3_dm <- lpr3_k %>%
   select(pnr, dw_ek_kontakt, date_contact = kont_starttidspunkt) %>%  # LPR3's date column renamed to the SAME name
   inner_join(
     lpr3_d %>%
-      filter(diag_kode_type %in% c("A", "B"),
-             is.na(senere_afkraeftet) | senere_afkraeftet != "Ja",  # drop withdrawn diagnoses (LPR3 only)
+      semi_join(tibble(diag_kode_type = c("A", "B")), by = "diag_kode_type", copy = TRUE) %>%
+      filter(is.na(senere_afkraeftet) | senere_afkraeftet != "Ja",  # drop withdrawn diagnoses (LPR3 only)
              grepl(CODES_REGEX, diag_kode)) %>%
       select(dw_ek_kontakt, c_diag = diag_kode, c_diagtype = diag_kode_type),  # rename LPR3 names -> same names as LPR2
     by = "dw_ek_kontakt"                               # LPR3's contact key (NOT recnum as in LPR2)
@@ -284,8 +287,8 @@ lpr2_psyk_dm <- psyk_adm %>%
   select(pnr, recnum, date_contact = d_inddto) %>%
   inner_join(
     psyk_diag %>%
-      filter(c_diagtype %in% c("A", "B"),
-             grepl(CODES_REGEX, c_diag)) %>%          # same codes as above
+      semi_join(tibble(c_diagtype = c("A", "B")), by = "c_diagtype", copy = TRUE) %>%
+      filter(grepl(CODES_REGEX, c_diag)) %>%          # same codes as above
       select(recnum, c_diag, c_diagtype),
     by = "recnum"
   ) %>%
@@ -665,7 +668,9 @@ get_lpr_diagnoses <- function(pnr_vector, icd_codes = NULL, diagtypes = c("A", "
     semi_join(tibble(pnr = pnr_vector), by = "pnr", copy = TRUE) %>%
     select(pnr, recnum, date_contact = d_inddto) %>%
     inner_join(
-      lpr_diag %>% filter(c_diagtype %in% !!diagtypes) %>% select(recnum, c_diag, c_diagtype),
+      lpr_diag %>%
+        semi_join(tibble(c_diagtype = diagtypes), by = "c_diagtype", copy = TRUE) %>% # not %in%: see above
+        select(recnum, c_diag, c_diagtype),
       by = "recnum"
     ) %>%
     keep_codes() %>% # filter to icd_codes (before collect)
@@ -682,7 +687,8 @@ get_lpr_diagnoses <- function(pnr_vector, icd_codes = NULL, diagtypes = c("A", "
       select(pnr, recnum, date_contact = d_inddto) %>%
       inner_join(
         uaf_diag %>%
-          filter(year == !!uaf_last_year, c_diagtype %in% !!diagtypes) %>%
+          filter(year == !!uaf_last_year) %>%
+          semi_join(tibble(c_diagtype = diagtypes), by = "c_diagtype", copy = TRUE) %>%
           select(recnum, c_diag, c_diagtype),
         by = "recnum"
       ) %>%
@@ -696,7 +702,9 @@ get_lpr_diagnoses <- function(pnr_vector, icd_codes = NULL, diagtypes = c("A", "
     semi_join(tibble(pnr = pnr_vector), by = "pnr", copy = TRUE) %>%
     select(pnr, recnum, date_contact = d_inddto) %>%
     inner_join(
-      psyk_diag %>% filter(c_diagtype %in% !!diagtypes) %>% select(recnum, c_diag, c_diagtype),
+      psyk_diag %>%
+        semi_join(tibble(c_diagtype = diagtypes), by = "c_diagtype", copy = TRUE) %>%
+        select(recnum, c_diag, c_diagtype),
       by = "recnum"
     ) %>%
     keep_codes() %>% # filter to icd_codes (before collect)
@@ -709,8 +717,8 @@ get_lpr_diagnoses <- function(pnr_vector, icd_codes = NULL, diagtypes = c("A", "
     select(pnr, dw_ek_kontakt, date_contact = kont_starttidspunkt) %>%
     inner_join(
       lpr3_d %>%
-        filter(diag_kode_type %in% !!diagtypes,
-               is.na(senere_afkraeftet) | senere_afkraeftet != "Ja") %>%
+        semi_join(tibble(diag_kode_type = diagtypes), by = "diag_kode_type", copy = TRUE) %>%
+        filter(is.na(senere_afkraeftet) | senere_afkraeftet != "Ja") %>%
         select(dw_ek_kontakt, c_diag = diag_kode, c_diagtype = diag_kode_type),
       by = "dw_ek_kontakt"
     ) %>%
