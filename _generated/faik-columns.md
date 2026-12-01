@@ -2,13 +2,13 @@
 
 | Column | Type | Role | Label | Years |
 | --- | --- | --- | --- | --- |
-| **`familie_id`** | character | join key | Household key |  |
-| `famaekvivadisp_13` | numeric | value | Household-equivalised disposable income |  |
+| **`familie_id`** | character | join key | Household key | 1987 to 2024 |
+| `famaekvivadisp_13` | numeric | value | Household-equivalised disposable income | 1987 to 2024 |
 | `year` | integer | date | Register year |  |
-| `famdisponibel_13` | numeric | value | Disposable income |  |
-| `famindkomstialt_13` | numeric | value | Total income before taxes |  |
+| `famdisponibel_13` | numeric | value | Disposable income | 1987 to 2024 |
+| `famindkomstialt_13` | numeric | value | Total income before taxes | 1987 to 2024 |
 | `famsociogrup_13` | numeric | code | Socioeconomic group, 2013 definition | 1993 to 2024 |
-| `famtype` | numeric | code | Family type |  |
+| `famtype` | numeric | code | Family type | 1987 to 2024 |
 
 <details>
 <summary>All other columns (80)</summary>
@@ -19,82 +19,82 @@
 | `famaekvivadisp` | numeric | value | Equivalised disposable family income | 1990 to 2012 |
 | `famaekvivaindknetto` | numeric | value | Equivalised total income including net interest | 1990 to 2012 |
 | `famaktieindk` | numeric | value | Share income | 1990 to 2009 |
-| `famandenpension` | numeric | value | Other pension payments to the family |  |
+| `famandenpension` | numeric | value | Other pension payments to the family | 1987 to 2024 |
 | `famandoverforsel` | numeric | value | Other transfers to the family | 1990 to 2012 |
-| `famantalfskattepligtige` | numeric | value | Number of fully taxable adults in the family |  |
-| `famarbejdsloesp` | numeric | value | Unemployment benefit and training allowance |  |
-| `famarbmabidrag` | numeric | value | Labour market contributions |  |
-| `famboernetilskud` | numeric | value | Child benefit and family allowances |  |
+| `famantalfskattepligtige` | numeric | value | Number of fully taxable adults in the family | 1987 to 2024 |
+| `famarbejdsloesp` | numeric | value | Unemployment benefit and training allowance | 1987 to 2024 |
+| `famarbmabidrag` | numeric | value | Labour market contributions | 1987 to 2024 |
+| `famboernetilskud` | numeric | value | Child benefit and family allowances | 1987 to 2024 |
 | `famboligform` | numeric | code | Housing tenure | 2000 to 2024 |
-| `famboligstoette` | numeric | value | Housing benefit paid to the family |  |
+| `famboligstoette` | numeric | value | Housing benefit paid to the family | 1987 to 2024 |
 | `famboligtype` | numeric | code | Dwelling type | 2000 to 2024 |
 | `fambruttoindk` | numeric | value | Gross family income | 1990 to 2009 |
-| `famdagpenge_kontant_13` | numeric | value | Total benefits and social assistance |  |
+| `famdagpenge_kontant_13` | numeric | value | Total benefits and social assistance | 1987 to 2024 |
 | `famdisponibel` | numeric | value | Disposable family income | 1990 to 2012 |
-| `famefterloen` | numeric | value | Early retirement pay |  |
+| `famefterloen` | numeric | value | Early retirement pay | 1987 to 2024 |
 | `famejdskat_ejerbolig` | numeric | value | Property tax, homeowners | 2010 to 2024 |
 | `famejdskat_lejerbolig` | numeric | value | Property tax, tenants | 2010 to 2024 |
-| `famejendomsvurdering` | numeric | value | Cash property value |  |
+| `famejendomsvurdering` | numeric | value | Cash property value | 1987 to 2024 |
 | `famerhvervsindk` | numeric | value | Business income for the family | 1990 to 2012 |
-| `famerhvervsindk_13` | numeric | value | Business income: wages and net profit |  |
-| `famfolkefortid_13` | numeric | value | State and early retirement pension in the family |  |
-| `famformrest_ny05` | numeric | value | Net residual wealth at year end |  |
-| `famformueaktiver` | numeric | value | Total assets |  |
+| `famerhvervsindk_13` | numeric | value | Business income: wages and net profit | 1987 to 2024 |
+| `famfolkefortid_13` | numeric | value | State and early retirement pension in the family | 1987 to 2024 |
+| `famformrest_ny05` | numeric | value | Net residual wealth at year end | 1987 to 2024 |
+| `famformueaktiver` | numeric | value | Total assets | 1987 to 2024 |
 | `famformueindk` | numeric | value | Total capital income for the family | 1990 to 2012 |
-| `famformueindk_brutto` | numeric | value | Capital income, gross |  |
+| `famformueindk_brutto` | numeric | value | Capital income, gross | 1987 to 2024 |
 | `famfradragialt` | numeric | value | Total calculated deductions | 1990 to 2012 |
 | `famfrynsegoder` | numeric | value | Taxable value of fringe benefits | 1993 to 2009 |
-| `famgaeldialt` | numeric | value | Liabilities |  |
+| `famgaeldialt` | numeric | value | Liabilities | 1987 to 2024 |
 | `famgron_check` | numeric | value | Green check | 2010 to 2024 |
 | `famhoejstudda` | character | code | Highest education among the adults | 2000 to 2024 |
-| `famhonny` | numeric | value | Fees liable to labour market contributions |  |
+| `famhonny` | numeric | value | Fees liable to labour market contributions | 1987 to 2024 |
 | `famindkomstialt` | numeric | value | Total family income before tax | 1990 to 2012 |
 | `famkontanthjaelp` | numeric | value | Social assistance for the family | 1990 to 2009 |
-| `famkontanthjaelp_13` | numeric | value | Social assistance in the family |  |
+| `famkontanthjaelp_13` | numeric | value | Social assistance in the family | 1987 to 2024 |
 | `famlejevaerdi` | numeric | value | Imputed rental value of owner-occupied dwelling | 1990 to 2012 |
-| `famlejev_egen_bolig` | numeric | value | Imputed rental value of owner-occupied dwelling |  |
+| `famlejev_egen_bolig` | numeric | value | Imputed rental value of owner-occupied dwelling | 1987 to 2024 |
 | `famloenmv` | numeric | value | Total wage income in the family | 1990 to 2012 |
-| `famloenmv_13` | numeric | value | Total wage income in the family |  |
+| `famloenmv_13` | numeric | value | Total wage income in the family | 1987 to 2024 |
 | `fammidlertidyd` | numeric | value | Temporary transfer incomes | 1990 to 2012 |
 | `famoevrigformue` | numeric | value | Other capital income for the family | 1990 to 2009 |
-| `famoevrigformue_13` | numeric | value | Other capital incomes in the family |  |
-| `famoffpens_eftlon_13` | numeric | value | Public pensions in the family |  |
-| `famoff_overforsel_13` | numeric | value | Public transfers to the family |  |
+| `famoevrigformue_13` | numeric | value | Other capital incomes in the family | 1987 to 2024 |
+| `famoffpens_eftlon_13` | numeric | value | Public pensions in the family | 1987 to 2024 |
+| `famoff_overforsel_13` | numeric | value | Public transfers to the family | 1987 to 2024 |
 | `famorlovsydelse` | numeric | value | Leave benefits paid to the family | 1994 to 2009 |
 | `famoverfoerindk` | numeric | value | Total transfer incomes | 1990 to 2012 |
 | `famovergangyd` | numeric | value | Total transitional allowance | 1994 to 2006 |
-| `famovrig_dagpenge_akas_13` | numeric | value | Other benefits from unemployment funds |  |
-| `famovrig_kontanthjalp_13` | numeric | value | Activation, unemployment and rehabilitation allowance |  |
-| `famovrig_overforsel_13` | numeric | value | Other transfer incomes in the family |  |
-| `fampensionatp` | numeric | value | ATP pension payments |  |
+| `famovrig_dagpenge_akas_13` | numeric | value | Other benefits from unemployment funds | 1987 to 2024 |
+| `famovrig_kontanthjalp_13` | numeric | value | Activation, unemployment and rehabilitation allowance | 1987 to 2024 |
+| `famovrig_overforsel_13` | numeric | value | Other transfer incomes in the family | 1987 to 2024 |
+| `fampensionatp` | numeric | value | ATP pension payments | 1987 to 2024 |
 | `fampensionialt` | numeric | value | Total pensions for the family | 1990 to 2012 |
 | `fampensoffentlig` | numeric | value | State and early retirement pension | 1990 to 2009 |
-| `fampenstjeneste` | numeric | value | Civil servant pension |  |
-| `famprivat_pension_13` | numeric | value | Private pensions in the family |  |
+| `fampenstjeneste` | numeric | value | Civil servant pension | 1987 to 2024 |
+| `famprivat_pension_13` | numeric | value | Private pensions in the family | 1987 to 2024 |
 | `famrenteindk` | numeric | value | Total interest income from Denmark | 1990 to 2009 |
-| `famrenteindk_13` | numeric | value | Total taxable interest income |  |
+| `famrenteindk_13` | numeric | value | Total taxable interest income | 1987 to 2024 |
 | `famrenteudgifter` | numeric | value | Total deductible interest expenses | 1990 to 2012 |
-| `famrenteudgifter_13` | numeric | value | Interest expenses |  |
+| `famrenteudgifter_13` | numeric | value | Interest expenses | 1987 to 2024 |
 | `famrestbistandsyd` | numeric | value | Other benefits from municipalities and unemployment funds | 1990 to 2009 |
 | `famrestindk` | numeric | value | Miscellaneous unclassified income | 1990 to 2012 |
-| `famrestindk_13` | numeric | value | Other personal income in the family |  |
+| `famrestindk_13` | numeric | value | Other personal income in the family | 1987 to 2024 |
 | `famsamletindk` | numeric | value | Total income for the family | 1990 to 2009 |
 | `famskatfriyd` | numeric | value | Tax-free incomes in the family | 1990 to 2012 |
 | `famskatmvialt` | numeric | value | Tax and labour market contributions paid | 1990 to 2012 |
-| `famskatmvialt_13` | numeric | value | Tax, labour market contributions and special pension |  |
-| `famskatpligtindk` | numeric | value | Taxable income for the family |  |
+| `famskatmvialt_13` | numeric | value | Tax, labour market contributions and special pension | 1987 to 2024 |
+| `famskatpligtindk` | numeric | value | Taxable income for the family | 1987 to 2024 |
 | `famskattot` | numeric | value | Total income tax paid | 1990 to 2009 |
-| `famskattot_13` | numeric | value | Total personal final tax |  |
+| `famskattot_13` | numeric | value | Total personal final tax | 1987 to 2024 |
 | `famsociogrup` | numeric | code | Socioeconomic group | 1994 to 2009 |
-| `famsu` | numeric | value | State education grants (SU) |  |
+| `famsu` | numeric | value | State education grants (SU) | 1987 to 2024 |
 | `famsumindknettorent` | numeric | value | Total income including net interest | 1990 to 2012 |
-| `famsyg_barsel_13` | numeric | value | Sickness and maternity benefits |  |
+| `famsyg_barsel_13` | numeric | value | Sickness and maternity benefits | 1987 to 2024 |
 | `famtransportfradrag` | numeric | value | Total commuting deduction | 1990 to 2009 |
-| `famunderhbidrag` | numeric | value | Maintenance payments made by the family |  |
-| `famvirkordind` | numeric | value | Amounts placed in the business tax schemes |  |
+| `famunderhbidrag` | numeric | value | Maintenance payments made by the family | 1987 to 2024 |
+| `famvirkordind` | numeric | value | Amounts placed in the business tax schemes | 1987 to 2024 |
 | `famvirkoverskud` | numeric | value | Net profit from self-employment | 1990 to 2009 |
-| `famvirkoverskud_13` | numeric | value | Total profit from self-employment |  |
-| `version` | numeric | code | Module data version |  |
+| `famvirkoverskud_13` | numeric | value | Total profit from self-employment | 1987 to 2024 |
+| `version` | numeric | code | Module data version | 1987 to 2024 |
 
 - **`pnr`:** Not in DST's variable list for FAIK, which documents the register as keyed on the household. Where it is present, the household's row is repeated once per family member, so joining on familie_id alone multiplies rows.
 - **`famaekvivadisp`:** The same weighting scheme as FAMAEKVIVADISP_13 below, just algebraically rearranged on the source page: the first adult over 14 counts as 1.0, each further person over 14 as 0.5, and each child under 15 as 0.3. All persons belonging to the same family on 31 December of the income year (same E-familienummer), including resident children under 25, are assigned the family's equivalised income. `FAMDISPONIBEL` is the same money before that division.

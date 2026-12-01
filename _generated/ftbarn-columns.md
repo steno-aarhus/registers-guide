@@ -44,7 +44,7 @@
 | `VERSION` | character | value | Module data version |
 
 - **`KOEN`:** Not confirmed against either `koen` (DST's numeric 1/2/9) or `mfr_koen` (SDS's letter K/M/Ukendt): DST's page for this register gives no value definitions at all, so which encoding this register actually uses is unverified. Check with `table()` on real data before assuming either.
-- **`FLERFOLD`:** Multiple-birth indicator, by the variable name - not confirmed by any DST description text.
+- **`FLERFOLD`:** 1 single, 2 twin, 3 triplet, 4 quadruplet (DST's TIMES page for FLERFOLD, https://www.dst.dk/da/Statistik/dokumentation/Times/fertilitetsdatabasen/flerfold). DST groups children as one multiple birth if they have the same mother and birth dates less than 30 days apart (births in the MFR) or at most one day apart (other births).
 - **`VAEGT_BARN`:** -1 likely means not stated, matching mfr_nyfoedte's own Vaegt_Barn convention, per DST's October 2025 change note - not independently confirmed on this register's own variable-list page.
 - **`MFR_OPLYSNING`:** The explicit link to the Medical Birth Register: this column is Sundhedsdatastyrelsen's own confirmation that FTBARN draws medical birth detail from MFR, not DST inventing an equivalent independently. Exact meaning of its values is not documented on DST's page.
 - **`CPRTJEK`:** Likely a CPR-number validity check, by name analogy to mfr_er_cprnummer_gyldigt - not confirmed to share that code system's values, since DST's page for this register defines neither.
