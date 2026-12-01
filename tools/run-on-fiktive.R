@@ -79,7 +79,6 @@ TO <- as.Date("2023-12-31")
 # Pages that are not run, and why. Keep this list short and honest: every
 # entry here is a page the about page should name as an exception.
 SKIP_PAGES <- c(
-  "hospital-medication.qmd" = "fiktive has no hospital medication register (SMR)",
   "darter-index.qmd" = "DARTER only: paths and registers of the DARTER project",
   "darter-pitfalls.qmd" = "DARTER only: paths and registers of the DARTER project",
   "darter-register-paths-datastores.qmd" = "DARTER only: paths and registers of the DARTER project"
