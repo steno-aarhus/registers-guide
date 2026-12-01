@@ -269,10 +269,10 @@ What the codes mean, and what they cannot tell you, is under
 
 You can count the mother's earlier deliveries yourself, to check `paritet` or
 when it is missing. The MFR has one row per child, so a twin delivery gives two
-rows. The code below treats births to the same mother at most one day apart as
-one delivery, the rule DST uses for `flerfold` ([Multiple
-births](#multiples-records)), so twins born either side of midnight stay
-together. It also gives each delivery an id, `delivery_id`, which the
+rows. The code below treats births to the same mother less than 30 days apart
+as one delivery, the rule DST uses for `flerfold` for births registered in the
+MFR ([Multiple births](#multiples-records)), so twins born either side of
+midnight, or days apart, stay together. It also gives each delivery an id, `delivery_id`, which the
 [multiple-births code](#multiples-approaches) uses.
 
 In the 2019 table `DW_EK_Foedsel` is the key of the birth event, shared by the
@@ -282,9 +282,15 @@ describes `foedselsloebenummer` only as the birth serial number, so check with
 `count()` whether twins share a value before you rely on it.
 
 ```r
-library(dplyr) # count, filter, arrange, group_by, mutate, ungroup, select
+library(dplyr) # count, filter, arrange, group_by, mutate, ungroup, select, na_if
 
 # births = your mfr table, collected, lower-case column names, one row per child
+
+births <- births %>%
+  mutate(
+    cpr_moder    = na_if(cpr_moder, ""),    # after conversion from SAS a missing id can be "" instead of NA
+    foedselsdato = as.Date(foedselsdato)    # a date: on a datetime, diff() below would count hours
+  )
 
 # A row without the mother's number or the birth date cannot be placed in a
 # delivery. Count them, so you can report how many you leave out
@@ -296,8 +302,8 @@ births <- births %>%
   group_by(cpr_moder) %>%
   mutate(
     # TRUE for the first child of a delivery: the mother's first child in the
-    # table, or a child born more than one day after her previous child
-    new_delivery   = c(TRUE, diff(foedselsdato) > 1),
+    # table, or a child born 30 days or more after her previous child
+    new_delivery   = c(TRUE, diff(foedselsdato) >= 30),
     # running count of her deliveries: 1 = her first delivery in the table
     parity_derived = cumsum(new_delivery)
   ) %>%
