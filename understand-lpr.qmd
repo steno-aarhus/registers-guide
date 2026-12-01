@@ -88,10 +88,42 @@ several diagnoses. You join the two on the contact key (`recnum` in LPR2,
 `dw_ek_kontakt` in LPR3) to get `pnr`, date and diagnosis in one table. The
 recipes in [Extract from LPR](extract-from-lpr.qmd) are built on that join.
 
-Operations and procedures work the same way: `lpr_sksopr` (LPR2) has the SKS (the Danish health care classification system)
-code (SKS is the Danish health care classification system) and `recnum`, but not
+Operations and procedures work the same way: `lpr_sksopr` (LPR2) has the SKS
+(the Danish health care classification system) code and `recnum`, but not
 `pnr` or date, so it is joined to `lpr_adm` when you want to find who had an
 operation and when.
+
+### An LPR2 diagnosis has no date of its own {#lpr2-diagnosis-date}
+
+A row in `lpr_diag` has no date. The only dates are the contact's: `d_inddto`,
+when the contact started, and `d_uddto`, when it ended. For an outpatient the
+contact is the whole course: `d_inddto` is the start of the outpatient contact
+and `d_uddto` the end of the outpatient course ([Sundhedsdatastyrelsen's LPR
+documentation](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5),
+variables `d_inddto` and `d_uddto`).
+
+The recipes in this guide date every LPR2 diagnosis with `d_inddto`. For a
+short admission the difference is small. For an outpatient course that runs
+for years, a diagnosis first made late in the course still gets the date the
+course started. The date is then the earliest the diagnosis can have been
+made, not the date it was made, and nothing in LPR2 tells you the real date.
+The longest courses are the ones that never closed ([open contacts](#lpr2-open-contacts)):
+some have been open since 1995.
+
+The error only goes one way: the diagnosis is dated too early. What that does
+depends on the diagnosis's role in your study:
+
+- **Exclusion or baseline covariate:** a person can be counted as having the
+  disease before the index date when it was diagnosed after it, and be
+  excluded as a prevalent case or get a covariate they did not yet have.
+- **Outcome:** an outcome can be dated before the index date and be lost.
+- **Exposure:** an exposure can start too early.
+
+What you can do: [Extract from LPR](extract-from-lpr.qmd#step-4-stack) keeps a
+`source` column, so you can see which rows come from open contacts. Run a
+sensitivity analysis without them. If your question allows it, also run one
+that dates diagnoses from closed outpatient courses with `d_uddto` instead.
+If the results differ, report both.
 
 ### Psychiatry: separate tables in LPR2, combined in LPR3 {#psychiatry}
 
@@ -196,7 +228,9 @@ section "Datastruktur").
 only in the open tables. If you read only `lpr_adm` and `lpr_diag`, you miss its
 diagnoses. A first-diagnosis date can then come out too late, and a person who
 already had the disease can stay in the cohort when you exclude prevalent
-cases.
+cases. Reading them brings the opposite risk: their diagnoses are dated with
+the contact's start, which can be years before the diagnosis was made (see
+[An LPR2 diagnosis has no date of its own](#lpr2-diagnosis-date)).
 :::
 
 **Read only the last year of the open tables.** A contact that is open for

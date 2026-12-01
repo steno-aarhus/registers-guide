@@ -140,7 +140,7 @@ CODES_REGEX <- "^DE1[0-4]"   # diabetes mellitus (E10-E14) - with D-prefix
 
 ### Step 1: LPR2 somatic {#step-1-lpr2-somatic}
 
-`lpr_adm` + `lpr_diag`, up to March 2019. This is the shape all three steps
+`lpr_adm` + `lpr_diag`, up to March 2019. This is the shape all four steps
 follow: open both tables, keep your cohort, take
 `pnr` + key + date from the contact register, join the diagnosis register on the
 contact key, and only then `collect()`.
@@ -170,6 +170,10 @@ after the switch to LPR3, is not in `lpr_adm` at all, only in the open-contact
 tables ([why](understand-lpr.qmd#lpr2-open-contacts)). Same shape as above, with one
 addition: read only the **last year** of the open tables, because a contact
 that is open for several years is in each of them.
+
+Their diagnoses get the date the contact started, and an open contact can have
+started years before the diagnosis was made. Step 4 marks these rows so you can
+leave them out in a sensitivity analysis ([why](understand-lpr.qmd#lpr2-diagnosis-date)).
 
 ```r
 uaf_adm  <- read_register("uaf_adm")  %>% rename_with(tolower)
@@ -208,6 +212,21 @@ those contacts had not ended when DST's copy was made, so none of them is in
   collect()` should show one row per year. A single row means the column
   labels the delivery and not the year ([DST pitfalls,
   11](dst-pitfalls.qmd#year-is-not-a-date)).
+
+Sundhedsdatastyrelsen's rule is that a contact moves from the open tables to
+`lpr_adm` in the year it ends, so the two should not share a contact. That
+DST's copy follows the rule is not documented, so check it. The key below is
+Sundhedsdatastyrelsen's key for a contact ([Understand
+LPR](understand-lpr.qmd#lpr2-open-contacts)), and the count should be 0:
+
+```r
+uaf_adm %>%
+  filter(year == !!uaf_last_year) %>%
+  semi_join(lpr_adm, by = c("pnr", "c_sgh", "c_afd", "c_pattype",
+                            "d_inddto", "v_indtime", "v_indminut")) %>%
+  count() %>%
+  collect()
+```
 
 If `read_register("uaf_adm")` cannot find the register, your project was not
 given the open-contact tables. DST lists them as `UAF_ADM` and `UAF_DIAG`, and
@@ -268,13 +287,23 @@ lpr2_psyk_dm <- psyk_adm %>%
   mutate(icd3 = substr(c_diag, 2, 4))
 ```
 
-### Step 4: stack the three extracts {#step-4-stack}
+### Step 4: stack the four extracts {#step-4-stack}
 
-This works only because all three steps produced the same column names:
+This works only because the steps produced the same column names. The names
+in `bind_rows()` go into a column `source`, so you can always see where a row
+came from, for example to leave out the open contacts
+(`filter(source != "lpr2_open")`) in a sensitivity analysis:
 
 ```r
-dm_dx <- bind_rows(lpr2_dm, lpr2_open_dm, lpr2_psyk_dm, lpr3_dm)   # drop lpr2_psyk_dm if you skipped step 3
-# Columns: pnr | date_contact | c_diag | c_diagtype | icd3
+dm_dx <- bind_rows(
+  lpr2      = lpr2_dm,
+  lpr2_open = lpr2_open_dm,
+  lpr2_psyk = lpr2_psyk_dm,   # drop this line if you skipped step 3
+  lpr3      = lpr3_dm,
+  .id = "source"              # the names above become the column source
+)
+# Columns: source | pnr | recnum | date_contact | c_diag | c_diagtype | icd3 | dw_ek_kontakt
+# (recnum is empty on LPR3 rows, dw_ek_kontakt on LPR2 rows)
 ```
 
 **What must match, and what you choose.** The register's own names (`pnr`,
@@ -284,7 +313,7 @@ register. The names on the left of `=` inside `select()` are yours:
 `date_contact` and `icd3` are chosen here, not required. LPR2's date column is
 `d_inddto` and LPR3's is `kont_starttidspunkt`, so giving both the name
 `date_contact` is what lets `bind_rows()` stack them in step 4. Keep those
-harmonised names identical across the three extracts; the object names
+harmonised names identical across the four extracts; the object names
 (`lpr2_dm`) can be whatever you like.
 
 **Many codes?** Build the regex instead of typing it:
@@ -591,18 +620,25 @@ get_lpr_diagnoses <- function(pnr_vector, icd_codes = NULL, diagtypes = c("A", "
   lpr_diag  <- read_register("lpr_diag")  %>% rename_with(tolower)   # LPR2 somatic diagnoses
   if (open_contacts) {
     # Not every delivery has the open-contact tables: warn and go on without them
-    uaf_adm <- tryCatch(read_register("uaf_adm"), error = function(e) NULL)
-    if (is.null(uaf_adm)) {
-      warning("uaf_adm not found, so LPR2 contacts that never closed are left out. ",
-              "Set open_contacts = FALSE to drop this warning.")
+    uaf_adm  <- tryCatch(read_register("uaf_adm"),  error = function(e) NULL)
+    uaf_diag <- tryCatch(read_register("uaf_diag"), error = function(e) NULL)
+    if (is.null(uaf_adm) || is.null(uaf_diag)) {
+      warning("uaf_adm or uaf_diag not found, so LPR2 contacts that never closed ",
+              "are left out. Set open_contacts = FALSE to drop this warning.")
       open_contacts <- FALSE
     }
   }
   if (open_contacts) {
-    uaf_adm  <- uaf_adm %>% rename_with(tolower)                     # LPR2 somatic contacts still open
-    uaf_diag <- read_register("uaf_diag") %>% rename_with(tolower)   # their diagnoses
-    uaf_last_year <- uaf_adm %>% summarise(last_year = max(year, na.rm = TRUE)) %>%
-      collect() %>% pull(last_year)                                   # last year of the open tables
+    uaf_adm  <- uaf_adm  %>% rename_with(tolower)                    # LPR2 somatic contacts still open
+    uaf_diag <- uaf_diag %>% rename_with(tolower)                    # their diagnoses
+    uaf_years <- uaf_adm %>% distinct(year) %>% collect() %>% pull(year)
+    # One year value can mean the column labels the delivery, not the year, and
+    # then every yearly table would be stacked (step 1 above)
+    if (length(uaf_years) == 1) {
+      warning("uaf_adm has a single value of year. Check that it is split by year ",
+              "(Extract from LPR, step 1), or open contacts may be counted twice.")
+    }
+    uaf_last_year <- max(uaf_years, na.rm = TRUE)                    # last year of the open tables
   }
   # Some deliveries rename the psychiatric keys (v_cpr, k_recnum, v_recnum).
   # any_of() renames them if they are there and does nothing if they are not.
@@ -674,8 +710,11 @@ get_lpr_diagnoses <- function(pnr_vector, icd_codes = NULL, diagtypes = c("A", "
     mutate(date_contact = as.Date(date_contact),               # datetime → date
            icd3 = substr(c_diag, 2, 4))
 
-  bind_rows(lpr2_dx, lpr2_open_dx, lpr2_psyk_dx, lpr3_dx) %>% # combine the four sources
-    select(pnr, date_contact, c_diag, c_diagtype, icd3)      # identical columns, drop join keys (recnum/dw_ek_kontakt)
+  # combine the four sources; source says which one a row came from, so open
+  # contacts (dated with the contact's start) can be left out in a sensitivity analysis
+  bind_rows(lpr2 = lpr2_dx, lpr2_open = lpr2_open_dx,
+            lpr2_psyk = lpr2_psyk_dx, lpr3 = lpr3_dx, .id = "source") %>%
+    select(source, pnr, date_contact, c_diag, c_diagtype, icd3) # drop join keys (recnum/dw_ek_kontakt)
 }
 ```
 
@@ -690,7 +729,7 @@ all_dx <- get_lpr_diagnoses(
   pnr_vector    = pnr_list,
   diagtypes     = c("A", "B")    # A=action, B=secondary. To also include grundmorbus, add "G" (LPR2 only): c("A", "B", "G")
 )
-# Returns: pnr | date_contact | c_diag | c_diagtype | icd3
+# Returns: source | pnr | date_contact | c_diag | c_diagtype | icd3
 
 # Extract one outcome from all_dx - repeat per outcome (only if you pulled ALL, i.e. no icd_codes)
 CODES <- c("S72")   # hip fracture (example study)
