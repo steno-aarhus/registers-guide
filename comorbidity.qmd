@@ -120,9 +120,18 @@ special packages](packages-overview.qmd)). The example below uses
 index date) and give the function every diagnosis in that window, not a code
 list: the function matches the codes to Charlson categories itself. Which
 diagnosis types to include is your choice; the example keeps types A, B and G
-(see [Understand LPR](understand-lpr.qmd) for what each type means). The
-D-prefix (`DG30` etc.) is handled by EpiForsk and does not need to be stripped
-first.
+(see [Understand LPR](understand-lpr.qmd) for what each type means). Keep the
+D-prefix: EpiForsk expects codes in the form `DG30`, and a code without it
+(`G30`) is not matched.
+
+`charlson_score()` returns three scores, and they are not interchangeable. Use
+`CCI_Christiensen` (the package's spelling of [Christensen et al.
+2011](https://doi.org/10.2147/CLEP.S20247), which covers ICD-8 and ICD-10). Do not use `CCI_Quan`: in EpiForsk's code its cancer
+group leaves out C00-C19 (for example oesophagus, stomach and colon) and
+C60-C69 (for example prostate, kidney and bladder), which Quan's own list
+includes. The package source shows this in
+[`R/aso_charlson_score.R`](https://github.com/Laksafoss/EpiForsk/blob/master/R/aso_charlson_score.R),
+version 0.2.3. All three scores use Charlson's original weights.
 
 The lookback reads LPR2 (somatic and psychiatric) and LPR3 (the patient register from 2019), because LPR2 ends
 in March 2019 and an index date after that would otherwise miss most
@@ -216,7 +225,14 @@ lookback <- bind_rows(
     mutate(date_contact = as.Date(date_contact))   # datetime -> date, now in R
 )
 
-charlson <- charlson_score(data = lookback, Person_ID = pnr, diagnosis_variable = c_diag)
+charlson <- charlson_score(data = lookback, Person_ID = pnr, diagnosis_variable = c_diag) %>%
+  select(pnr = ID, charlson = CCI_Christiensen)   # the function names the id column ID
+
+# charlson_score() only returns people who had a diagnosis in the window.
+# Everyone else has a Charlson score of 0, not a missing value.
+cohort_charlson <- cohort %>%
+  left_join(charlson, by = "pnr") %>%
+  mutate(charlson = coalesce(charlson, 0))
 ```
 
 

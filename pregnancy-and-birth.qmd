@@ -122,7 +122,7 @@ increasing prematurity. For 1974 to 1977, 89.6% of children were coded 0,
 against 70.0% in the later years, so the groups are too coarse to use as
 weeks. Gestational age in completed weeks (`svlengde`) is used from 1978 ([á
 Rogvi et al. 2011](https://doi.org/10.1371/journal.pone.0016668)). The same
-paper found that SGA in the early years was classified with 49% false
+paper found that small for gestational age (SGA) in the early years was classified with 49% false
 positives, mainly because of these intervals. A cut-off of 3 standard
 deviations below the mean brought the false positives down to 9%, at the cost
 of more false negatives. The authors note that data from before 1981 are most
@@ -147,9 +147,9 @@ deviation is set to 12% of the mean weight, and SGA is below the mean minus 2
 standard deviations. That is a different rule from the 10th percentile and
 classifies a different share of births. Boys weigh 2 to 3% more than girls on
 average ([Marsál et al.
-1996](https://doi.org/10.1111/j.1651-2227.1996.tb14164.x)). The curves were
-used to define SGA in the Danish MFR for 1974 to 1996 ([á Rogvi et al.
-2011](https://doi.org/10.1371/journal.pone.0016668)).
+1996](https://doi.org/10.1111/j.1651-2227.1996.tb14164.x)). [á Rogvi et al.
+2011](https://doi.org/10.1371/journal.pone.0016668) used these curves to define
+SGA among births in the MFR for 1974 to 1996.
 
 **INTERGROWTH-21st.** An international standard for newborn size from healthy
 pregnancies in eight populations, with centiles by gestational age and sex
@@ -257,6 +257,10 @@ PARITET](https://www.dst.dk/da/Statistik/dokumentation/Times/fertilitetsdatabase
 If you count parity from `ftbarn`, keep presumed biological mothers first:
 codes 21 to 23 of `mor_foed_adop` ([DST,
 MOR_FOED_ADOP](https://www.dst.dk/da/Statistik/dokumentation/Times/fertilitetsdatabasen/mor-foed-adop)).
+Children born 2019 to 2023 are the exception: DST's corrected version sets the
+column to 99 (unknown) for them, so that filter drops every child born in those
+years ([the warning in Family links](family-links.qmd#adoption)). Keep code 99
+for those years, or take the mother from the MFR, and report which you did.
 What the codes mean, and what they cannot tell you, is under
 [Adoption](family-links.qmd#adoption) in Family links.
 :::
@@ -265,10 +269,10 @@ What the codes mean, and what they cannot tell you, is under
 
 You can count the mother's earlier deliveries yourself, to check `paritet` or
 when it is missing. The MFR has one row per child, so a twin delivery gives two
-rows. The code below treats births to the same mother at most one day apart as
-one delivery, the rule DST uses for `flerfold` ([Multiple
-births](#multiples-records)), so twins born either side of midnight stay
-together. It also gives each delivery an id, `delivery_id`, which the
+rows. The code below treats births to the same mother less than 30 days apart
+as one delivery, the rule DST uses for `flerfold` for births registered in the
+MFR ([Multiple births](#multiples-records)), so twins born either side of
+midnight, or days apart, stay together. It also gives each delivery an id, `delivery_id`, which the
 [multiple-births code](#multiples-approaches) uses.
 
 In the 2019 table `DW_EK_Foedsel` is the key of the birth event, shared by the
@@ -278,9 +282,15 @@ describes `foedselsloebenummer` only as the birth serial number, so check with
 `count()` whether twins share a value before you rely on it.
 
 ```r
-library(dplyr) # count, filter, arrange, group_by, mutate, ungroup, select
+library(dplyr) # count, filter, arrange, group_by, mutate, ungroup, select, na_if
 
 # births = your mfr table, collected, lower-case column names, one row per child
+
+births <- births %>%
+  mutate(
+    cpr_moder    = na_if(cpr_moder, ""),    # after conversion from SAS a missing id can be "" instead of NA
+    foedselsdato = as.Date(foedselsdato)    # a date: on a datetime, diff() below would count hours
+  )
 
 # A row without the mother's number or the birth date cannot be placed in a
 # delivery. Count them, so you can report how many you leave out
@@ -292,8 +302,8 @@ births <- births %>%
   group_by(cpr_moder) %>%
   mutate(
     # TRUE for the first child of a delivery: the mother's first child in the
-    # table, or a child born more than one day after her previous child
-    new_delivery   = c(TRUE, diff(foedselsdato) > 1),
+    # table, or a child born 30 days or more after her previous child
+    new_delivery   = c(TRUE, diff(foedselsdato) >= 30),
     # running count of her deliveries: 1 = her first delivery in the table
     parity_derived = cumsum(new_delivery)
   ) %>%
