@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-11-27">
+<meta name="dcterms.date" content="2026-12-01">
 <meta name="description" content="Comorbidity as a covariate in Danish register studies: individual diagnoses or a combined measure, defined from LPR diagnoses, LMDB prescriptions or both.">
 
 <title>Comorbidity in Danish register studies – Register Guide</title>
@@ -671,7 +671,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">November 27, 2026</p>
+      <p class="date">December 1, 2026</p>
     </div>
   </div>
   
@@ -764,7 +764,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="charlson" class="level2">
 <h2 class="anchored" data-anchor-id="charlson">Charlson Comorbidity Index from LPR</h2>
-<p>Two packages on DST (Statistics Denmark) compute the Charlson Comorbidity Index from LPR diagnoses: <code>heaven::charlsonIndex()</code> and <code>EpiForsk::charlson_score()</code> (see <a href="./packages-overview.html">Algorithms &amp; special packages</a>). The example below uses <code>charlson_score()</code>. You extract the lookback yourself (often 5 years before the index date) and give the function every diagnosis in that window, not a code list: the function matches the codes to Charlson categories itself. Which diagnosis types to include is your choice; the example keeps types A, B and G (see <a href="./understand-lpr.html">Understand LPR</a> for what each type means). The D-prefix (<code>DG30</code> etc.) is handled by EpiForsk and does not need to be stripped first.</p>
+<p>Two packages on DST (Statistics Denmark) compute the Charlson Comorbidity Index from LPR diagnoses: <code>heaven::charlsonIndex()</code> and <code>EpiForsk::charlson_score()</code> (see <a href="./packages-overview.html">Algorithms &amp; special packages</a>). The example below uses <code>charlson_score()</code>. You extract the lookback yourself (often 5 years before the index date) and give the function every diagnosis in that window, not a code list: the function matches the codes to Charlson categories itself. Which diagnosis types to include is your choice; the example keeps types A, B and G (see <a href="./understand-lpr.html">Understand LPR</a> for what each type means). Keep the D-prefix: EpiForsk expects codes in the form <code>DG30</code>, and a code without it (<code>G30</code>) is not matched.</p>
+<p><code>charlson_score()</code> returns three scores, and they are not interchangeable. Use <code>CCI_Christiensen</code> (the package’s spelling of <a href="https://doi.org/10.2147/CLEP.S20247">Christensen et al. 2011</a>, which covers ICD-8 and ICD-10). Do not use <code>CCI_Quan</code>: in EpiForsk’s code its cancer group leaves out C00-C19 (for example oesophagus, stomach and colon) and C60-C69 (for example prostate, kidney and bladder), which Quan’s own list includes. The package source shows this in <a href="https://github.com/Laksafoss/EpiForsk/blob/master/R/aso_charlson_score.R"><code>R/aso_charlson_score.R</code></a>, version 0.2.3. All three scores use Charlson’s original weights.</p>
 <p>The lookback reads LPR2 (somatic and psychiatric) and LPR3 (the patient register from 2019), because LPR2 ends in March 2019 and an index date after that would otherwise miss most diagnoses. The LPR3 tables are filtered with <code>lprindberetningssystem == "LPR3"</code> as on Extract from LPR; read <a href="./extract-from-lpr.html#lpr3-filter-caveat">the warning about that filter</a> before you use it. The window here runs up to, but not including, the index date; the general pattern above keeps the index date itself. Pick one and use it for every covariate.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg)  <span class="co"># read_register()</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
@@ -849,7 +850,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">date_contact =</span> <span class="fu">as.Date</span>(date_contact))   <span class="co"># datetime -&gt; date, now in R</span></span>
 <span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a>charlson <span class="ot">&lt;-</span> <span class="fu">charlson_score</span>(<span class="at">data =</span> lookback, <span class="at">Person_ID =</span> pnr, <span class="at">diagnosis_variable =</span> c_diag)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a>charlson <span class="ot">&lt;-</span> <span class="fu">charlson_score</span>(<span class="at">data =</span> lookback, <span class="at">Person_ID =</span> pnr, <span class="at">diagnosis_variable =</span> c_diag) <span class="sc">%&gt;%</span></span>
+<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="at">pnr =</span> ID, <span class="at">charlson =</span> CCI_Christiensen)   <span class="co"># the function names the id column ID</span></span>
+<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a><span class="co"># charlson_score() only returns people who had a diagnosis in the window.</span></span>
+<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a><span class="co"># Everyone else has a Charlson score of 0, not a missing value.</span></span>
+<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a>cohort_charlson <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
+<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(charlson, <span class="at">by =</span> <span class="st">"pnr"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">charlson =</span> <span class="fu">coalesce</span>(charlson, <span class="dv">0</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
