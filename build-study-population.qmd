@@ -153,11 +153,16 @@ library(dplyr)   # the verbs are translated to SQL and run in DuckDB
 STUDY_START <- as.Date("2010-01-01")   # we choose: first day of the study
 
 # 1.1 The population and date of birth (BEF, all snapshots combined) -----------
-# distinct() gives one row per person across ALL years in the window. Using a
-# single year's snapshot loses those who moved home later that year.
+# One row per person across ALL snapshots. Using a single year's snapshot loses
+# those who moved home later that year. BEF can correct a birth date (or sex)
+# between snapshots, so distinct(pnr, foed_dag, koen) could give a person two
+# rows: take each person's latest snapshot, which holds the corrected value.
 bef <- read_register("bef") %>%
   rename_with(tolower) %>%
-  distinct(pnr, foed_dag, koen)
+  group_by(pnr) %>%
+  slice_max(referencetid, n = 1, with_ties = FALSE) %>%
+  ungroup() %>%
+  select(pnr, foed_dag, koen)
 
 # 1.2 Latest migration event BEFORE study start --------------------------------
 # Everything is lazy: DuckDB does the lookup, and we only fetch the result at the

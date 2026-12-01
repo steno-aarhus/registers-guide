@@ -135,22 +135,28 @@ parents_from_bef <- function(pnrs) {
     group_by(pnr) %>%
     slice_min(referencetid, n = 1, with_ties = FALSE) %>%
     ungroup() %>%
-    select(pnr, foed_dag, mor_id)
+    select(pnr, mor_id)
 
   father <- bef %>%
     filter(referencetid >= foed_dag, !is.na(far_id)) %>%
     group_by(pnr) %>%
     slice_min(referencetid, n = 1, with_ties = FALSE) %>%
     ungroup() %>%
-    select(pnr, foed_dag_far = foed_dag, far_id)
+    select(pnr, far_id)
+
+  # BEF can correct a birth date between snapshots, so the birth date comes
+  # from the child's latest snapshot, not from the snapshot the parent came from
+  birth_date <- bef %>%
+    group_by(pnr) %>%
+    slice_max(referencetid, n = 1, with_ties = FALSE) %>%
+    ungroup() %>%
+    select(pnr, foed_dag)
 
   # full_join on pnr: a child with only one registered parent keeps its row,
-  # with NA for the other. BEF can correct a birth date between snapshots, so
-  # foed_dag is taken from the mother's snapshot, or the father's if she is
-  # missing, rather than used as a key.
+  # with NA for the other
   mother %>%
     full_join(father, by = "pnr") %>%
-    mutate(foed_dag = coalesce(foed_dag, foed_dag_far)) %>%
+    left_join(birth_date, by = "pnr") %>%
     select(pnr, foed_dag, mor_id, far_id) %>%
     collect()
 }
