@@ -10,7 +10,7 @@
 # People in the YAML file come first, in its order; everyone else follows in
 # GitHub's order, most commits first. Bots are left out.
 #
-# Usage:  Rscript tools/build-contributors-list.R steno-aarhus/registers-guide [output]
+# Usage:  Rscript tools/build-contributors-list.R register-guide/registers-guide [output]
 #
 # Needs the yaml package and the gh command line tool; in GitHub Actions gh
 # reads the token from GH_TOKEN. Writes to standard output without an output
@@ -19,7 +19,7 @@
 args <- commandArgs(trailingOnly = TRUE)
 repo <- args[1]
 out <- if (length(args) >= 2) args[2] else ""
-if (is.na(repo)) stop("give the repository, e.g. steno-aarhus/registers-guide")
+if (is.na(repo)) stop("give the repository, e.g. register-guide/registers-guide")
 
 `%||%` <- function(x, y) if (is.null(x)) y else x # base R has it only from 4.4
 

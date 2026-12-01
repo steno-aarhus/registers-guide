@@ -4,7 +4,7 @@
 
 The easiest way to contribute is to report issues or bugs that you might find
 while reading through the website. You can do this by creating a
-[new](https://github.com/steno-aarhus/registers-guide/issues/new/choose) issue
+[new](https://github.com/register-guide/registers-guide/issues/new/choose) issue
 on our GitHub repository.
 
 ## :pencil2: Adding or modifying content
