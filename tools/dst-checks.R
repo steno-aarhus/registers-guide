@@ -13,7 +13,7 @@
 
 # CHECK YOUR PROJECT - run this before you trust the guide's examples
 #
-# The guide's register details were confirmed on DARTER (project 708421) in
+# The guide's register details were confirmed on one project in
 # 2026. Column names, register structures and file locations differ between
 # projects and change over time. Each check below prints an answer and changes
 # nothing. Run the whole file, or pick the checks that matter to you.
@@ -44,7 +44,7 @@ cat("  osdc installable from CRAN:", "osdc" %in% rownames(available.packages()),
 cat("\n=== 2. FAIK - one row per family, or one per family member? ===\n")
 
 # The guide's income recipe joins BEF -> FAIK on familie_id, which assumes ONE
-# row per family per year. On DARTER that stopped being true from 2022: FAIK
+# row per family per year. On the project behind the guide that stopped being true from 2022: FAIK
 # also carries pnr, and the row is repeated per family member. Joining on
 # familie_id then multiplies your rows with no error.
 faik <- read_register("faik") %>% rename_with(tolower)
@@ -118,7 +118,7 @@ if (requireNamespace("heaven", quietly = TRUE)) {
 cat("\n=== 4. LPR3 procedures - which table do you have? ===\n")
 
 # The guide documents procedurer_kirurgi, whose dw_ek_kontakt is NA for every
-# row on DARTER, so the join to lpr_a_kontakt has to go via dw_ek_forloeb -
+# row on the project behind the guide, so the join to lpr_a_kontakt has to go via dw_ek_forloeb -
 # which also has many NA. lpr_a_procregistrering is the general table and is
 # reported to have a usable dw_ek_kontakt. This checks which you have.
 for (tbl in c("procedurer_kirurgi", "lpr_a_procregistrering")) {
@@ -151,10 +151,10 @@ dodsaars %>%
   collect() %>%
   print()
 
-# On DARTER the post-2001 register is readable straight from rawdata. Adjust the
-# path for your own project - ask your data manager where it lives.
-dod_path <- "E:/rawdata/708421/Grunddata/dod2024.sas7bdat"
-cat("  DOD raw file exists at the DARTER path:", file.exists(dod_path), "\n")
+# On some projects the post-2001 register is readable straight from rawdata.
+# Put in your own project number - ask your data manager where the file lives.
+dod_path <- "E:/rawdata/<project number>/Grunddata/dod2024.sas7bdat"
+cat("  DOD raw file exists at that path:", file.exists(dod_path), "\n")
 if (file.exists(dod_path)) {
   dod <- haven::read_sas(dod_path)
   cat("  DOD columns:", paste(names(dod), collapse = ", "), "\n")
@@ -173,9 +173,9 @@ bef_dupes <- bef %>%
   collect()
 cat("  person-years with more than one row:", bef_dupes$n, "\n")
 
-# The DARTER team moved 2002 data into the 2012 folder between 2026-07-07 and
-# 2026-08-13. If you built anything in that window, check the year distribution
-# looks sane before reusing it.
+# Data can land in the wrong year folder when a delivery is reorganised (seen
+# once in 2026). Check the year distribution looks sane before reusing anything
+# built on it.
 cat("  rows per year (eyeball for a year that is far too large):\n")
 bef %>% count(year) %>% arrange(year) %>% collect() %>% print(n = 100)
 
