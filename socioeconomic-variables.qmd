@@ -630,8 +630,11 @@ faik <- open_register("faik") %>%
 
 # BEF must hold one row per person per year here. If your year folders hold
 # several snapshots (BEF is quarterly from 2008), every join below repeats
-# rows. Expect 0; if not, see "Check your BEF" below the recipe.
-bef %>% count(pnr, year) %>% filter(n > 1) %>% count() %>% collect()
+# rows. Then keep the December snapshot, see "Check your BEF" below the recipe.
+n_repeats <- bef %>% count(pnr, year) %>% filter(n > 1) %>% count() %>% pull(n)
+if (n_repeats > 0) {
+  bef <- bef %>% filter(month(referencetid) == 12) # the December snapshot only
+}
 
 # 2. The years needed: each baseline year and the two years before it
 income_years <- unique(c(cohort$year_baseline, cohort$year_baseline - 1, cohort$year_baseline - 2))
@@ -792,20 +795,14 @@ parquet files depends on the project: one per year, or four in each `year`
 folder. The recipe needs one per person per year, and the check in step 1
 shows which you have.
 
-If it is not 0, keep one snapshot per year before step 2. Use the December
-snapshot: DST assigns FAIK income to the family a person belongs to on 31
-December of the income year ([DST's documentation of
+When there is more than one row per person per year, step 1 keeps the December
+snapshot. That is the one to use: DST assigns FAIK income to the family a
+person belongs to on 31 December of the income year ([DST's documentation of
 `FAMAEKVIVADISP_13`](https://www.dst.dk/da/Statistik/dokumentation/Times/familieindkomst/famaekvivadisp-13)).
-BEF has a column for the reference time (`referencetid` in DST's variable
-list); check its name and type in your files with `colnames(bef)` and
-`head(bef)`, then filter on it, for example:
-
-```r
-bef <- bef %>% filter(month(referencetid) == 12) # the December snapshot only
-```
-
-Run the check in step 1 again afterwards and expect 0. Steps 5 and 8 stop
-with an error if this is not fixed; step 7 does not, so do not skip it.
+Step 1 filters on BEF's column for the reference time (`referencetid` in DST's
+variable list). Check its name and type in your files with `colnames(bef)` and
+`head(bef)`, and change step 1 if yours differs. Steps 5 and 8 stop with an
+error if BEF still has repeated rows; step 7 does not.
 
 </details>
 
