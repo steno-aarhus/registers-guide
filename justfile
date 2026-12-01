@@ -35,6 +35,12 @@ check-dst-overview:
 check-guide check="all":
   Rscript tools/check-guide.R {{check}}
 
+# Run every page's R code on synthetic data from the fiktive package and report
+# per page: ran, failed or skipped. Generates the data on the first run; add
+# --regenerate after a schema or fiktive change. One page: just run-on-fiktive joins.qmd
+run-on-fiktive *args:
+  Rscript tools/run-on-fiktive.R {{args}}
+
 # Build the personal one-file code bundle for uploading to DST.
 # LOCAL ONLY: both the script and its output live in _ignore/ (gitignored), so
 # this recipe does nothing in a fresh clone. It is kept here for convenience.
