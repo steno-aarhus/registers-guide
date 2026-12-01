@@ -303,11 +303,15 @@ characters, `A10BA` is five.
 
   | Your code list                       | Use             | Why                                    |
   | ------------------------------------ | --------------- | -------------------------------------- |
-  | All codes have the same length        | `substr()` + `%in%` | Faster, and easy to read               |
+  | All codes have the same length        | `substr()` + `semi_join()` | Easy to read                    |
   | Codes have different lengths          | `grepl()` with `^`  | Handles any length                     |
 
-**All codes the same length.** Cut `atc` down to that length, then check whether
-the result is on your list:
+**All codes the same length.** Cut `atc` down to that length, then keep the rows
+whose result is on your list. `semi_join()` does the "is it on my list" part.
+`filter(substr(atc, 1, 3) %in% my_codes)` reads more naturally, but on
+`read_register()` from fastreg 0.14.1, the version on CRAN, `%in%` on a text
+column stops with the error "filter pushdown ... not supported yet" (see
+[Extract from LPR](extract-from-lpr.qmd#before-you-run)):
 
 ```r
 library(dplyr) # filter, select, collect
@@ -316,7 +320,8 @@ library(dplyr) # filter, select, collect
 my_codes <- c("A10", "C09", "N02", "M01")
 
 lmdb %>%
-  filter(substr(atc, 1, 3) %in% !!my_codes) %>% # keep the first 3 characters, look them up
+  mutate(atc3 = substr(atc, 1, 3)) %>%                              # the first 3 characters
+  semi_join(tibble(atc3 = my_codes), by = "atc3", copy = TRUE) %>% # keep those on your list
   select(pnr, atc, eksd) %>%
   collect()
 ```
@@ -336,10 +341,8 @@ lmdb %>%
 ```
 
 ::: {.callout-tip}
-**In doubt? Use `grepl()`.** It works for every code length, so it is never
-wrong. `substr()` + `%in%` was about twice as fast on a twenty-million-row test,
-which is worth having when you fetch many drug groups at once, but a correct
-slow filter beats a fast broken one.
+**In doubt? Use `grepl()`.** It works for every code length and every fastreg
+version, so it is never wrong.
 :::
 
 ::: {.callout-note collapse="true" title="Does it save memory to filter on `atc2` first? (No)"}

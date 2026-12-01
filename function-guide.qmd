@@ -181,7 +181,7 @@ register](parquet-and-fastreg.qmd#when-read-register-fails).
 
 #### DST server (arrow)
 
-```r
+```r {.dst-only}
 bef <- open_dataset(
   "E:/workdata/[projectnumber]/[your-parquet-folder]/bef/"
 ) %>%
@@ -336,7 +336,7 @@ will fail because the column might be called `PNR`.
 
 **What it does:** renames one or more specific columns.
 
-```r
+```r {.fragment}
 rename(surgery_date = index_date) # index_date is renamed to surgery_date
 ```
 
@@ -391,7 +391,7 @@ rows.
 reduces the amount of data pulled from the server, and is one of the reasons the
 code is fast.
 
-```r
+```r {.fragment}
 select(pnr, recnum, date = d_inddto) # keeps three columns; d_inddto is renamed to date
 select(-year) # removes the column year; keeps all others
 ```
@@ -469,7 +469,7 @@ df <- df %>%
 
 `case_when()` has its own entry below. More examples of `mutate()`:
 
-```r
+```r {.fragment}
 mutate(icd3 = substr(c_diag, 2, 4)) # new column: ICD code without D-prefix, 3 characters
 mutate(birth_year = lubridate::year(foed_dag)) # birth year from date of birth (after collect(), see year() below)
 ```
@@ -494,7 +494,7 @@ careful, is it green → go. `case_when()` works the same way: conditions are
 evaluated in order, and the first condition that is true determines the result.
 `TRUE ~ default` is the "in all other cases" arm.
 
-```r
+```r {.fragment}
 mutate(
   education_cat = case_when(
     edu_level == 1 ~ "Short",
@@ -509,7 +509,7 @@ mutate(
 
 **What it does:** a simple two-way condition.
 
-```r
+```r {.fragment}
 if_else(is.na(death_date), 0L, 1L) # 1 if the person has died, 0 if not
 ```
 
@@ -529,7 +529,7 @@ because they did not have that condition. `coalesce(mi_flag, 0L)` says: "if
 mi_flag is NA, set it to 0 instead". Used systematically after each left join
 that produces flag columns.
 
-```r
+```r {.fragment}
 coalesce(mi_flag, 0L) # NA (= not found) -> 0 (= absent)
 ```
 
@@ -539,7 +539,7 @@ coalesce(mi_flag, 0L) # NA (= not found) -> 0 (= absent)
 value - but written for use inside `across()`, where you are naming a
 function rather than writing out one column at a time.
 
-```r
+```r {.fragment}
 mutate(across(starts_with("dx_"), ~ replace_na(., 0))) # every dx_ column: NA -> 0 (no match found)
 ```
 
@@ -548,7 +548,7 @@ mutate(across(starts_with("dx_"), ~ replace_na(., 0))) # every dx_ column: NA ->
 **What it does:** applies the same function to many columns at once inside
 `mutate()`.
 
-```r
+```r {.fragment}
 mutate(across(all_of(nmi_variables), ~ coalesce(.x, 0L))) # replace NA with 0 in all nmi flag columns
 ```
 
@@ -605,7 +605,7 @@ Used in two places:
 `alder > 50 | (alder < 18 & koen == 2)`. If you mean "(over 50 or under 18)
 *and* woman", add parentheses: `filter((alder > 50 | alder < 18) & koen == 2)`.
 
-```r
+```r {.fragment}
 filter(c_diagtype %in% c("A", "B")) # only main (A) and secondary (B) diagnoses
 filter(date_contact >= surgery_date) # only post-operative contacts
 filter(icd3 == "S72") # only hip fracture codes
@@ -625,12 +625,20 @@ the cohort, use `semi_join` (see above).
 `icd3 %in% c("G30", "F00", "F03")` is like standing at the entrance and
 checking: "is this diagnosis code on the list?"
 
-```r
+```r {.fragment}
 icd3 %in% c("G30", "F00", "F03") # TRUE for these three codes, FALSE for everything else
 atc %in% !!my_atc # TRUE for all ATC codes on your local list (!! - see below)
 ```
 
 You will see `%in%` in almost every `filter()` call in the project.
+
+On a register opened with `read_register()` from fastreg 0.14.1 (the version on
+CRAN), `%in%` on a text column stops with the error "filter pushdown ... not
+supported yet" before anything is collected. There, keep the rows with
+`semi_join(tibble(atc = my_atc), by = "atc", copy = TRUE)` instead, as the
+guide's extraction examples do; see [Extract from
+LPR](extract-from-lpr.qmd#before-you-run). After `collect()`, `%in%` works as
+usual.
 
 ::: {.callout-note}
 **Sending a local list into a lazy query - two ways.** The register is not in R
@@ -665,7 +673,7 @@ person IDs.
 **What it does:** keeps only the nth row, within each group if the data are
 grouped with `group_by()`.
 
-```r
+```r {.fragment}
 group_by(pnr) %>% # group per person
   arrange(desc(year)) %>% # newest year first
   slice(1) # keeps the newest record per person
@@ -696,7 +704,7 @@ one).
 contacts on the same latest date gets two rows. Add `with_ties = FALSE` to get
 exactly one row per group:
 
-```r
+```r {.fragment}
 group_by(pnr) %>%
   slice_max(date_contact, n = 1, with_ties = FALSE) # one row per person, also if dates tie
 ```
@@ -717,7 +725,7 @@ piles by ID number. `group_by(pnr)` does exactly that - but only in memory. All
 subsequent steps (`arrange`, `slice`, `summarise`) now happen one pile at a
 time.
 
-```r
+```r {.fragment}
 group_by(pnr) %>% # group per person
   arrange(date_contact) %>% # oldest date first
   slice(1) %>% # earliest contact per person (after collect(), see slice())
@@ -743,7 +751,7 @@ per person.
 
 **What it does:** reduces each group to one summary row.
 
-```r
+```r {.fragment}
 group_by(pnr) %>% # group per person
   summarise(first_e66 = min(date_contact, na.rm = TRUE)) # earliest E66 date per person
 ```
@@ -814,7 +822,7 @@ after running it.
 get in. Used when a match is meaningful - e.g. `inner_join(cohort)` keeps
 only hospital contacts for persons who are actually in the study.
 
-```r
+```r {.fragment}
 inner_join(cohort %>% select(pnr, surgery_date), by = "pnr") # only contacts from cohort members
 ```
 
@@ -873,7 +881,7 @@ rows).
 e.g. to combine LPR2 (the patient register up to 2019) + psychiatric LPR2 + LPR3 (from 2019) into one combined diagnosis
 table.
 
-```r
+```r {.fragment}
 bind_rows(lpr2_results, lpr2_psyk_results, lpr3_results) # combine all three source tables
 ```
 
@@ -899,7 +907,9 @@ five columns: `weight_3mo`, `weight_6mo`, `weight_12mo`, etc.
 stacks them into two: one naming which column each value came from, one
 holding the value itself.
 
-```r
+```r {.fragment}
+library(tidyr) # pivot_longer()
+
 df %>%
   pivot_longer(cols = starts_with("weight_"), names_to = "timepoint", values_to = "weight")
 ```
@@ -916,7 +926,7 @@ first looks for a column in the database with that name, and only uses your list
 if there is none. You can say: "find all with a code from *this* list" and hold
 the list up. `!!` is the equivalent of holding the list up.
 
-```r
+```r {.fragment}
 filter(atc %in% !!my_atc) # !! says: "my_atc is an R vector, not a column name"
 ```
 
@@ -930,7 +940,7 @@ not written directly in the code.
 
 Normally you write a fixed column name to the left of `=` in `mutate()`:
 
-```r
+```r {.fragment}
 mutate(mi = 1L) # always creates a column called "mi"
 ```
 
@@ -938,7 +948,7 @@ But in the NMI calculation (Nordic Multimorbidity Index) we loop over a list of
 chronic conditions (`"mi"`, `"stroke"`, `"diabetes"`, ...) and want to create
 one column per condition. The column name is therefore stored in a variable:
 
-```r
+```r {.fragment}
 condition_name <- "mi" # the variable contains the name as a string
 
 mutate(!!condition_name := 1L) # !! injects the variable's content: equivalent to mutate(mi = 1L)
@@ -966,7 +976,7 @@ columns are stored as integers to save memory.
 not belong in standard ICD-10. `substr("DG30", 2, 4)` says: "give me characters
 from position 2 to 4" and returns `"G30"`.
 
-```r
+```r {.fragment}
 substr(c_diag, 2, 4) # 3-digit code: "DG30" -> "G30"
 substr(c_diag, 2, 5) # 4-digit code: "DI110" -> "I110"
 ```
@@ -997,7 +1007,7 @@ Used for compact construction of ICD code lists.
 
 **What it does:** concatenates text strings with a chosen separator.
 
-```r
+```r {.fragment}
 paste(koen, birth_year, sep = "_") # creates e.g. "1_1975" as a matching key
 ```
 
@@ -1005,7 +1015,7 @@ paste(koen, birth_year, sep = "_") # creates e.g. "1_1975" as a matching key
 
 **What it does:** converts text to upper or lower case respectively.
 
-```r
+```r {.fragment}
 toupper(c_opr) # ensures procedure codes match regardless of capitalisation
 ```
 
@@ -1018,7 +1028,7 @@ search pattern (regular expression).
 columns at once. `grepl("^C34", icd4)` finds all 4-digit codes starting with
 `C34`.
 
-```r
+```r {.fragment}
 grepl("^C34", icd4) # TRUE for "C340", "C341", "C342", etc.
 ```
 
@@ -1032,7 +1042,7 @@ package instead of base R, with the arguments in the opposite order
 (`str_detect(x, pattern)` vs. `grepl(pattern, x)`). Returns the same
 `TRUE`/`FALSE` per element.
 
-```r
+```r {.fragment}
 str_detect(c_diag, "^DE1[0-4]") # TRUE for any diabetes code E10-E14 (with D-prefix)
 ```
 
@@ -1051,7 +1061,7 @@ time parts and gives a clean calendar date. Use it **after** `collect()`, when
 the data are in R - see [DST pitfall
 4](dst-pitfalls.qmd#4-date-columns-are-not-always-in-date-format) for why.
 
-```r
+```r {.fragment}
 as.Date(kont_starttidspunkt) # "2021-03-15 14:32:00" -> 2021-03-15 (after collect())
 ```
 
@@ -1072,7 +1082,7 @@ dmy("15/03/2021") # day-month-year -> 2021-03-15  (as.Date() gives 0015-03-20)
 
 **What it does:** extracts the year from a date.
 
-```r
+```r {.fragment}
 year(surgery_date) # 2021-03-15 -> 2021
 ```
 
@@ -1085,7 +1095,7 @@ filter on the date column itself, and take the year in R afterwards.
 
 **What it does:** calculates the difference between two dates.
 
-```r
+```r {.fragment}
 as.numeric(difftime(surgery_date, foed_dag, units = "days")) / 365.25 # age at surgery in years
 ```
 
@@ -1094,7 +1104,7 @@ as.numeric(difftime(surgery_date, foed_dag, units = "days")) / 365.25 # age at s
 **What it does:** finds the smallest/largest element in a vector and ignores
 `NA`.
 
-```r
+```r {.fragment}
 summarise(first_date = min(date_contact, na.rm = TRUE)) # earliest contact date per person
 ```
 
@@ -1106,7 +1116,7 @@ smallest/largest for each element.
 **Analogy:** Imagine two lists of dates - date of death and study end date.
 `pmin(death_date, study_end)` selects for each person what came first.
 
-```r
+```r {.fragment}
 pmin(death_date, as.Date("2024-12-31"), na.rm = TRUE) # censoring date: either death date or study end date (na.rm: NA death = alive)
 ```
 
@@ -1137,7 +1147,7 @@ decimal. Flag columns are stored as integers (`1L`/`0L`) to save memory.
 
 **What it does:** returns `TRUE` for `NA` values (missing values).
 
-```r
+```r {.fragment}
 filter(!is.na(pnr)) # remove rows without person ID
 filter(!is.na(date_hip_fracture)) # remove rows without hip fracture date
 ```
