@@ -21,7 +21,14 @@ Three things about them are easy to miss.
 the legal relationship, and it keeps only the current one: "Danish legislation
 prohibits the CRS of keeping information on previous legal relationships. Thus,
 for example, for adopted children, the CRS contains information on the legal
-parents only" ([Pedersen et al. 2006](https://content.ugeskriftet.dk/sites/default/files/scientific_article_files/2018-10/dmb3816.pdf)). Statistics Denmark (DST) is more careful
+parents only". The next sentence matters for research: "However, information
+on historical legal parents is available for research purposes at Statistics
+Denmark, which obtains information on any changes occurring in the CRS"
+([Pedersen et al. 2006](https://content.ugeskriftet.dk/sites/default/files/scientific_article_files/2018-10/dmb3816.pdf),
+p. 442). In BEF you see this as snapshots: each snapshot holds the legal
+parents on its reference date, so an adopted child can have its parents
+before the adoption in early snapshots and its adoptive parents in later ones
+(which one you get is decided in [Step 1](#step-1)). Statistics Denmark (DST) is more careful
 still: "Parent child relations in CPR is an administrative relations, which
 cannot necessarily be sided be legal or biological parent-child relations"
 ([DST, *Relatives*, accuracy and reliability](https://www.dst.dk/en/Statistik/dokumentation/documentationofstatistics/relatives/accuracy-and-reliability)).
@@ -41,7 +48,7 @@ non-biological relations](#adoption)).
 ## Coverage by birth cohort {#coverage}
 
 BEF takes `mor_id` and `far_id` from CPR. The shares below are for persons born in
-Denmark, from CPR as it stood in 2006 ([Pedersen et al. 2006](https://content.ugeskriftet.dk/sites/default/files/scientific_article_files/2018-10/dmb3816.pdf)). They are the nearest guide to what your
+Denmark, from CPR as it stood in November 2005 ([Pedersen et al. 2006](https://content.ugeskriftet.dk/sites/default/files/scientific_article_files/2018-10/dmb3816.pdf)). They are the nearest guide to what your
 delivery holds, but count the missing links in your own data.
 
   | Born in Denmark | Link to a mother | Link to a father |
@@ -97,7 +104,12 @@ so you have to pick a rule and write it in your methods.
 
 The rule below takes, for each child, the first non-missing value from the
 snapshots at or after the child's birth. For a child born before the first BEF
-snapshot (December 1985) that is the link as it stood in 1985 or later.
+snapshot (December 1985) that is the link as it stood in 1985 or later. The
+rule also decides which parents an adopted child gets: a child adopted before
+its first snapshot gets the adoptive parents, and a child adopted later gets
+the parents from before the adoption. [Step 2](#adoption) shows how to find
+adopted children. To see how often the link changes in your data, count the
+children whose `mor_id` takes more than one value across snapshots.
 
 The rule is written as a function, because [Step 3](#siblings) runs it again
 for the siblings outside your cohort.
@@ -180,7 +192,7 @@ variables](socioeconomic-variables.qmd#faik-income).
 
 ### The mother at birth: the Medical Birth Register {#mfr}
 
-BEF holds the parents CPR has now. The Medical Birth Register (MFR) holds, for
+BEF holds the legal parents at each snapshot. The Medical Birth Register (MFR) holds, for
 each birth in Denmark, the (assumed) biological parents ([Bliddal et al.
 2018](https://doi.org/10.1007/s10654-018-0356-1)).
 Sundhedsdatastyrelsen takes the link between mother and child from CPR
@@ -191,10 +203,16 @@ linkage as "virtually complete and ... of very high validity".
 
 MFR is the better source of the mother when:
 
-- the child may have been adopted, because BEF then holds the adoptive parents;
-- the child was stillborn or died soon after birth. MFR has every birth, live
-  or stillborn ([register declaration](https://cdn1.gopublic.dk/sundhedsdatastyrelsen/Media/638650989716795161/Registerdeklaration%20for%20foedselsregisteret.pdf), section 1.1), and a child who died
-  before the next BEF snapshot is in no snapshot at all;
+- the child may have been adopted, because BEF's later snapshots then hold the
+  adoptive parents;
+- the child was stillborn or died soon after birth. The register has every
+  birth, live or stillborn ([register declaration](https://cdn1.gopublic.dk/sundhedsdatastyrelsen/Media/638650989716795161/Registerdeklaration%20for%20foedselsregisteret.pdf), section 1.1), and a child who died
+  before the next BEF snapshot is in no snapshot at all. At DST, though, the
+  1997-2018 births are split in two: `mfr` is titled live births and the
+  stillbirths are in [`mfrdfoed`](register-reference.qmd#mfrdfoed). A
+  stillborn child has had a CPR number only since 2002 ([Bliddal et al.
+  2018](https://doi.org/10.1007/s10654-018-0356-1)), so before that there is
+  no child id to join on;
 - you need twins and other multiple births, which MFR records
   (`barnsnummer_flerfoldsfoedsel`).
 
@@ -235,9 +253,9 @@ parents %>%
 
 ## Step 2 - Check for adoption with FTBARN {#adoption}
 
-Do this before you build siblings. BEF only has the current legal parents, so
-an adopted child shares `mor_id` and `far_id` with its adoptive parents' other
-children, and Step 3 would make them siblings. BEF cannot tell you whether the
+Do this before you build siblings. BEF holds the legal parents, so once BEF
+holds the adoptive parents, an adopted child shares `mor_id` and `far_id` with
+its adoptive parents' other children, and Step 3 would make them siblings. BEF cannot tell you whether the
 relation is adoptive. FTBARN, the child file of the fertility database, can.
 It has one row per child from 1973 and, besides the parents (`mor1`, `far1`),
 two columns that mark the relation: `mor_foed_adop` for the mother and
