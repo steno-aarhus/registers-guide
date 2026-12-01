@@ -5,7 +5,8 @@
 # Asks GitHub for everyone with a commit in the repository and writes one list
 # row per person to includes/_contributors-list.qmd, which about.qmd includes:
 # the name linked to their commits in the repository, followed by any text
-# from includes/contributors.yml.
+# (affiliation) and about (a sentence or two on their area) from
+# includes/contributors.yml.
 # People in the YAML file come first, in its order; everyone else follows in
 # GitHub's order, most commits first. Bots are left out.
 #
@@ -49,6 +50,7 @@ row <- function(p) {
     sprintf('**[%s](https://github.com/%s/commits?author=%s "Contributions on GitHub")**',
             plain(name), repo, login)
   if (!is.null(p$text)) line <- paste0(line, ", ", plain(p$text))
+  if (!is.null(p$about)) line <- paste0(line, ". ", plain(p$about))
   paste("-", line)
 }
 
