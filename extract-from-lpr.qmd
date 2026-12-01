@@ -156,7 +156,7 @@ lpr_diag <- read_register("lpr_diag") %>% rename_with(tolower)
 
 lpr2_dm <- lpr_adm %>%
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>%   # ONLY your cohort. OMIT this line if you want the WHOLE population
-  select(pnr, recnum, date_contact = d_inddto) %>%  # d_inddto is RENAMED to date_contact (see below)
+  select(pnr, recnum, c_pattype, date_contact = d_inddto, date_end = d_uddto) %>%  # d_inddto is RENAMED to date_contact (see below); c_pattype and d_uddto are for a sensitivity analysis in step 4
   inner_join(
     lpr_diag %>%                                    # diagnosis register: has recnum + ICD code, but neither pnr nor date
       semi_join(tibble(c_diagtype = c("A", "B")),   # A + B = action/secondary diagnoses; add "G" if you also want underlying conditions
@@ -193,7 +193,7 @@ uaf_last_year <- uaf_adm %>%                        # the last year of the open 
 lpr2_open_dm <- uaf_adm %>%
   filter(year == !!uaf_last_year) %>%               # ONLY the last year: the contacts still open when DST took its copy
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>%
-  select(pnr, recnum, date_contact = d_inddto) %>%  # d_inddto = the date the contact started
+  select(pnr, recnum, c_pattype, date_contact = d_inddto, date_end = d_uddto) %>%  # d_inddto = the date the contact started; d_uddto is empty, the contact has not ended
   inner_join(
     uaf_diag %>%
       filter(year == !!uaf_last_year,               # the same year on the diagnosis table
@@ -287,7 +287,7 @@ psyk_diag <- read_register("t_psyk_diag") %>%
 
 lpr2_psyk_dm <- psyk_adm %>%
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>%
-  select(pnr, recnum, date_contact = d_inddto) %>%
+  select(pnr, recnum, c_pattype, date_contact = d_inddto, date_end = d_uddto) %>%
   inner_join(
     psyk_diag %>%
       semi_join(tibble(c_diagtype = c("A", "B")), by = "c_diagtype", copy = TRUE) %>%
@@ -314,15 +314,37 @@ dm_dx <- bind_rows(
   lpr3      = lpr3_dm,
   .id = "source"              # the names above become the column source
 )
-# Columns: source | pnr | recnum | date_contact | c_diag | c_diagtype | icd3 | dw_ek_kontakt
-# (recnum is empty on LPR3 rows, dw_ek_kontakt on LPR2 rows)
+# Columns: source | pnr | recnum | c_pattype | date_contact | date_end | c_diag | c_diagtype | icd3 | dw_ek_kontakt
+# (recnum, c_pattype and date_end are empty on LPR3 rows, dw_ek_kontakt on LPR2 rows)
 ```
 
+An LPR2 diagnosis is dated with the start of its contact, which for a long
+outpatient course can be years before the diagnosis was made ([why](understand-lpr.qmd#lpr2-diagnosis-date)).
+Two sensitivity analyses test how much that matters: one without the open
+contacts, and one that dates diagnoses from closed outpatient courses with the
+end of the course instead:
+
+```r
+dm_dx_no_open <- dm_dx %>%
+  filter(source != "lpr2_open")
+
+dm_dx_end_date <- dm_dx %>%
+  mutate(date_contact = if_else(
+    source %in% c("lpr2", "lpr2_psyk") & c_pattype %in% "2" & !is.na(date_end),
+    date_end,       # "2" = outpatient, a course with an end date
+    date_contact
+  ))
+```
+
+Code `"2"` also covers emergency contacts from 2014, which start and end on the
+same day, and meant night patients before 1987 ([Patient
+type](understand-lpr.qmd#patienttype)).
+
 **What must match, and what you choose.** The register's own names (`pnr`,
-`recnum`, `d_inddto`, `c_diag`, `c_diagtype`, `dw_ek_kontakt`,
-`kont_starttidspunkt`, `diag_kode`) must be spelled exactly as they are in the
-register. The names on the left of `=` inside `select()` are yours:
-`date_contact` and `icd3` are chosen here, not required. LPR2's date column is
+`recnum`, `c_pattype`, `d_inddto`, `d_uddto`, `c_diag`, `c_diagtype`,
+`dw_ek_kontakt`, `kont_starttidspunkt`, `diag_kode`) must be spelled exactly as
+they are in the register. The names on the left of `=` inside `select()` are
+yours: `date_contact`, `date_end` and `icd3` are chosen here, not required. LPR2's date column is
 `d_inddto` and LPR3's is `kont_starttidspunkt`, so giving both the name
 `date_contact` is what lets `bind_rows()` stack them in step 4. Keep those
 harmonised names identical across the four extracts; the object names
@@ -669,7 +691,7 @@ get_lpr_diagnoses <- function(pnr_vector, icd_codes = NULL, diagtypes = c("A", "
   # LPR2 somatic
   lpr2_dx <- lpr_adm %>%
     semi_join(tibble(pnr = pnr_vector), by = "pnr", copy = TRUE) %>%
-    select(pnr, recnum, date_contact = d_inddto) %>%
+    select(pnr, recnum, c_pattype, date_contact = d_inddto, date_end = d_uddto) %>%
     inner_join(
       lpr_diag %>%
         semi_join(tibble(c_diagtype = diagtypes), by = "c_diagtype", copy = TRUE) %>% # not %in%: see above
@@ -687,7 +709,7 @@ get_lpr_diagnoses <- function(pnr_vector, icd_codes = NULL, diagtypes = c("A", "
     lpr2_open_dx <- uaf_adm %>%
       filter(year == !!uaf_last_year) %>%
       semi_join(tibble(pnr = pnr_vector), by = "pnr", copy = TRUE) %>%
-      select(pnr, recnum, date_contact = d_inddto) %>%
+      select(pnr, recnum, c_pattype, date_contact = d_inddto, date_end = d_uddto) %>%
       inner_join(
         uaf_diag %>%
           filter(year == !!uaf_last_year) %>%
@@ -703,7 +725,7 @@ get_lpr_diagnoses <- function(pnr_vector, icd_codes = NULL, diagtypes = c("A", "
   # LPR2 psychiatric
   lpr2_psyk_dx <- psyk_adm %>%
     semi_join(tibble(pnr = pnr_vector), by = "pnr", copy = TRUE) %>%
-    select(pnr, recnum, date_contact = d_inddto) %>%
+    select(pnr, recnum, c_pattype, date_contact = d_inddto, date_end = d_uddto) %>%
     inner_join(
       psyk_diag %>%
         semi_join(tibble(c_diagtype = diagtypes), by = "c_diagtype", copy = TRUE) %>%
@@ -730,11 +752,11 @@ get_lpr_diagnoses <- function(pnr_vector, icd_codes = NULL, diagtypes = c("A", "
     mutate(date_contact = as.Date(date_contact),               # datetime → date
            icd3 = substr(c_diag, 2, 4))
 
-  # combine the four sources; source says which one a row came from, so open
-  # contacts (dated with the contact's start) can be left out in a sensitivity analysis
+  # combine the four sources; source, c_pattype and date_end are for the
+  # sensitivity analyses on the LPR2 diagnosis date (step 4 above)
   bind_rows(lpr2 = lpr2_dx, lpr2_open = lpr2_open_dx,
             lpr2_psyk = lpr2_psyk_dx, lpr3 = lpr3_dx, .id = "source") %>%
-    select(source, pnr, date_contact, c_diag, c_diagtype, icd3) # drop join keys (recnum/dw_ek_kontakt)
+    select(source, pnr, c_pattype, date_contact, date_end, c_diag, c_diagtype, icd3) # drop join keys (recnum/dw_ek_kontakt)
 }
 ```
 
@@ -751,7 +773,7 @@ all_dx <- get_lpr_diagnoses(
   pnr_vector    = pnr_list,
   diagtypes     = c("A", "B")    # A=action, B=secondary. To also include grundmorbus, add "G" (LPR2 only): c("A", "B", "G")
 )
-# Returns: source | pnr | date_contact | c_diag | c_diagtype | icd3
+# Returns: source | pnr | c_pattype | date_contact | date_end | c_diag | c_diagtype | icd3
 
 # Extract one outcome from all_dx - repeat per outcome (only if you pulled ALL, i.e. no icd_codes)
 CODES <- c("S72")   # hip fracture (example study)
