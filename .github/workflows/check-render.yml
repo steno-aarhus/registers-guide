@@ -1,0 +1,58 @@
+name: Check render
+
+# Renders the whole site on every pull request, without publishing it.
+# build-website.yml only runs after a merge to main, so a change that breaks
+# the Quarto build used to be found only once it was on main. This finds it
+# in the pull request instead. It is the render job from Luke's closed draft
+# PR #5 ("check PR" workflow); the typos job is left out because pre-commit.ci
+# already runs typos, and the dependency review because this repository has
+# no dependency files for it to scan.
+#
+# The steps are the same as in build-website.yml, minus the ones that only
+# matter for the published site: dating each page by its last commit, the
+# contributor list (the committed one is used), and publishing.
+
+on:
+  # Every pull request, including each new push to it.
+  pull_request:
+  # Lets you start the check by hand from the Actions tab.
+  workflow_dispatch: {}
+
+# Limit token permissions for security
+permissions: read-all
+
+jobs:
+  check-render:
+    name: Check render
+    runs-on: ubuntu-latest
+    steps:
+      # This is a useful security step to check for unexpected outbound calls from the runner,
+      # which could indicate a compromised token or runner.
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@46b06cea07f9e64621fdf066ba77ac6915163d43 # v2.22.3
+        with:
+          egress-policy: audit
+
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2.2.0
+
+      # The search index is listed under resources in _quarto.yml, so it must
+      # exist before rendering, as in the real build. Same three steps as in
+      # build-website.yml.
+      - name: Set up R
+        uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
+
+      - name: Install the yaml package
+        run: Rscript -e 'install.packages("yaml", repos = "https://cloud.r-project.org")'
+
+      - name: Build the search index
+        run: |
+          Rscript tools/build-search-index.R
+          test -s assets/search-index.json
+
+      # Fails the check if any page does not render.
+      - name: Render the site (not published)
+        uses: quarto-dev/quarto-actions/render@8a96df13519ee81fd526f2dfca5962811136661b # v2.2.0
