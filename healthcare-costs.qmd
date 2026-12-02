@@ -84,7 +84,7 @@ overview](https://www.dst.dk/extranet/ForskningVariabellister/Oversigt%20over%20
 
   | Register                                                    | Content                                        | Years                  | Status                 |
   | ----------------------------------------------------------- | ---------------------------------------------- | ---------------------- | ---------------------- |
-  | `DRGSOMA_HEL`, `DRGSOMA_AMB`                                | LPR2, inpatients and outpatients               | 2002-2017              | Closed 15 January 2024 |
+  | `DRGSOMA_HEL`, `DRGSOMA_AMB`                                | LPR2, inpatients and outpatients ([dates](#drg-lpr2-dates)) | 2002-2017 | Closed 15 January 2024 |
   | `DRGSOMA_KONTAKT`, `DRGSOMA_SGHFORLOB`, `DRGSOMA_PROCEDURE` | Contacts, hospital courses and procedures      | 2018                   | Closed 15 January 2024 |
   | `DRGPSYK_HEL`, `DRGPSYK_AMB`                                | Indicative psychiatric tariffs                 | 2004-2018              | Closed 15 January 2024 |
   | `DRG_KONTAKTER`, `DRG_SGHFORLOB`                            | LPR3, contacts and hospital courses            | Tariff years 2021-2025 | Updated yearly         |
@@ -109,6 +109,93 @@ lower case, as after `rename_with(tolower)`.
   til DRG LPR3" (moved to DRG LPR3) ([SDS, DRG-grouped LPR3 data, tariff system
   2019](https://cdn1.gopublic.dk/sundhedsdatastyrelsen/media/15120/DRG_grupperet_LPR3_data_2019.pdf),
   sections 3.4.3.1 to 3.4.3.3).
+
+</details>
+
+## LPR2 DRG costs: dates, and the link to LPR {#drg-lpr2-dates}
+
+To use a cost from `DRGSOMA_HEL` or `DRGSOMA_AMB` in a study you need to know
+when it happened: before or after the index date, inside or outside follow-up.
+A delivery often holds only a few of these registers' columns, such as `pnr`,
+`v_aar`, the prices, `recnum` and the DRG group. Those give a cost a year
+(for inpatients `v_aar` is the year of discharge, see above) but no date.
+
+**Do not join the DRG registers to LPR on `recnum`.** Both carry a `recnum`
+labelled "LPR-identnummer", so it looks like the key, but DST states that it is
+not. The DRG registers were formed from the yearly locked version of LPR that
+SDS uses for settlement, while DST delivers the living LPR, which is corrected
+back in time: "Anvendelsen af det levende LPR betyder at LPR og DRG ikke kan
+kobles på RECNUM" ([DST, Nyt fra Forskningsservice, 4th quarter
+2017](https://dst.dk/ext/1295185809/0/forskning/Nyt-fra-Forskningsservice-4-kvartal-2017--pdf),
+pages 4-5). A join on `recnum` can find no contact, or the contact of another
+person, and the join itself gives no sign of which. If you have already joined
+on `recnum`, [check how many rows found a contact](#drg-recnum-check), year by
+year.
+
+**Order the dates with the DRG data.** The registers hold them even when a
+delivery does not. DST's variable list for `DRGSOMA_HEL` shows 125 to 378
+variables a year, among them `d_inddto` and `d_uddto` (start and end of the
+contact), and `DRGSOMA_AMB` has both as well as `d_ambdto` (the date of the
+outpatient visit), for every year from 2002 to 2017
+([DRGSOMA_HEL](https://www.dst.dk/extranet/ForskningVariabellister/DRGSOMA_HEL%20-%20Landspatientregistret%20takster%20%E2%80%93%20Station%C3%A6re%20patienter.html),
+[DRGSOMA_AMB](https://www.dst.dk/extranet/ForskningVariabellister/DRGSOMA_AMB%20-%20Landspatientregistret%20takster%20%E2%80%93%20Ambulante%20patienter.html)).
+With the dates in the DRG data, each cost can be placed in time without any
+link to LPR.
+
+**To match DRG rows to LPR contacts**, for instance to add diagnoses, use the
+contact key DST gives instead: `pnr`, `c_pattype`, `c_sgh`, `c_afd`,
+`d_inddto`, `v_indtime` and `v_indminut`. All seven are in the DRG registers
+and in `lpr_adm`, but not in every year: `DRGSOMA_HEL` has `v_indminut` only
+from 2005 and `DRGSOMA_AMB` has `v_indtime` only from 2003, so in the earliest
+years the key is not complete.
+
+**With only `v_aar`**, a cost can be placed by year only. A follow-up window
+that starts or ends during a year then needs a rule for that year, for example
+spreading the year's cost evenly over its days. Such a rule understates costs
+that cluster on one date, such as an admission at diagnosis, so state which
+rule you used and what it does to the first year.
+
+**Ask for all LPR tables again when you add to them.** The same DST notice says
+that LPR from 2005 onwards is redelivered with corrections back in time, while
+LPR up to 2004 is locked. When an update touches LPR tables of earlier years,
+for example more people, more variables or another LPR table, DST advises
+having every LPR table delivered again, since the old and the new delivery can
+differ. Their `recnum` can differ as well: SDS states that `recnum` is unique
+only within one update of the register ([SDS, Landspatientregisteret,
+documentation](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5)).
+
+[]{#drg-recnum-check}
+
+<details>
+<summary>Check a `recnum` join in your own delivery</summary>
+
+The share of DRG rows whose `pnr` and `recnum` are found together in `lpr_adm`,
+year by year. A year far below the others means the keys do not match there.
+Even a high share shows only that a contact with that `recnum` exists for the
+person, not that it is the contact the DRG row priced.
+
+```{.r .dst-only}
+library(fastreg) # read_register()
+library(dplyr)
+
+lpr_keys <- read_register("lpr_adm") %>%
+  rename_with(tolower) %>%
+  distinct(pnr, recnum) %>%
+  mutate(found = TRUE)
+
+read_register("drgsoma_hel") %>%
+  rename_with(tolower) %>%
+  select(pnr, recnum, v_aar) %>%
+  left_join(lpr_keys, by = c("pnr", "recnum")) %>%
+  group_by(v_aar) %>%
+  summarise(rows = n(), share_found = mean(!is.na(found))) %>%
+  arrange(v_aar) %>%
+  collect()
+```
+
+Run it for `drgsoma_amb` as well. The block is marked as DST-only because the
+synthetic registers the guide's code is tested on do not include the DRG
+registers of LPR2.
 
 </details>
 
@@ -251,7 +338,9 @@ year (see [above](#drg-tariff-year)). It keeps the courses that ended during
 each person's follow-up, brings the prices to one price year and sums them
 per person. A course counts in the year it ended, as `aktivitetsaar` does.
 This is somatic hospital care only: add the other sources the same way, with
-their gaps in mind ([where costs come from](#sources)). If your follow-up is
+their gaps in mind ([where costs come from](#sources)). For years before 2019,
+the same filter on follow-up needs the dates of `DRGSOMA_HEL` and
+`DRGSOMA_AMB`, which a delivery may lack ([LPR2 DRG costs](#drg-lpr2-dates)). If your follow-up is
 longer than a year, discount each course before the sum
 ([Discounting](analysing-costs.qmd#discounting)).
 
