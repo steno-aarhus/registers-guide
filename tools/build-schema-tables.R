@@ -305,6 +305,16 @@ build_overview <- function(schema = load_schema()) {
       if (!nzchar(f) && !nzchar(t)) "*not recorded*" else paste0(f, " to ", t)
     }
     key_cols <- Filter(function(x) isTRUE(x$key) && !(x$name %in% unlist(r$join_keys)), r$columns)
+    # The first three key columns in the YAML, unless the register names the
+    # ones a study reaches for first (MFR would otherwise show the mother's age,
+    # BMI and CPR number rather than gestational age, parity and birth weight).
+    if (length(r$often_used)) {
+      key_cols <- lapply(unlist(r$often_used), function(nm) {
+        hit <- Filter(function(x) identical(x$name, nm), r$columns)
+        if (!length(hit)) stop(id, ": often_used names a column it does not have: ", nm)
+        hit[[1]]
+      })
+    }
     # Each one links to what the guide says about it: its reader_note if it has
     # one, otherwise the register's section.
     keys <- vapply(head(key_cols, 3), function(x) {
@@ -322,7 +332,6 @@ build_overview <- function(schema = load_schema()) {
           else toupper(id)
     data.frame(
       Register = nm,
-      `Read as` = paste0("`\"", id, "\"`"),
       `Join key` = paste0("`", paste(unlist(r$join_keys), collapse = "`, `"), "`"),
       Period = per,
       `Often used` = paste(keys, collapse = ", "),

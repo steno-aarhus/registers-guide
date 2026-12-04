@@ -369,3 +369,12 @@ The links are chosen by hand, and only to a section that actually treats the
 register or column: one that merely mentions the name in passing is noise.
 `provenance.guide_page` is a different thing, where a fact was taken from, and
 is not shown to readers. `just check-guide links` checks every `link:`.
+
+## Which columns the overview shows: `often_used`
+
+The **Often used** column on the overview page shows a register's first three
+key columns (`key: true`, join keys left out), in the order of the YAML. Where
+that order puts the wrong columns first, `often_used` on the register names the
+ones to show instead, for example `often_used: [gestationsalder_dage, paritet,
+vaegt_barn]` on `mfr`. The names are the columns' `name`, as delivered, and the
+build stops if one of them is not a column of the register.

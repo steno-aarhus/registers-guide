@@ -8,19 +8,21 @@
 | --- | --- | --- | --- |
 | **[`DW_EK_Nyfoedt`](#var-mfr_nyfoedte-dw_ek_nyfoedt)** | character | join key | Newborn key |
 | `LevendefoedtDoedfoedt` | character | code | Live birth or stillbirth |
+| [`Gestationsalder`](#var-mfr_nyfoedte-gestationsalder) | numeric | value | Gestational age (days) |
+| [`Vaegt_Barn`](#var-mfr_nyfoedte-vaegt_barn) | numeric | value | Child's birth weight (grams) |
+| [`Paritet`](#var-mfr_nyfoedte-paritet) | numeric | value | Parity (completed pregnancies, incl. current) |
 | **[`CPRnummer_Barn`](#var-mfr_nyfoedte-cprnummer_barn)** | character | join key | Child's CPR-number |
 | `FoedselsDato_Barn` | date | date | Child's date of birth |
 
 <details>
-<summary>All other columns (67)</summary>
+<summary>All other columns (64)</summary>
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`DW_EK_Foedsel`** | character | join key | Birth event key |
 | [`Foedsel`](#var-mfr_nyfoedte-foedsel) | numeric | code | First-born-of-this-birth indicator |
 | `FoedselsAar` | numeric | value | Birth year |
-| `Gestationsalder` | numeric | value | Gestational age (days) |
-| `GestationsalderUger` | numeric | value | Gestational age (full weeks) |
+| [`GestationsalderUger`](#var-mfr_nyfoedte-gestationsalderuger) | numeric | value | Gestational age (full weeks) |
 | `Foedested_Faktisk` | character | code | Actual place of birth |
 | [`FoedselsDiagnose_Barn`](#var-mfr_nyfoedte-foedselsdiagnose_barn) | character | code | Child's birth diagnosis |
 | `FoedselsDiagnose_Mor` | character | code | Mother's birth diagnosis |
@@ -30,17 +32,15 @@
 | `Igangsaettelse_Ballonkateter` | character | code | Labour induction by balloon catheter |
 | `PrimaerVandafgang` | character | code | Primary rupture of membranes (incl. PROM/PPROM) |
 | `Fosterpraesentation` | character | code | Fetal presentation |
-| `AntalBoernIFoedslen` | numeric | value | Number of children in this birth |
+| [`AntalBoernIFoedslen`](#var-mfr_nyfoedte-antalboernifoedslen) | numeric | value | Number of children in this birth |
 | `AntalLevendefoedteIFoedslen` | numeric | value | Number of live-born children in this birth |
 | `AntalDoedfoedteIFoedslen` | numeric | value | Number of stillborn children in this birth |
-| `BarnsNummerIFoedslen` | numeric | value | Child's number within this birth |
+| [`BarnsNummerIFoedslen`](#var-mfr_nyfoedte-barnsnummerifoedslen) | numeric | value | Child's number within this birth |
 | [`Apgarscore`](#var-mfr_nyfoedte-apgarscore) | numeric | value | 5-minute Apgar score |
-| [`Vaegt_Barn`](#var-mfr_nyfoedte-vaegt_barn) | numeric | value | Child's birth weight (grams) |
 | [`Laengde_Barn`](#var-mfr_nyfoedte-laengde_barn) | numeric | value | Child's birth length (cm) |
 | [`Hovedomfang`](#var-mfr_nyfoedte-hovedomfang) | numeric | value | Child's head circumference (cm) |
 | [`Abdominalomfang`](#var-mfr_nyfoedte-abdominalomfang) | numeric | value | Child's abdominal circumference (cm) |
 | [`Placentavaegt`](#var-mfr_nyfoedte-placentavaegt) | numeric | value | Placental weight (grams) |
-| [`Paritet`](#var-mfr_nyfoedte-paritet) | numeric | value | Parity (completed pregnancies, incl. current) |
 | [`Vaegt_Mor`](#var-mfr_nyfoedte-vaegt_mor) | numeric | value | Mother's pre-pregnancy weight (kg) |
 | [`Hoejde_Mor`](#var-mfr_nyfoedte-hoejde_mor) | numeric | value | Mother's pre-pregnancy height (cm) |
 | [`BMI_Mor`](#var-mfr_nyfoedte-bmi_mor) | numeric | value | Mother's pre-pregnancy BMI |
@@ -85,16 +85,17 @@
 | [`Kilde_Far`](#var-mfr_nyfoedte-kilde_far) | character | code | Source of the father's record |
 
 - []{#var-mfr_nyfoedte-foedsel}**`Foedsel`:** Filter to `Foedsel == 1` to count births instead of newborns: a twin birth otherwise contributes two rows to any count of "births".
+- []{#var-mfr_nyfoedte-gestationsalderuger}**`GestationsalderUger`:** See: [Pregnancy and birth: gestational age and preterm birth](pregnancy-and-birth.qmd#gestational-age).
 - []{#var-mfr_nyfoedte-foedselsdiagnose_barn}**`FoedselsDiagnose_Barn`:** D-prefixed like LPR (e.g. DZ389), not the plain WHO code cancer/ dodsaars use. See [ICD codes and the D-prefix](understand-lpr.qmd#d-prefix-not-everywhere).
 - []{#var-mfr_nyfoedte-kejsersnit}**`Kejsersnit`:** An open SKS procedure code space, not a small enumerated set: no `code_system` is attached here because the underlying classification is the general SKS procedure catalogue (see kont_type.yaml's own reader_note on the same issue), not a birth-specific value list. A non-missing value means a caesarean happened; treat the specific KMCA* variant as a procedure detail, not a category to enumerate.
 - []{#var-mfr_nyfoedte-igangsaettelse_medicinsk}**`Igangsaettelse_Medicinsk`:** Multiple induction methods can co-occur and are reported as separate indicator columns (this one, Igangsaettelse_HSP, Igangsaettelse_Ballonkateter): they are not mutually exclusive categories of one variable.
+- []{#var-mfr_nyfoedte-antalboernifoedslen}**`AntalBoernIFoedslen`:** See: [Pregnancy and birth: how multiple births appear](pregnancy-and-birth.qmd#multiples-records).
+- []{#var-mfr_nyfoedte-barnsnummerifoedslen}**`BarnsNummerIFoedslen`:** See: [Pregnancy and birth: how multiple births appear](pregnancy-and-birth.qmd#multiples-records).
 - []{#var-mfr_nyfoedte-apgarscore}**`Apgarscore`:** -1 means not stated, not a real score - exclude or recode before computing a mean. Every stillbirth is set to 0 by definition, not -1: a naive "average Apgar score" across LevendefoedtDoedfoedt values will be pulled down by stillbirths unless filtered first.
-- []{#var-mfr_nyfoedte-vaegt_barn}**`Vaegt_Barn`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
 - []{#var-mfr_nyfoedte-laengde_barn}**`Laengde_Barn`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
 - []{#var-mfr_nyfoedte-hovedomfang}**`Hovedomfang`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
 - []{#var-mfr_nyfoedte-abdominalomfang}**`Abdominalomfang`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
 - []{#var-mfr_nyfoedte-placentavaegt}**`Placentavaegt`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
-- []{#var-mfr_nyfoedte-paritet}**`Paritet`:** -1 means not stated. Also note the substitution rule above: this column is not always a direct report, it can be a computed fallback that only sees MFR's own 2005+ history, undercounting a mother's true parity if she had earlier children before 2005 or outside Denmark.
 - []{#var-mfr_nyfoedte-vaegt_mor}**`Vaegt_Mor`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
 - []{#var-mfr_nyfoedte-hoejde_mor}**`Hoejde_Mor`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
 - []{#var-mfr_nyfoedte-bmi_mor}**`BMI_Mor`:** -1.0 means not stated, and is computed from Vaegt_Mor/Hoejde_Mor: if either of those is itself -1 (not stated), this column will be too. In the older 1997-2018 table (mfr), the mother's BMI, height and weight only exist from 2003: DST's variable list for MFR has no BMI_MODER, HOEJDE_MODER or VAEGT_MODER for 1997-2002. So BMI before 2003 is missing because the field did not exist, which is a different kind of missing from this -1 sentinel.
@@ -162,4 +163,7 @@ Where these values come from:
 **Worth knowing:**
 
 - []{#var-mfr_nyfoedte-dw_ek_nyfoedt}**`DW_EK_Nyfoedt`:** One row per newborn, not per birth: a twin birth produces two rows sharing one DW_EK_Foedsel but each with its own DW_EK_Nyfoedt. Use DW_EK_Nyfoedt to join Barn_* satellite tables, DW_EK_Foedsel to join Mor_* satellite tables.
+- []{#var-mfr_nyfoedte-gestationsalder}**`Gestationsalder`:** See: [Pregnancy and birth: gestational age and preterm birth](pregnancy-and-birth.qmd#gestational-age).
+- []{#var-mfr_nyfoedte-vaegt_barn}**`Vaegt_Barn`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
+- []{#var-mfr_nyfoedte-paritet}**`Paritet`:** -1 means not stated. Also note the substitution rule above: this column is not always a direct report, it can be a computed fallback that only sees MFR's own 2005+ history, undercounting a mother's true parity if she had earlier children before 2005 or outside Denmark. See: [Pregnancy and birth: what the parity variable means](pregnancy-and-birth.qmd#parity-definition).
 - []{#var-mfr_nyfoedte-cprnummer_barn}**`CPRnummer_Barn`:** A stillborn child may never receive a real CPR-number. Check ErCPRnummerGyldigt_Barn before joining this onward to bef or any other CPR-keyed register.
