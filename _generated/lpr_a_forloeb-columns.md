@@ -12,55 +12,55 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| `DW_EK_BORGER` | character | code | Citizen identifier |
+| [`DW_EK_BORGER`](#var-lpr_a_forloeb-dw_ek_borger) | character | code | Citizen identifier |
 | `CPRTJEK` | character | code | CPR check code |
 | `CPRTYPE` | character | code | CPR type code |
-| `DW_EK_FORLOEB_FORRIGE` | character | code | Previous course identifier |
-| `DW_EK_HELBREDSFORLOEB` | character | code | Health course identifier |
+| [`DW_EK_FORLOEB_FORRIGE`](#var-lpr_a_forloeb-dw_ek_forloeb_forrige) | character | code | Previous course identifier |
+| [`DW_EK_HELBREDSFORLOEB`](#var-lpr_a_forloeb-dw_ek_helbredsforloeb) | character | code | Health course identifier |
 | `HELBREDSFORL_STARTTIDSPUNKT` | date | date | Health course start |
 | `HELBREDSFORL_SLUTTIDSPUNKT` | date | date | Health course end |
 | `FORL_STARTTIDSPUNKT` | date | date | Course start |
 | `FORL_SLUTTIDSPUNKT` | date | date | Course end |
-| `FORL_INDB_TIDSPUNKT` | date | date | Course reporting time |
-| `FORL_LABEL` | character | code | Course label code |
+| [`FORL_INDB_TIDSPUNKT`](#var-lpr_a_forloeb-forl_indb_tidspunkt) | date | date | Course reporting time |
+| [`FORL_LABEL`](#var-lpr_a_forloeb-forl_label) | character | code | Course label code |
 | `FORL_LABEL_TEKST` | character | derived | Course label, text |
-| `FORL_REF_TYPE` | character | code | Course reference type code |
+| [`FORL_REF_TYPE`](#var-lpr_a_forloeb-forl_ref_type) | character | code | Course reference type code |
 | `FORL_REF_TYPE_TEKST` | character | derived | Course reference type, text |
-| `FORL_AFSLUT_MAADE` | character | code | Course end method code |
+| [`FORL_AFSLUT_MAADE`](#var-lpr_a_forloeb-forl_afslut_maade) | character | code | Course end method code |
 | `FORL_AFSLUT_MAADE_TEKST` | character | derived | Course end method, text |
-| `FORL_HENV_TIDSPUNKT` | date | date | Referral time |
-| `FORL_HENV_MAADE` | character | code | Referral method code |
+| [`FORL_HENV_TIDSPUNKT`](#var-lpr_a_forloeb-forl_henv_tidspunkt) | date | date | Referral time |
+| [`FORL_HENV_MAADE`](#var-lpr_a_forloeb-forl_henv_maade) | character | code | Referral method code |
 | `FORL_HENV_MAADE_TEKST` | character | derived | Referral method, text |
-| `FORL_HENV_AARSAG` | character | code | Referral reason (diagnosis) code |
+| [`FORL_HENV_AARSAG`](#var-lpr_a_forloeb-forl_henv_aarsag) | character | code | Referral reason (diagnosis) code |
 | `FORL_HENV_AARSAG_TEKST` | character | derived | Referral reason, text |
-| `FORL_HENV_INSTANS` | character | code | Referring authority code |
-| `FORL_FRITVALG` | character | code | Free hospital choice indicator |
+| [`FORL_HENV_INSTANS`](#var-lpr_a_forloeb-forl_henv_instans) | character | code | Referring authority code |
+| [`FORL_FRITVALG`](#var-lpr_a_forloeb-forl_fritvalg) | character | code | Free hospital choice indicator |
 | `FORL_FRITVALG_TEKST` | character | derived | Free hospital choice, text |
-| `FORL_ANS` | character | code | Responsible unit code |
+| [`FORL_ANS`](#var-lpr_a_forloeb-forl_ans) | character | code | Responsible unit code |
 | `FORL_ANS_INST` | character | code | Responsible institution code |
-| `FORL_INST_EJERTYPE` | character | code | Responsible institution owner type |
-| `FORL_ANS_GEO_REG` | character | code | Responsible region code (geographic) |
+| [`FORL_INST_EJERTYPE`](#var-lpr_a_forloeb-forl_inst_ejertype) | character | code | Responsible institution owner type |
+| [`FORL_ANS_GEO_REG`](#var-lpr_a_forloeb-forl_ans_geo_reg) | character | code | Responsible region code (geographic) |
 | `FORL_ANS_GEO_REG_TEKST` | character | derived | Responsible region, text |
 | `FORL_ANS_ORG_REG` | character | code | Responsible region code (organisational) |
 | `FORL_ANS_ORG_REG_TEKST` | character | derived | Responsible region, text |
 | `FORL_LPR_ENTITY_ID` | character | code | LPR entity ID |
 | `LPRINDBERETNINGSSYSTEM` | character | code | Reporting system |
 
-- **`DW_EK_BORGER`:** A citizen data-warehouse key alongside the plain PNR - LPR3's own internal identifier.
-- **`DW_EK_FORLOEB_FORRIGE`:** The previous course element in a chain, by the variable name (forrige = previous) - lets course elements be linked into one longer episode.
-- **`DW_EK_HELBREDSFORLOEB`:** A higher-level 'health course' grouping above the individual course element (helbredsforloeb = health course), with its own start/end below.
-- **`FORL_INDB_TIDSPUNKT`:** Reporting (indberetning) timestamp, distinct from the course element's own start/end.
-- **`FORL_LABEL`:** SKS course-element label, the general-population equivalent of mfr_barn_forloeb.yaml's ForloebLabel.
-- **`FORL_REF_TYPE`:** How the course element was referenced, the general-population equivalent of mfr_barn_forloeb.yaml's ForloebReferenceMaade.
-- **`FORL_AFSLUT_MAADE`:** How the course element ended, the general-population equivalent of mfr_barn_forloeb.yaml's AfslutningsMaade.
-- **`FORL_HENV_TIDSPUNKT`:** Referral (henvisning) timestamp.
-- **`FORL_HENV_MAADE`:** Referral method, the general-population equivalent of mfr_barn_forloeb.yaml's HenvisningMaade.
-- **`FORL_HENV_AARSAG`:** Referral diagnosis (aarsag = reason), the general-population equivalent of mfr_barn_forloeb.yaml's HenvisningsDiagnose.
-- **`FORL_HENV_INSTANS`:** The referring authority/instance (instans), by the variable name.
-- **`FORL_FRITVALG`:** Free-hospital-choice (frit sygehusvalg) indicator, by the variable name. LPR2 had its own dedicated table for the same concept, LPR_FRITVALG, covering only 2004-2008 (extended free choice, treatment at a private hospital under the waiting-time guarantee) - not modelled as a separate register here. A study spanning both eras needs to check whether the underlying scheme/eligibility rules were the same across the gap between 2008 and this column's own coverage, not just whether a similarly-named column exists on both sides.
-- **`FORL_ANS`:** Responsible (ansvarlig) unit code, the general-population equivalent of mfr_barn_forloeb.yaml's AnsvarligInstitution_Kode.
-- **`FORL_INST_EJERTYPE`:** Owner type (ejertype) of the responsible institution - public/private, the general-population equivalent of mfr_barn_forloeb.yaml's SOR_EjerEnhedsType.
-- **`FORL_ANS_GEO_REG`:** Not confirmed to share DST's own `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode for the same caution on an analogous column.
+- []{#var-lpr_a_forloeb-dw_ek_borger}**`DW_EK_BORGER`:** A citizen data-warehouse key alongside the plain PNR - LPR3's own internal identifier.
+- []{#var-lpr_a_forloeb-dw_ek_forloeb_forrige}**`DW_EK_FORLOEB_FORRIGE`:** The previous course element in a chain, by the variable name (forrige = previous) - lets course elements be linked into one longer episode.
+- []{#var-lpr_a_forloeb-dw_ek_helbredsforloeb}**`DW_EK_HELBREDSFORLOEB`:** A higher-level 'health course' grouping above the individual course element (helbredsforloeb = health course), with its own start/end below.
+- []{#var-lpr_a_forloeb-forl_indb_tidspunkt}**`FORL_INDB_TIDSPUNKT`:** Reporting (indberetning) timestamp, distinct from the course element's own start/end.
+- []{#var-lpr_a_forloeb-forl_label}**`FORL_LABEL`:** SKS course-element label, the general-population equivalent of mfr_barn_forloeb.yaml's ForloebLabel.
+- []{#var-lpr_a_forloeb-forl_ref_type}**`FORL_REF_TYPE`:** How the course element was referenced, the general-population equivalent of mfr_barn_forloeb.yaml's ForloebReferenceMaade.
+- []{#var-lpr_a_forloeb-forl_afslut_maade}**`FORL_AFSLUT_MAADE`:** How the course element ended, the general-population equivalent of mfr_barn_forloeb.yaml's AfslutningsMaade.
+- []{#var-lpr_a_forloeb-forl_henv_tidspunkt}**`FORL_HENV_TIDSPUNKT`:** Referral (henvisning) timestamp.
+- []{#var-lpr_a_forloeb-forl_henv_maade}**`FORL_HENV_MAADE`:** Referral method, the general-population equivalent of mfr_barn_forloeb.yaml's HenvisningMaade.
+- []{#var-lpr_a_forloeb-forl_henv_aarsag}**`FORL_HENV_AARSAG`:** Referral diagnosis (aarsag = reason), the general-population equivalent of mfr_barn_forloeb.yaml's HenvisningsDiagnose.
+- []{#var-lpr_a_forloeb-forl_henv_instans}**`FORL_HENV_INSTANS`:** The referring authority/instance (instans), by the variable name.
+- []{#var-lpr_a_forloeb-forl_fritvalg}**`FORL_FRITVALG`:** Free-hospital-choice (frit sygehusvalg) indicator, by the variable name. LPR2 had its own dedicated table for the same concept, LPR_FRITVALG, covering only 2004-2008 (extended free choice, treatment at a private hospital under the waiting-time guarantee) - not modelled as a separate register here. A study spanning both eras needs to check whether the underlying scheme/eligibility rules were the same across the gap between 2008 and this column's own coverage, not just whether a similarly-named column exists on both sides.
+- []{#var-lpr_a_forloeb-forl_ans}**`FORL_ANS`:** Responsible (ansvarlig) unit code, the general-population equivalent of mfr_barn_forloeb.yaml's AnsvarligInstitution_Kode.
+- []{#var-lpr_a_forloeb-forl_inst_ejertype}**`FORL_INST_EJERTYPE`:** Owner type (ejertype) of the responsible institution - public/private, the general-population equivalent of mfr_barn_forloeb.yaml's SOR_EjerEnhedsType.
+- []{#var-lpr_a_forloeb-forl_ans_geo_reg}**`FORL_ANS_GEO_REG`:** Not confirmed to share DST's own `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode for the same caution on an analogous column.
 
 </details>
 

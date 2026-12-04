@@ -12,11 +12,11 @@
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`DW_EK_FORLOEB`** | character | join key | Course identifier |
-| **`DW_EK_KONTAKT`** | character | join key | Contact identifier |
+| **[`DW_EK_KONTAKT`](#var-lpr_a_henvisning_tillaeg-dw_ek_kontakt)** | character | join key | Contact identifier |
 | `HENV_AARSAG_TILL_TEKST` | character | derived | Referral reason addendum, text |
 | `LPRINDBERETNINGSSYSTEM` | character | code | Reporting system |
 
-- **`DW_EK_KONTAKT`:** A referral reason can be registered on a course OR a contact (Sundhedsdatastyrelsen's LPR3_F guidance, section 3.10): a row here may have one of dw_ek_forloeb/dw_ek_kontakt populated and the other empty, not necessarily both.
+- []{#var-lpr_a_henvisning_tillaeg-dw_ek_kontakt}**`DW_EK_KONTAKT`:** A referral reason can be registered on a course OR a contact (Sundhedsdatastyrelsen's LPR3_F guidance, section 3.10): a row here may have one of dw_ek_forloeb/dw_ek_kontakt populated and the other empty, not necessarily both.
 
 </details>
 

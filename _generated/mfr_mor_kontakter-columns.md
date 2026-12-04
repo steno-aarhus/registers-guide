@@ -4,7 +4,7 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| **`DW_EK_Foedsel`** | character | join key | Birth event key |
+| **[`DW_EK_Foedsel`](#var-mfr_mor_kontakter-dw_ek_foedsel)** | character | join key | Birth event key |
 | `StartDato_Kontakt` | date | date | Contact start date |
 
 <details>
@@ -23,11 +23,11 @@
 | `HenvisningsDiagnose` | character | code | Referral diagnosis |
 | `Dato_Henvisning` | date | date | Referral date |
 | `Tidspunkt_Henvisning` | character | value | Referral time |
-| `AnsvarligRegion_Geo_Kode` | character | code | Geographic region of the responsible unit (code) |
+| [`AnsvarligRegion_Geo_Kode`](#var-mfr_mor_kontakter-ansvarligregion_geo_kode) | character | code | Geographic region of the responsible unit (code) |
 | `AnsvarligRegion_Geo_Tekst` | character | derived | Geographic region of the responsible unit (text) |
 | `AnsvarligRegion_Org_Kode` | character | code | Organisational region of the responsible unit (code) |
 | `AnsvarligRegion_Org_Tekst` | character | derived | Organisational region of the responsible unit (text) |
-| `AnsvarligInstitution_Kode` | character | code | Responsible institution (code) |
+| [`AnsvarligInstitution_Kode`](#var-mfr_mor_kontakter-ansvarliginstitution_kode) | character | code | Responsible institution (code) |
 | `AnsvarligInstitution_Tekst` | character | derived | Responsible institution (text) |
 | `AnsvarligInstitution_KodeType` | character | code | Code type of AnsvarligInstitution_Kode |
 | `EnhedensSpecialer` | character | value | Specialties of the responsible unit |
@@ -42,13 +42,13 @@
 | `StartDato_Forloeb` | date | date | Start date of the course element the contact belongs to |
 | `SlutDato_Forloeb` | date | date | End date of the course element the contact belongs to |
 | `IndberetningsSystem` | character | code | Reporting system for the contact |
-| `PrioriteretFoedselsanmeldelse` | numeric | code | Priority birth-record indicator |
+| [`PrioriteretFoedselsanmeldelse`](#var-mfr_mor_kontakter-prioriteretfoedselsanmeldelse) | numeric | code | Priority birth-record indicator |
 | **`DW_EK_Kontakt`** | character | join key | LPR contact key |
 | `DW_EK_Forloeb` | character | code | LPR course-element key this contact belongs to |
 
-- **`AnsvarligRegion_Geo_Kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode.
-- **`AnsvarligInstitution_Kode`:** SHAK before the LPR3 cutover, SOR from it - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode.
-- **`PrioriteretFoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice, same logic as the other satellite tables.
+- []{#var-mfr_mor_kontakter-ansvarligregion_geo_kode}**`AnsvarligRegion_Geo_Kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode.
+- []{#var-mfr_mor_kontakter-ansvarliginstitution_kode}**`AnsvarligInstitution_Kode`:** SHAK before the LPR3 cutover, SOR from it - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode.
+- []{#var-mfr_mor_kontakter-prioriteretfoedselsanmeldelse}**`PrioriteretFoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice, same logic as the other satellite tables.
 
 </details>
 
@@ -82,4 +82,4 @@ Where these values come from:
 
 **Worth knowing:**
 
-- **`DW_EK_Foedsel`:** Filter mfr_nyfoedte to `Foedsel == 1` before joining onward for multiples, same as mfr_mor_forloeb.yaml.
+- []{#var-mfr_mor_kontakter-dw_ek_foedsel}**`DW_EK_Foedsel`:** Filter mfr_nyfoedte to `Foedsel == 1` before joining onward for multiples, same as mfr_mor_forloeb.yaml.

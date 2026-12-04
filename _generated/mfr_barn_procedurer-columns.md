@@ -5,7 +5,7 @@
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`DW_EK_Nyfoedt`** | character | join key | Newborn key |
-| `ProcedureKode` | character | code | Procedure, add-on, or indication code |
+| [`ProcedureKode`](#var-mfr_barn_procedurer-procedurekode) | character | code | Procedure, add-on, or indication code |
 | `ProcedureType` | character | code | Procedure role |
 
 <details>
@@ -15,18 +15,18 @@
 | --- | --- | --- | --- |
 | `ProcedureType_Tekst` | character | derived | Procedure role (text) |
 | `ProcedureKode_Parent` | character | code | Parent procedure code (when ProcedureType = +) |
-| `ProcedureType_Parent` | character | code | Role of the parent procedure (when ProcedureType = +) |
+| [`ProcedureType_Parent`](#var-mfr_barn_procedurer-proceduretype_parent) | character | code | Role of the parent procedure (when ProcedureType = +) |
 | `ProcedureType_Parent_Tekst` | character | derived | Role of the parent procedure, text (when ProcedureType = +) |
 | `StartDato_Procedure` | date | date | Procedure start date |
 | `StartTidspunkt_Procedure` | character | value | Procedure start time |
 | `SlutDato_Procedure` | date | date | Procedure end date |
 | `SlutTidspunkt_Procedure` | character | value | Procedure end time |
-| `ProducerendeRegion_Kode` | character | code | Geographic region of the producing unit (code, legacy duplicate) |
-| `ProducerendeRegion_Geo_Kode` | character | code | Geographic region of the producing unit (code) |
+| [`ProducerendeRegion_Kode`](#var-mfr_barn_procedurer-producerenderegion_kode) | character | code | Geographic region of the producing unit (code, legacy duplicate) |
+| [`ProducerendeRegion_Geo_Kode`](#var-mfr_barn_procedurer-producerenderegion_geo_kode) | character | code | Geographic region of the producing unit (code) |
 | `ProducerendeRegion_Geo_Tekst` | character | derived | Geographic region of the producing unit (text) |
 | `ProducerendeRegion_Org_Kode` | character | code | Organisational region of the producing unit (code) |
 | `ProducerendeRegion_Org_Tekst` | character | derived | Organisational region of the producing unit (text) |
-| `ProducerendeInstitution_Kode` | character | code | Producing institution (code) |
+| [`ProducerendeInstitution_Kode`](#var-mfr_barn_procedurer-producerendeinstitution_kode) | character | code | Producing institution (code) |
 | `ProducerendeInstitution_Tekst` | character | derived | Producing institution (text) |
 | `ProducerendeInstitution_KodeType` | character | code | Code type of ProducerendeInstitution_Kode |
 | `EnhedensSpecialer` | character | value | Specialties of the producing unit |
@@ -44,15 +44,15 @@
 | `StartDato_Forloeb` | date | date | Start date of the course element |
 | `SlutDato_Forloeb` | date | date | End date of the course element |
 | `IndberetningsSystem` | character | code | Reporting system for the procedure |
-| `PrioriteretFoedselsanmeldelse` | numeric | code | Priority birth-record indicator |
+| [`PrioriteretFoedselsanmeldelse`](#var-mfr_barn_procedurer-prioriteretfoedselsanmeldelse) | numeric | code | Priority birth-record indicator |
 | `DW_EK_Kontakt` | character | code | LPR contact key |
 | `DW_EK_Forloeb` | character | code | LPR course-element key |
 
-- **`ProcedureType_Parent`:** Narrower than the full mfr_procedure_type lookup: after the LPR3 cutover only "P" is valid here (not "I"), before it only D/P/V - an add-on cannot itself be another add-on or, post-cutover, an indication.
-- **`ProducerendeRegion_Kode`:** Appears to duplicate ProducerendeRegion_Geo_Kode exactly. Check both against `colnames()` on your own delivery before assuming which one to use.
-- **`ProducerendeRegion_Geo_Kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode.
-- **`ProducerendeInstitution_Kode`:** SHAK before the LPR3 cutover, SOR from it - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode.
-- **`PrioriteretFoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice, same logic as the other satellite tables.
+- []{#var-mfr_barn_procedurer-proceduretype_parent}**`ProcedureType_Parent`:** Narrower than the full mfr_procedure_type lookup: after the LPR3 cutover only "P" is valid here (not "I"), before it only D/P/V - an add-on cannot itself be another add-on or, post-cutover, an indication.
+- []{#var-mfr_barn_procedurer-producerenderegion_kode}**`ProducerendeRegion_Kode`:** Appears to duplicate ProducerendeRegion_Geo_Kode exactly. Check both against `colnames()` on your own delivery before assuming which one to use.
+- []{#var-mfr_barn_procedurer-producerenderegion_geo_kode}**`ProducerendeRegion_Geo_Kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode.
+- []{#var-mfr_barn_procedurer-producerendeinstitution_kode}**`ProducerendeInstitution_Kode`:** SHAK before the LPR3 cutover, SOR from it - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode.
+- []{#var-mfr_barn_procedurer-prioriteretfoedselsanmeldelse}**`PrioriteretFoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice, same logic as the other satellite tables.
 
 </details>
 
@@ -87,4 +87,4 @@ Where these values come from:
 
 **Worth knowing:**
 
-- **`ProcedureKode`:** No `code_system` attached: the SKS procedure catalogue is an open space, the same reasoning as mfr_nyfoedte.yaml's Kejsersnit column and kont_type.yaml's own reader_note on the same issue.
+- []{#var-mfr_barn_procedurer-procedurekode}**`ProcedureKode`:** No `code_system` attached: the SKS procedure catalogue is an open space, the same reasoning as mfr_nyfoedte.yaml's Kejsersnit column and kont_type.yaml's own reader_note on the same issue.

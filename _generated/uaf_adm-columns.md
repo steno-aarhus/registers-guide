@@ -4,14 +4,14 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| **`recnum`** | character | join key | Contact identifier |
+| **[`recnum`](#var-uaf_adm-recnum)** | character | join key | Contact identifier |
 | `pnr` | character | identifier | Personal identifier |
-| `d_inddto` | date | date | Date of admission |
-| `d_uddto` | date | date | Date of discharge |
-| `c_pattype` | character | code | Patient type |
+| [`d_inddto`](#var-uaf_adm-d_inddto) | date | date | Date of admission |
+| [`d_uddto`](#var-uaf_adm-d_uddto) | date | date | Date of discharge |
+| [`c_pattype`](#var-uaf_adm-c_pattype) | character | code | Patient type |
 | `c_sgh` | character | code | Hospital |
 | `c_afd` | character | code | Department |
-| `year` | integer | date | Register year |
+| [`year`](#var-uaf_adm-year) | integer | date | Register year |
 
 <details>
 <summary>All other columns (38)</summary>
@@ -20,8 +20,8 @@
 | --- | --- | --- | --- | --- |
 | `v_indtime` | numeric | date | Hour the contact started |  |
 | `v_indminut` | numeric | value | Minute the contact started |  |
-| `c_spec` | character | code | Specialty |  |
-| `c_adiag` | character | code | Action diagnosis |  |
+| [`c_spec`](#var-uaf_adm-c_spec) | character | code | Specialty |  |
+| [`c_adiag`](#var-uaf_adm-c_adiag) | character | code | Action diagnosis |  |
 | `c_indm` | character | code | Admission mode |  |
 | `c_udm` | character | code | Discharge mode |  |
 | `c_amt` | character | code | County | 2005 to 2019 |
@@ -39,7 +39,7 @@
 | `c_kom` | character | code | Patient's municipality of residence |  |
 | `c_kontaars` | character | code | Reason for the contact |  |
 | `c_nyafd` | character | code |  | 2005 to 2019 |
-| `c_sex` | character | code | Sex |  |
+| [`c_sex`](#var-uaf_adm-c_sex) | character | code | Sex |  |
 | `c_sghamt` | character | code | Hospital county |  |
 | `cprtjek` | character | code | CPR check |  |
 | `cprtype` | character | code | CPR type |  |
@@ -57,9 +57,9 @@
 | `v_udtime` | numeric | value | Hour the contact ended | 2005 to 2019 |
 | `version` | character | code | Version |  |
 
-- **`c_spec`:** DST publishes what each specialty code means in its department and specialty overview: https://www.dst.dk/da/Statistik/dokumentation/Times/moduldata-for-sociale-forhold--sundhedsvaesen--retsvaesen/spec (in Danish). The codes are not self-explanatory, so look them up rather than grouping on the digits.
-- **`c_adiag`:** A copy of the contact's action diagnosis. Use uaf_diag instead: it holds every diagnosis on the contact, not only the action one.
-- **`c_sex`:** The coding changes in 2005, from 1/2 to M/K. Prefer koen from BEF for a study variable.
+- []{#var-uaf_adm-c_spec}**`c_spec`:** DST publishes what each specialty code means in its department and specialty overview: https://www.dst.dk/da/Statistik/dokumentation/Times/moduldata-for-sociale-forhold--sundhedsvaesen--retsvaesen/spec (in Danish). The codes are not self-explanatory, so look them up rather than grouping on the digits.
+- []{#var-uaf_adm-c_adiag}**`c_adiag`:** A copy of the contact's action diagnosis. Use uaf_diag instead: it holds every diagnosis on the contact, not only the action one.
+- []{#var-uaf_adm-c_sex}**`c_sex`:** The coding changes in 2005, from 1/2 to M/K. Prefer koen from BEF for a study variable.
 
 </details>
 
@@ -126,8 +126,8 @@ Where these values come from:
 
 **Worth knowing:**
 
-- **`recnum`:** The key that links uaf_adm to uaf_diag and the other open-contact tables. It identifies a contact, not a person. Sundhedsdatastyrelsen states that recnum is unique only within one update of the register. A contact can get a new recnum when the register is updated, and a recnum can be reused for a different contact. Join tables only within the same delivery and the same year, and do not use recnum to match an open contact to its closed version in lpr_adm.
-- **`d_inddto`:** The contact's start date. The open-contact tables are filed by its year: a contact is in the table for the year it started and in each later year while it is still open.
-- **`d_uddto`:** Empty while the contact is open: Sundhedsdatastyrelsen's extraction guide describes open contacts as contacts without a discharge date.
-- **`c_pattype`:** Day patient (1) was discontinued in 2002, and hospitals then recorded those patients differently (some as outpatients, some as inpatients). Emergency room patient (3) was discontinued in 2014 and replaced by outpatient (2) with acute admission (c_indm = 1).
-- **`year`:** Not a DST variable. It is the yearly file a row came from. In the open-contact tables that is a year in which the contact was open, and a contact open for several years is in several of them, so rows from different years can be the same contact. Use d_inddto in uaf_adm to say when a contact started.
+- []{#var-uaf_adm-recnum}**`recnum`:** The key that links uaf_adm to uaf_diag and the other open-contact tables. It identifies a contact, not a person. Sundhedsdatastyrelsen states that recnum is unique only within one update of the register. A contact can get a new recnum when the register is updated, and a recnum can be reused for a different contact. Join tables only within the same delivery and the same year, and do not use recnum to match an open contact to its closed version in lpr_adm.
+- []{#var-uaf_adm-d_inddto}**`d_inddto`:** The contact's start date. The open-contact tables are filed by its year: a contact is in the table for the year it started and in each later year while it is still open.
+- []{#var-uaf_adm-d_uddto}**`d_uddto`:** Empty while the contact is open: Sundhedsdatastyrelsen's extraction guide describes open contacts as contacts without a discharge date.
+- []{#var-uaf_adm-c_pattype}**`c_pattype`:** Day patient (1) was discontinued in 2002, and hospitals then recorded those patients differently (some as outpatients, some as inpatients). Emergency room patient (3) was discontinued in 2014 and replaced by outpatient (2) with acute admission (c_indm = 1).
+- []{#var-uaf_adm-year}**`year`:** Not a DST variable. It is the yearly file a row came from. In the open-contact tables that is a year in which the contact was open, and a contact open for several years is in several of them, so rows from different years can be the same contact. Use d_inddto in uaf_adm to say when a contact started.

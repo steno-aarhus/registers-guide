@@ -4,7 +4,7 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| **`FK_MFR`** | character | join key |  |
+| **[`FK_MFR`](#var-mfrnvlan-fk_mfr)** | character | join key |  |
 
 <details>
 <summary>All other columns (5)</summary>
@@ -12,15 +12,15 @@
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | `KODETYPE` | character | code |  |
-| `SKSKODE` | character | code |  |
-| `TILLAEGSKODE` | character | code |  |
-| `PH_VAERDI` | numeric | value |  |
-| `BASE_EXCESS` | numeric | value |  |
+| [`SKSKODE`](#var-mfrnvlan-skskode) | character | code |  |
+| [`TILLAEGSKODE`](#var-mfrnvlan-tillaegskode) | character | code |  |
+| [`PH_VAERDI`](#var-mfrnvlan-ph_vaerdi) | numeric | value |  |
+| [`BASE_EXCESS`](#var-mfrnvlan-base_excess) | numeric | value |  |
 
-- **`SKSKODE`:** No `code_system` attached: an open SKS code space restricted to cord-blood-analysis-related codes by this register's own scope, not documented as a specific list anywhere DST publishes.
-- **`TILLAEGSKODE`:** An SKS add-on code to SKSKODE, by the variable name (tillæg = addition) - the same +-type concept as mfr_diagnose_type.yaml's add-on codes, not confirmed to share that exact mechanism.
-- **`PH_VAERDI`:** Cord blood pH value, by the variable name.
-- **`BASE_EXCESS`:** A standard blood-gas measurement, alongside PH_VAERDI for interpreting cord blood acid-base status.
+- []{#var-mfrnvlan-skskode}**`SKSKODE`:** No `code_system` attached: an open SKS code space restricted to cord-blood-analysis-related codes by this register's own scope, not documented as a specific list anywhere DST publishes.
+- []{#var-mfrnvlan-tillaegskode}**`TILLAEGSKODE`:** An SKS add-on code to SKSKODE, by the variable name (tillæg = addition) - the same +-type concept as mfr_diagnose_type.yaml's add-on codes, not confirmed to share that exact mechanism.
+- []{#var-mfrnvlan-ph_vaerdi}**`PH_VAERDI`:** Cord blood pH value, by the variable name.
+- []{#var-mfrnvlan-base_excess}**`BASE_EXCESS`:** A standard blood-gas measurement, alongside PH_VAERDI for interpreting cord blood acid-base status.
 
 </details>
 
@@ -34,4 +34,4 @@
 
 **Worth knowing:**
 
-- **`FK_MFR`:** Foreign key back to mfr.yaml, same pattern as mfrhjmfo.yaml - not confirmed to match mfr's own cpr_barn specifically.
+- []{#var-mfrnvlan-fk_mfr}**`FK_MFR`:** Foreign key back to mfr.yaml, same pattern as mfrhjmfo.yaml - not confirmed to match mfr's own cpr_barn specifically.

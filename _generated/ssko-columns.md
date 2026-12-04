@@ -5,21 +5,21 @@
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier |
-| `spec2` | character | code | Specialty, 2-digit |
-| `kontaktagg` | numeric | value | Contacts, aggregated |
+| [`spec2`](#var-ssko-spec2) | character | code | Specialty, 2-digit |
+| [`kontaktagg`](#var-ssko-kontaktagg) | numeric | value | Contacts, aggregated |
 
 <details>
 <summary>All other columns (5)</summary>
 
 | Column | Type | Role | Label | Years |
 | --- | --- | --- | --- | --- |
-| `koenimp` | character | code | Sex, imputed values included |  |
+| [`koenimp`](#var-ssko-koenimp) | character | code | Sex, imputed values included |  |
 | `alderimp` | numeric | value | Age at end of year, imputed values included |  |
 | `cprtjek` | character | code | CPR-tjek | 2013 to 2025 |
 | `cprtype` | character | code | CPR-type | 2013 to 2025 |
 | `version` | numeric | date | Version | 2013 to 2025 |
 
-- **`koenimp`:** Imputed where the source was missing, so it is not identical to koen in BEF. Prefer BEF when you need sex as a study variable.
+- []{#var-ssko-koenimp}**`koenimp`:** Imputed where the source was missing, so it is not identical to koen in BEF. Prefer BEF when you need sex as a study variable.
 
 </details>
 
@@ -51,5 +51,5 @@ Where these values come from:
 
 **Worth knowing:**
 
-- **`spec2`:** The kind of provider (general practice, specialist, dentist, psychologist and so on), the same code as spec2 in SSSY. General practice is spread over several codes, so take the list from DST's value set rather than picking a single code.
-- **`kontaktagg`:** The number of contacts summed per person and specialty. A contact is a direct meeting between patient and provider: a consultation (including phone and e-mail) or a home visit, with any examinations in the same contact counted once. For dentists only the first visit counts, and DST calls the count uncertain for chiropody, physiotherapy and riding physiotherapy. DST notes a small number of negative values in 2008-2010 from settlement corrections, and that the definition of a contact has changed over time. From 2021 only one service per person per treatment date can be a contact in radiology (05) and foot therapy (54, 55, 59, 60). Foot therapy had no agreement from June 2005 to June 2011 and most of the fee was settled outside the insurance system. DST was also told of small sign errors in corrections from Region Midtjylland for October to December 2013.
+- []{#var-ssko-spec2}**`spec2`:** The kind of provider (general practice, specialist, dentist, psychologist and so on), the same code as spec2 in SSSY. General practice is spread over several codes, so take the list from DST's value set rather than picking a single code.
+- []{#var-ssko-kontaktagg}**`kontaktagg`:** The number of contacts summed per person and specialty. A contact is a direct meeting between patient and provider: a consultation (including phone and e-mail) or a home visit, with any examinations in the same contact counted once. For dentists only the first visit counts, and DST calls the count uncertain for chiropody, physiotherapy and riding physiotherapy. DST notes a small number of negative values in 2008-2010 from settlement corrections, and that the definition of a contact has changed over time. From 2021 only one service per person per treatment date can be a contact in radiology (05) and foot therapy (54, 55, 59, 60). Foot therapy had no agreement from June 2005 to June 2011 and most of the fee was settled outside the insurance system. DST was also told of small sign errors in corrections from Region Midtjylland for October to December 2013.

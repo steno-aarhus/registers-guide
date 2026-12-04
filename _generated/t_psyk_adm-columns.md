@@ -4,9 +4,9 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| **`pnr`** | character | join key | Personal identifier |
-| **`recnum`** | character | join key | Contact identifier |
-| `c_pattype` | character | code | Contact type |
+| **[`pnr`](#var-t_psyk_adm-pnr)** | character | join key | Personal identifier |
+| **[`recnum`](#var-t_psyk_adm-recnum)** | character | join key | Contact identifier |
+| [`c_pattype`](#var-t_psyk_adm-c_pattype) | character | code | Contact type |
 | `c_adiag` | character | code | Primary diagnosis |
 | `d_inddto` | date | date | Admission date |
 | `d_uddto` | date | date | Discharge date |
@@ -26,37 +26,37 @@
 | `v_udtime` | integer | value | Discharge hour |
 | `cprtjek` | character | code | CPR check |
 | `cprtype` | character | code | CPR type |
-| `c_amt` | character | code | Patient's county of residence |
+| [`c_amt`](#var-t_psyk_adm-c_amt) | character | code | Patient's county of residence |
 | `c_blok` | character | code | Specialty block |
 | `c_hafd` | character | code | Referring department |
-| `c_henm` | character | code | Referral mode |
+| [`c_henm`](#var-t_psyk_adm-c_henm) | character | code | Referral mode |
 | `c_hsgh` | character | code | Referring hospital |
-| `c_kom` | character | code | Patient's municipality of residence |
+| [`c_kom`](#var-t_psyk_adm-c_kom) | character | code | Patient's municipality of residence |
 | `c_kontaars` | character | code | Reason for contact |
 | `c_nyafd` | character | code |  |
-| `c_sex` | character | code | Sex |
+| [`c_sex`](#var-t_psyk_adm-c_sex) | character | code | Sex |
 | `c_sghamt` | character | code | Hospital county |
-| `d_ebhdto` | date | date | Date of final treatment |
-| `d_fusdto` | date | date | Date of preliminary examination |
+| [`d_ebhdto`](#var-t_psyk_adm-d_ebhdto) | date | date | Date of final treatment |
+| [`d_fusdto`](#var-t_psyk_adm-d_fusdto) | date | date | Date of preliminary examination |
 | `d_hendto` | date | date | Referral date |
-| `d_opdatdto` | date | date | Internal date the contact was last updated |
+| [`d_opdatdto`](#var-t_psyk_adm-d_opdatdto) | date | date | Internal date the contact was last updated |
 | `k_afd` | character | code | Department code |
 | `leverancedato` | date | date |  |
 | `version` | character | code | Version |
 | `v_alddg` | numeric | value | Age in days at the start of the contact |
 | `v_alder` | numeric | value | Age in years at the start of the contact |
 | `v_aldmdr` | numeric | value | Age in months at the start of the contact |
-| `v_behdage` | numeric | value | Treatment days |
+| [`v_behdage`](#var-t_psyk_adm-v_behdage) | numeric | value | Treatment days |
 | `v_sengdage` | numeric | value | Bed days |
 
-- **`c_amt`:** Called c_bopamt until 2005, when it was renamed c_amt; Sundhedsdatastyrelsen reports no break in the content.
-- **`c_henm`:** Codes change twice: in 1999 code 6 was replaced by B, C and D, and in 2004 codes 3, 5, B, C and D were replaced by F and G.
-- **`c_kom`:** Municipality codes changed substantially at the 2007 reform, and old codes can still appear on contacts that started after 2007.
-- **`c_sex`:** The coding changes in 2005, from 1/2 to M/K. Prefer koen from BEF for a study variable.
-- **`d_ebhdto`:** DST's label says it was discontinued after 31 December 2003, and Sundhedsdatastyrelsen gives it for 1999-2003 only.
-- **`d_fusdto`:** DST's label says it was discontinued after 31 December 2003; Sundhedsdatastyrelsen gives it for 1994-2003.
-- **`d_opdatdto`:** From 2005. Sundhedsdatastyrelsen keeps the update dates for 2000-2004 in a separate table (t_opdatdto).
-- **`v_behdage`:** DST's label says it was discontinued after 31 December 2001.
+- []{#var-t_psyk_adm-c_amt}**`c_amt`:** Called c_bopamt until 2005, when it was renamed c_amt; Sundhedsdatastyrelsen reports no break in the content.
+- []{#var-t_psyk_adm-c_henm}**`c_henm`:** Codes change twice: in 1999 code 6 was replaced by B, C and D, and in 2004 codes 3, 5, B, C and D were replaced by F and G.
+- []{#var-t_psyk_adm-c_kom}**`c_kom`:** Municipality codes changed substantially at the 2007 reform, and old codes can still appear on contacts that started after 2007.
+- []{#var-t_psyk_adm-c_sex}**`c_sex`:** The coding changes in 2005, from 1/2 to M/K. Prefer koen from BEF for a study variable.
+- []{#var-t_psyk_adm-d_ebhdto}**`d_ebhdto`:** DST's label says it was discontinued after 31 December 2003, and Sundhedsdatastyrelsen gives it for 1999-2003 only.
+- []{#var-t_psyk_adm-d_fusdto}**`d_fusdto`:** DST's label says it was discontinued after 31 December 2003; Sundhedsdatastyrelsen gives it for 1994-2003.
+- []{#var-t_psyk_adm-d_opdatdto}**`d_opdatdto`:** From 2005. Sundhedsdatastyrelsen keeps the update dates for 2000-2004 in a separate table (t_opdatdto).
+- []{#var-t_psyk_adm-v_behdage}**`v_behdage`:** DST's label says it was discontinued after 31 December 2001.
 
 </details>
 
@@ -105,6 +105,6 @@ Where these values come from:
 
 **Worth knowing:**
 
-- **`pnr`:** DST's variable list calls this column PNR. Some deliveries rename it: some deliveries hand it over as `v_cpr`. The name is a product of the data processing, not of the register, so check your own columns and rename.
-- **`recnum`:** DST's variable list calls this column RECNUM, the same name the somatic lpr_adm uses. Some deliveries rename it, and not consistently: the contact table can arrive as `k_recnum` and the diagnosis table as `v_recnum`. Rename both to recnum before joining.
-- **`c_pattype`:** Present here even where the somatic lpr_adm extract leaves it out, so the psychiatric side of a study can be classified when the somatic side cannot. Do not assume symmetry between the two extracts. Until 1993 only patient type 0 (inpatient) was recorded. Day patient (1) was discontinued in 2002, and hospitals then recorded those patients differently (some as outpatients, some as inpatients). Emergency room patient (3) was discontinued in 2014 and replaced by outpatient (2) with acute admission (c_indm = 1).
+- []{#var-t_psyk_adm-pnr}**`pnr`:** DST's variable list calls this column PNR. Some deliveries rename it: some deliveries hand it over as `v_cpr`. The name is a product of the data processing, not of the register, so check your own columns and rename.
+- []{#var-t_psyk_adm-recnum}**`recnum`:** DST's variable list calls this column RECNUM, the same name the somatic lpr_adm uses. Some deliveries rename it, and not consistently: the contact table can arrive as `k_recnum` and the diagnosis table as `v_recnum`. Rename both to recnum before joining.
+- []{#var-t_psyk_adm-c_pattype}**`c_pattype`:** Present here even where the somatic lpr_adm extract leaves it out, so the psychiatric side of a study can be classified when the somatic side cannot. Do not assume symmetry between the two extracts. Until 1993 only patient type 0 (inpatient) was recorded. Day patient (1) was discontinued in 2002, and hospitals then recorded those patients differently (some as outpatients, some as inpatients). Emergency room patient (3) was discontinued in 2014 and replaced by outpatient (2) with acute admission (c_indm = 1).

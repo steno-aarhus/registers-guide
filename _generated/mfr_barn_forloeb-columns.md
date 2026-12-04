@@ -22,11 +22,11 @@
 | `HenvisningsDiagnose` | character | code | Referral diagnosis |
 | `Dato_Henvisning` | date | date | Referral date |
 | `Tidspunkt_Henvisning` | character | value | Referral time |
-| `AnsvarligRegion_Geo_Kode` | character | code | Geographic region of the responsible unit (code) |
+| [`AnsvarligRegion_Geo_Kode`](#var-mfr_barn_forloeb-ansvarligregion_geo_kode) | character | code | Geographic region of the responsible unit (code) |
 | `AnsvarligRegion_Geo_Tekst` | character | derived | Geographic region of the responsible unit (text) |
 | `AnsvarligRegion_Org_Kode` | character | code | Organisational region of the responsible unit (code) |
 | `AnsvarligRegion_Org_Tekst` | character | derived | Organisational region of the responsible unit (text) |
-| `AnsvarligInstitution_Kode` | character | code | Responsible institution (code) |
+| [`AnsvarligInstitution_Kode`](#var-mfr_barn_forloeb-ansvarliginstitution_kode) | character | code | Responsible institution (code) |
 | `AnsvarligInstitution_Tekst` | character | derived | Responsible institution (text) |
 | `AnsvarligInstitution_KodeType` | character | code | Code type of AnsvarligInstitution_Kode |
 | `EnhedensSpecialer` | character | value | Specialties of the responsible unit |
@@ -38,12 +38,12 @@
 | `SHAK_Afdeling` | character | code | SHAK department code (6 characters) |
 | `SHAK_Afsnit` | character | code | SHAK ward code (7 characters) |
 | `IndberetningsSystem` | character | code | Reporting system for the course element |
-| `PrioriteretFoedselsanmeldelse` | numeric | code | Priority birth-record indicator |
+| [`PrioriteretFoedselsanmeldelse`](#var-mfr_barn_forloeb-prioriteretfoedselsanmeldelse) | numeric | code | Priority birth-record indicator |
 | `DW_EK_Forloeb` | character | code | LPR course-element key |
 
-- **`AnsvarligRegion_Geo_Kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode.
-- **`AnsvarligInstitution_Kode`:** SHAK before the LPR3 cutover, SOR from it - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode.
-- **`PrioriteretFoedselsanmeldelse`:** When a child has more than one candidate birth contact, only one is "prioritised" into Nyfoedte's own columns. Filter to `== 1` to match exactly what Nyfoedte itself reports; the other rows are real but describe contacts Sundhedsdatastyrelsen did not choose as the authoritative birth record.
+- []{#var-mfr_barn_forloeb-ansvarligregion_geo_kode}**`AnsvarligRegion_Geo_Kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode.
+- []{#var-mfr_barn_forloeb-ansvarliginstitution_kode}**`AnsvarligInstitution_Kode`:** SHAK before the LPR3 cutover, SOR from it - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode.
+- []{#var-mfr_barn_forloeb-prioriteretfoedselsanmeldelse}**`PrioriteretFoedselsanmeldelse`:** When a child has more than one candidate birth contact, only one is "prioritised" into Nyfoedte's own columns. Filter to `== 1` to match exactly what Nyfoedte itself reports; the other rows are real but describe contacts Sundhedsdatastyrelsen did not choose as the authoritative birth record.
 
 </details>
 

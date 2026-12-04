@@ -4,7 +4,7 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| `KONT_LOK_ENH` | character | code | Location SOR unit code |
+| [`KONT_LOK_ENH`](#var-lpr_a_kontaktlokation-kont_lok_enh) | character | code | Location SOR unit code |
 
 <details>
 <summary>All other columns (10)</summary>
@@ -13,7 +13,7 @@
 | --- | --- | --- | --- |
 | **`DW_EK_KONTAKT`** | character | join key | Contact identifier |
 | `DW_EK_KONTAKTLOKATION` | character | identifier | Contact location identifier |
-| `FLAG_FRAVAER` | character | code | Absence flag |
+| [`FLAG_FRAVAER`](#var-lpr_a_kontaktlokation-flag_fravaer) | character | code | Absence flag |
 | `KONT_LOK_ENH_HOVEDSPEC` | character | code | Location unit main specialty code |
 | `KONT_LOK_FRAVAER` | character | code | Location absence/leave code |
 | `KONT_LOK_FRAVAER_TEKST` | character | derived | Location absence/leave, text |
@@ -22,7 +22,7 @@
 | `KONT_LOK_SLUTTIDSPUNKT` | datetime | date | Location end |
 | `KONT_LOK_STARTTIDSPUNKT` | datetime | date | Location start |
 
-- **`FLAG_FRAVAER`:** Whether this location row represents an absence/leave rather than a physical stay - see kont_lok_fravaer for the specific absence code.
+- []{#var-lpr_a_kontaktlokation-flag_fravaer}**`FLAG_FRAVAER`:** Whether this location row represents an absence/leave rather than a physical stay - see kont_lok_fravaer for the specific absence code.
 
 </details>
 
@@ -36,4 +36,4 @@
 
 **Worth knowing:**
 
-- **`KONT_LOK_ENH`:** The specific SOR (Sundhedsvaesenets Organisationsregister) unit the citizen physically stayed at. If only the RESPONSIBLE unit for the whole contact is needed rather than the physical location, use sorenhed_ans on lpr_a_kontakt/lpr_a_forloeb instead (LPR3_F guidance, section 3.2) - this table is not needed for that simpler question.
+- []{#var-lpr_a_kontaktlokation-kont_lok_enh}**`KONT_LOK_ENH`:** The specific SOR (Sundhedsvaesenets Organisationsregister) unit the citizen physically stayed at. If only the RESPONSIBLE unit for the whole contact is needed rather than the physical location, use sorenhed_ans on lpr_a_kontakt/lpr_a_forloeb instead (LPR3_F guidance, section 3.2) - this table is not needed for that simpler question.

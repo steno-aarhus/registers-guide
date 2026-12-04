@@ -4,9 +4,9 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| **`DW_EK_Nyfoedt`** | character | join key | Newborn key |
+| **[`DW_EK_Nyfoedt`](#var-mfr_nyfoedte-dw_ek_nyfoedt)** | character | join key | Newborn key |
 | `LevendefoedtDoedfoedt` | character | code | Live birth or stillbirth |
-| **`CPRnummer_Barn`** | character | join key | Child's CPR-number |
+| **[`CPRnummer_Barn`](#var-mfr_nyfoedte-cprnummer_barn)** | character | join key | Child's CPR-number |
 | `FoedselsDato_Barn` | date | date | Child's date of birth |
 
 <details>
@@ -15,15 +15,15 @@
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`DW_EK_Foedsel`** | character | join key | Birth event key |
-| `Foedsel` | numeric | code | First-born-of-this-birth indicator |
+| [`Foedsel`](#var-mfr_nyfoedte-foedsel) | numeric | code | First-born-of-this-birth indicator |
 | `FoedselsAar` | numeric | value | Birth year |
 | `Gestationsalder` | numeric | value | Gestational age (days) |
 | `GestationsalderUger` | numeric | value | Gestational age (full weeks) |
 | `Foedested_Faktisk` | character | code | Actual place of birth |
-| `FoedselsDiagnose_Barn` | character | code | Child's birth diagnosis |
+| [`FoedselsDiagnose_Barn`](#var-mfr_nyfoedte-foedselsdiagnose_barn) | character | code | Child's birth diagnosis |
 | `FoedselsDiagnose_Mor` | character | code | Mother's birth diagnosis |
-| `Kejsersnit` | character | code | Caesarean section procedure code |
-| `Igangsaettelse_Medicinsk` | character | code | Medical labour induction |
+| [`Kejsersnit`](#var-mfr_nyfoedte-kejsersnit) | character | code | Caesarean section procedure code |
+| [`Igangsaettelse_Medicinsk`](#var-mfr_nyfoedte-igangsaettelse_medicinsk) | character | code | Medical labour induction |
 | `Igangsaettelse_HSP` | character | code | Labour induction by membrane rupture (HSP) |
 | `Igangsaettelse_Ballonkateter` | character | code | Labour induction by balloon catheter |
 | `PrimaerVandafgang` | character | code | Primary rupture of membranes (incl. PROM/PPROM) |
@@ -32,22 +32,22 @@
 | `AntalLevendefoedteIFoedslen` | numeric | value | Number of live-born children in this birth |
 | `AntalDoedfoedteIFoedslen` | numeric | value | Number of stillborn children in this birth |
 | `BarnsNummerIFoedslen` | numeric | value | Child's number within this birth |
-| `Apgarscore` | numeric | value | 5-minute Apgar score |
-| `Vaegt_Barn` | numeric | value | Child's birth weight (grams) |
-| `Laengde_Barn` | numeric | value | Child's birth length (cm) |
-| `Hovedomfang` | numeric | value | Child's head circumference (cm) |
-| `Abdominalomfang` | numeric | value | Child's abdominal circumference (cm) |
-| `Placentavaegt` | numeric | value | Placental weight (grams) |
-| `Paritet` | numeric | value | Parity (completed pregnancies, incl. current) |
-| `Vaegt_Mor` | numeric | value | Mother's pre-pregnancy weight (kg) |
-| `Hoejde_Mor` | numeric | value | Mother's pre-pregnancy height (cm) |
-| `BMI_Mor` | numeric | value | Mother's pre-pregnancy BMI |
+| [`Apgarscore`](#var-mfr_nyfoedte-apgarscore) | numeric | value | 5-minute Apgar score |
+| [`Vaegt_Barn`](#var-mfr_nyfoedte-vaegt_barn) | numeric | value | Child's birth weight (grams) |
+| [`Laengde_Barn`](#var-mfr_nyfoedte-laengde_barn) | numeric | value | Child's birth length (cm) |
+| [`Hovedomfang`](#var-mfr_nyfoedte-hovedomfang) | numeric | value | Child's head circumference (cm) |
+| [`Abdominalomfang`](#var-mfr_nyfoedte-abdominalomfang) | numeric | value | Child's abdominal circumference (cm) |
+| [`Placentavaegt`](#var-mfr_nyfoedte-placentavaegt) | numeric | value | Placental weight (grams) |
+| [`Paritet`](#var-mfr_nyfoedte-paritet) | numeric | value | Parity (completed pregnancies, incl. current) |
+| [`Vaegt_Mor`](#var-mfr_nyfoedte-vaegt_mor) | numeric | value | Mother's pre-pregnancy weight (kg) |
+| [`Hoejde_Mor`](#var-mfr_nyfoedte-hoejde_mor) | numeric | value | Mother's pre-pregnancy height (cm) |
+| [`BMI_Mor`](#var-mfr_nyfoedte-bmi_mor) | numeric | value | Mother's pre-pregnancy BMI |
 | `Tobaksforbrug` | character | code | Mother's smoking status in pregnancy |
-| `AnsvarligRegion_Geo_Kode` | character | code | Geographic region of the reporting institution (code) |
+| [`AnsvarligRegion_Geo_Kode`](#var-mfr_nyfoedte-ansvarligregion_geo_kode) | character | code | Geographic region of the reporting institution (code) |
 | `AnsvarligRegion_Geo_Tekst` | character | derived | Geographic region of the reporting institution (text) |
 | `AnsvarligRegion_Org_Kode` | character | code | Organisational region of the reporting hospital (code) |
 | `AnsvarligRegion_Org_Tekst` | character | derived | Organisational region of the reporting hospital (text) |
-| `AnsvarligInstitution_Kode` | character | code | Reporting institution (code) |
+| [`AnsvarligInstitution_Kode`](#var-mfr_nyfoedte-ansvarliginstitution_kode) | character | code | Reporting institution (code) |
 | `AnsvarligInstitution_Tekst` | character | derived | Reporting institution (text) |
 | `AnsvarligInstitution_KodeType` | character | code | Code type of AnsvarligInstitution_Kode |
 | `SOR_EjerEnhedsType` | character | code | SOR owner type (public/private) of the reporting unit |
@@ -56,23 +56,23 @@
 | `SHAK_Sygehus` | character | code | SHAK hospital code (4 characters) |
 | `SHAK_Afdeling` | character | code | SHAK department code (6 characters) |
 | `SHAK_Afsnit` | character | code | SHAK ward code (7 characters) |
-| `DoedFoersteAar_Barn` | numeric | value | Days to the child's death within its first year of life |
-| `DoedFoersteAar_Mor` | numeric | value | Days from birth to the mother's death within the first year after |
+| [`DoedFoersteAar_Barn`](#var-mfr_nyfoedte-doedfoersteaar_barn) | numeric | value | Days to the child's death within its first year of life |
+| [`DoedFoersteAar_Mor`](#var-mfr_nyfoedte-doedfoersteaar_mor) | numeric | value | Days from birth to the mother's death within the first year after |
 | `ErCPRnummerGyldigt_Barn` | character | code | Validity type of the child's CPR-number |
 | `Koen_Barn` | character | code | Child's sex |
 | `FoedselsTidspunkt` | character | value | Child's time of birth |
 | `Kilde_Barn` | character | code | Source of the child's birth record |
-| `IndberetningsSystem_Barn` | character | code | Reporting system for the child's birth contact |
-| `DW_EK_Kontakt_Barn` | character | code | Child's LPR birth contact key |
+| [`IndberetningsSystem_Barn`](#var-mfr_nyfoedte-indberetningssystem_barn) | character | code | Reporting system for the child's birth contact |
+| [`DW_EK_Kontakt_Barn`](#var-mfr_nyfoedte-dw_ek_kontakt_barn) | character | code | Child's LPR birth contact key |
 | `DW_ID_Hjem_Barn` | character | code | Home/clinic birth paper-form key |
 | `DW_ID_Doed_Barn` | character | code | Stillbirth paper-form key |
-| **`CPRnummer_Mor`** | character | join key | Mother's CPR-number |
+| **[`CPRnummer_Mor`](#var-mfr_nyfoedte-cprnummer_mor)** | character | join key | Mother's CPR-number |
 | `ErCPRnummerGyldigt_Mor` | character | code | Validity type of the mother's CPR-number |
 | `Koen_Mor` | character | code | Sex on the mother's CPR-like number |
 | `FoedselsDato_Mor` | date | date | Mother's date of birth |
 | `Alder_Mor` | numeric | value | Mother's age at the child's birth |
 | `BopaelsKommune_Mor` | character | code | Mother's municipality of residence at the child's birth |
-| `BopaelsRegion_Mor` | character | code | Mother's region of residence at the child's birth |
+| [`BopaelsRegion_Mor`](#var-mfr_nyfoedte-bopaelsregion_mor) | character | code | Mother's region of residence at the child's birth |
 | `Kilde_Mor` | character | code | Source of the mother's record |
 | `DW_EK_Kontakt_Mor` | character | code | Mother's LPR birth contact key |
 | **`CPRnummer_Far`** | character | join key | Father's CPR-number |
@@ -80,31 +80,31 @@
 | `Koen_Far` | character | code | Sex on the father's CPR-like number |
 | `FoedselsDato_Far` | date | date | Father's date of birth |
 | `Alder_Far` | numeric | value | Father's age at the child's birth |
-| `Kilde_Far` | character | code | Source of the father's record |
+| [`Kilde_Far`](#var-mfr_nyfoedte-kilde_far) | character | code | Source of the father's record |
 
-- **`Foedsel`:** Filter to `Foedsel == 1` to count births instead of newborns: a twin birth otherwise contributes two rows to any count of "births".
-- **`FoedselsDiagnose_Barn`:** D-prefixed like LPR (e.g. DZ389), not the plain WHO code cancer/ dodsaars use. See [ICD codes and the D-prefix](understand-lpr.qmd#d-prefix-not-everywhere).
-- **`Kejsersnit`:** An open SKS procedure code space, not a small enumerated set: no `code_system` is attached here because the underlying classification is the general SKS procedure catalogue (see kont_type.yaml's own reader_note on the same issue), not a birth-specific value list. A non-missing value means a caesarean happened; treat the specific KMCA* variant as a procedure detail, not a category to enumerate.
-- **`Igangsaettelse_Medicinsk`:** Multiple induction methods can co-occur and are reported as separate indicator columns (this one, Igangsaettelse_HSP, Igangsaettelse_Ballonkateter): they are not mutually exclusive categories of one variable.
-- **`Apgarscore`:** -1 means not stated, not a real score - exclude or recode before computing a mean. Every stillbirth is set to 0 by definition, not -1: a naive "average Apgar score" across LevendefoedtDoedfoedt values will be pulled down by stillbirths unless filtered first.
-- **`Vaegt_Barn`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
-- **`Laengde_Barn`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
-- **`Hovedomfang`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
-- **`Abdominalomfang`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
-- **`Placentavaegt`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
-- **`Paritet`:** -1 means not stated. Also note the substitution rule above: this column is not always a direct report, it can be a computed fallback that only sees MFR's own 2005+ history, undercounting a mother's true parity if she had earlier children before 2005 or outside Denmark.
-- **`Vaegt_Mor`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
-- **`Hoejde_Mor`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
-- **`BMI_Mor`:** -1.0 means not stated, and is computed from Vaegt_Mor/Hoejde_Mor: if either of those is itself -1 (not stated), this column will be too. In the older 1997-2018 table (mfr), the mother's BMI, height and weight only exist from 2003: DST's variable list for MFR has no BMI_MODER, HOEJDE_MODER or VAEGT_MODER for 1997-2002. So BMI before 2003 is missing because the field did not exist, which is a different kind of missing from this -1 sentinel.
-- **`AnsvarligRegion_Geo_Kode`:** Not the same numbering as DST's own `reg` code system (which uses 81-84): this is Sundhedsdatastyrelsen's organisational region code, a different value space, despite both being called "region". Do not join or compare against `reg` without confirming the mapping first. Missing for some home and clinic births.
-- **`AnsvarligInstitution_Kode`:** The code TYPE flips at the LPR3 cutover (Feb/March 2019): a SHAK hospital-department code before it, a SOR health-institution code after. AnsvarligInstitution_KodeType says which one a given row holds - check it before comparing codes across the boundary, since a SHAK code and a SOR code for the same physical hospital do not look alike.
-- **`DoedFoersteAar_Barn`:** NULL means no death within the first year, it is not a missing-data code.
-- **`DoedFoersteAar_Mor`:** NULL means no death within that year, it is not a missing-data code.
-- **`IndberetningsSystem_Barn`:** No `code_system` attached: unlike `lprindberetningssystem` on the LPR3 tables, Sundhedsdatastyrelsen's own documentation gives only two examples here, not a closed list, and this column's values are not confirmed to be identical to lprindberetningssystem's ("LPR3", "MiniPAS", "LPR2", "LPR1") since this column also has to cover the non-LPR paper-form sources (Kilde_Barn = 2 or 3). Confirm with `count(IndberetningsSystem_Barn)` before filtering on it.
-- **`DW_EK_Kontakt_Barn`:** Only populated for LPR-sourced births (Kilde_Barn = 1): NULL for the home-birth and stillbirth paper-form cases, which have no LPR contact to key against. A join to lpr_a_kontakt on this column silently drops every paper-form birth.
-- **`CPRnummer_Mor`:** Since 2019, a birth counts even if the mother has no Danish CPR-number. Check ErCPRnummerGyldigt_Mor before joining this onward.
-- **`BopaelsRegion_Mor`:** Same caution as AnsvarligRegion_Geo_Kode: this does not look like DST's own `reg` numbering (81-84). Not confirmed against `reg`, do not assume they are the same code space.
-- **`Kilde_Far`:** "9 = Uoplyst" (unknown paternity) is a real, common value here, not a data-quality problem to filter out - see mfr_kilde_forael.yaml.
+- []{#var-mfr_nyfoedte-foedsel}**`Foedsel`:** Filter to `Foedsel == 1` to count births instead of newborns: a twin birth otherwise contributes two rows to any count of "births".
+- []{#var-mfr_nyfoedte-foedselsdiagnose_barn}**`FoedselsDiagnose_Barn`:** D-prefixed like LPR (e.g. DZ389), not the plain WHO code cancer/ dodsaars use. See [ICD codes and the D-prefix](understand-lpr.qmd#d-prefix-not-everywhere).
+- []{#var-mfr_nyfoedte-kejsersnit}**`Kejsersnit`:** An open SKS procedure code space, not a small enumerated set: no `code_system` is attached here because the underlying classification is the general SKS procedure catalogue (see kont_type.yaml's own reader_note on the same issue), not a birth-specific value list. A non-missing value means a caesarean happened; treat the specific KMCA* variant as a procedure detail, not a category to enumerate.
+- []{#var-mfr_nyfoedte-igangsaettelse_medicinsk}**`Igangsaettelse_Medicinsk`:** Multiple induction methods can co-occur and are reported as separate indicator columns (this one, Igangsaettelse_HSP, Igangsaettelse_Ballonkateter): they are not mutually exclusive categories of one variable.
+- []{#var-mfr_nyfoedte-apgarscore}**`Apgarscore`:** -1 means not stated, not a real score - exclude or recode before computing a mean. Every stillbirth is set to 0 by definition, not -1: a naive "average Apgar score" across LevendefoedtDoedfoedt values will be pulled down by stillbirths unless filtered first.
+- []{#var-mfr_nyfoedte-vaegt_barn}**`Vaegt_Barn`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
+- []{#var-mfr_nyfoedte-laengde_barn}**`Laengde_Barn`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
+- []{#var-mfr_nyfoedte-hovedomfang}**`Hovedomfang`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
+- []{#var-mfr_nyfoedte-abdominalomfang}**`Abdominalomfang`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
+- []{#var-mfr_nyfoedte-placentavaegt}**`Placentavaegt`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
+- []{#var-mfr_nyfoedte-paritet}**`Paritet`:** -1 means not stated. Also note the substitution rule above: this column is not always a direct report, it can be a computed fallback that only sees MFR's own 2005+ history, undercounting a mother's true parity if she had earlier children before 2005 or outside Denmark.
+- []{#var-mfr_nyfoedte-vaegt_mor}**`Vaegt_Mor`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
+- []{#var-mfr_nyfoedte-hoejde_mor}**`Hoejde_Mor`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
+- []{#var-mfr_nyfoedte-bmi_mor}**`BMI_Mor`:** -1.0 means not stated, and is computed from Vaegt_Mor/Hoejde_Mor: if either of those is itself -1 (not stated), this column will be too. In the older 1997-2018 table (mfr), the mother's BMI, height and weight only exist from 2003: DST's variable list for MFR has no BMI_MODER, HOEJDE_MODER or VAEGT_MODER for 1997-2002. So BMI before 2003 is missing because the field did not exist, which is a different kind of missing from this -1 sentinel.
+- []{#var-mfr_nyfoedte-ansvarligregion_geo_kode}**`AnsvarligRegion_Geo_Kode`:** Not the same numbering as DST's own `reg` code system (which uses 81-84): this is Sundhedsdatastyrelsen's organisational region code, a different value space, despite both being called "region". Do not join or compare against `reg` without confirming the mapping first. Missing for some home and clinic births.
+- []{#var-mfr_nyfoedte-ansvarliginstitution_kode}**`AnsvarligInstitution_Kode`:** The code TYPE flips at the LPR3 cutover (Feb/March 2019): a SHAK hospital-department code before it, a SOR health-institution code after. AnsvarligInstitution_KodeType says which one a given row holds - check it before comparing codes across the boundary, since a SHAK code and a SOR code for the same physical hospital do not look alike.
+- []{#var-mfr_nyfoedte-doedfoersteaar_barn}**`DoedFoersteAar_Barn`:** NULL means no death within the first year, it is not a missing-data code.
+- []{#var-mfr_nyfoedte-doedfoersteaar_mor}**`DoedFoersteAar_Mor`:** NULL means no death within that year, it is not a missing-data code.
+- []{#var-mfr_nyfoedte-indberetningssystem_barn}**`IndberetningsSystem_Barn`:** No `code_system` attached: unlike `lprindberetningssystem` on the LPR3 tables, Sundhedsdatastyrelsen's own documentation gives only two examples here, not a closed list, and this column's values are not confirmed to be identical to lprindberetningssystem's ("LPR3", "MiniPAS", "LPR2", "LPR1") since this column also has to cover the non-LPR paper-form sources (Kilde_Barn = 2 or 3). Confirm with `count(IndberetningsSystem_Barn)` before filtering on it.
+- []{#var-mfr_nyfoedte-dw_ek_kontakt_barn}**`DW_EK_Kontakt_Barn`:** Only populated for LPR-sourced births (Kilde_Barn = 1): NULL for the home-birth and stillbirth paper-form cases, which have no LPR contact to key against. A join to lpr_a_kontakt on this column silently drops every paper-form birth.
+- []{#var-mfr_nyfoedte-cprnummer_mor}**`CPRnummer_Mor`:** Since 2019, a birth counts even if the mother has no Danish CPR-number. Check ErCPRnummerGyldigt_Mor before joining this onward.
+- []{#var-mfr_nyfoedte-bopaelsregion_mor}**`BopaelsRegion_Mor`:** Same caution as AnsvarligRegion_Geo_Kode: this does not look like DST's own `reg` numbering (81-84). Not confirmed against `reg`, do not assume they are the same code space.
+- []{#var-mfr_nyfoedte-kilde_far}**`Kilde_Far`:** "9 = Uoplyst" (unknown paternity) is a real, common value here, not a data-quality problem to filter out - see mfr_kilde_forael.yaml.
 
 </details>
 
@@ -159,5 +159,5 @@ Where these values come from:
 
 **Worth knowing:**
 
-- **`DW_EK_Nyfoedt`:** One row per newborn, not per birth: a twin birth produces two rows sharing one DW_EK_Foedsel but each with its own DW_EK_Nyfoedt. Use DW_EK_Nyfoedt to join Barn_* satellite tables, DW_EK_Foedsel to join Mor_* satellite tables.
-- **`CPRnummer_Barn`:** A stillborn child may never receive a real CPR-number. Check ErCPRnummerGyldigt_Barn before joining this onward to bef or any other CPR-keyed register.
+- []{#var-mfr_nyfoedte-dw_ek_nyfoedt}**`DW_EK_Nyfoedt`:** One row per newborn, not per birth: a twin birth produces two rows sharing one DW_EK_Foedsel but each with its own DW_EK_Nyfoedt. Use DW_EK_Nyfoedt to join Barn_* satellite tables, DW_EK_Foedsel to join Mor_* satellite tables.
+- []{#var-mfr_nyfoedte-cprnummer_barn}**`CPRnummer_Barn`:** A stillborn child may never receive a real CPR-number. Check ErCPRnummerGyldigt_Barn before joining this onward to bef or any other CPR-keyed register.

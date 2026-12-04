@@ -12,11 +12,11 @@
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | `c_vstatus` | character | code | Waiting period status code |
-| `d_vsldto` | date | date | Waiting period end date |
-| `d_vstdto` | date | date | Waiting period start date |
+| [`d_vsldto`](#var-lpr_vente-d_vsldto) | date | date | Waiting period end date |
+| [`d_vstdto`](#var-lpr_vente-d_vstdto) | date | date | Waiting period start date |
 
-- **`d_vsldto`:** Read as the END date, following LPR2's own SLDTO=slut(end) naming convention - not independently labelled by DST for this column.
-- **`d_vstdto`:** Read as the START date under the same SLDTO/STDTO convention as d_vsldto above.
+- []{#var-lpr_vente-d_vsldto}**`d_vsldto`:** Read as the END date, following LPR2's own SLDTO=slut(end) naming convention - not independently labelled by DST for this column.
+- []{#var-lpr_vente-d_vstdto}**`d_vstdto`:** Read as the START date under the same SLDTO/STDTO convention as d_vsldto above.
 
 </details>
 

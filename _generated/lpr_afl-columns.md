@@ -12,7 +12,7 @@
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | `c_oafd` | character | code | Operating department code |
-| `c_opr` | character | code | Planned operation code |
+| [`c_opr`](#var-lpr_afl-c_opr) | character | code | Planned operation code |
 | `c_oprart` | character | code | Operation code type |
 | `c_osgh` | character | code | Operating hospital code |
 | `c_tilopr` | character | code | Supplementary operation code |
@@ -20,7 +20,7 @@
 | `v_ominut` | numeric | value | Planned operation time, minutes |
 | `v_otime` | numeric | value | Planned operation time, hour |
 
-- **`c_opr`:** The operation that was cancelled - not a completed operation, so this table's rows should not be added to lpr_opr's or lpr_sksopr's counts.
+- []{#var-lpr_afl-c_opr}**`c_opr`:** The operation that was cancelled - not a completed operation, so this table's rows should not be added to lpr_opr's or lpr_sksopr's counts.
 
 </details>
 

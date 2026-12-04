@@ -7,7 +7,7 @@
 | **`pnr`** | character | join key | Personal identifier |
 | `indud_kode` | character | code | Immigration or emigration |
 | `haend_dato` | date | date | Date of the migration event |
-| `indud_land` | character | code | Country migrated from or to |
+| [`indud_land`](#var-vnds-indud_land) | character | code | Country migrated from or to |
 
 <details>
 <summary>All other columns (2)</summary>
@@ -44,4 +44,4 @@ Where these values come from:
 
 **Worth knowing:**
 
-- **`indud_land`:** Not listed in the guide's own table. The country code set has not been sourced.
+- []{#var-vnds-indud_land}**`indud_land`:** Not listed in the guide's own table. The country code set has not been sourced.

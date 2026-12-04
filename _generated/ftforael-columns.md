@@ -4,21 +4,21 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| **`PNR`** | character | join key | Personal identifier |
-| **`FORAELDER_PNR`** | character | join key | Parent's personal identifier |
-| `MOR_FAR` | character | code | Whether the parent is the mother or the father |
+| **[`PNR`](#var-ftforael-pnr)** | character | join key | Personal identifier |
+| **[`FORAELDER_PNR`](#var-ftforael-foraelder_pnr)** | character | join key | Parent's personal identifier |
+| [`MOR_FAR`](#var-ftforael-mor_far) | character | code | Whether the parent is the mother or the father |
 
 <details>
 <summary>All other columns (17)</summary>
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| `FOED_DAG` | date | date | Date of birth |
+| [`FOED_DAG`](#var-ftforael-foed_dag) | date | date | Date of birth |
 | `DOED_DATO` | date | date | Child's date of death |
 | `MDOED` | character | code | Death marker (stillborn, died in first year, survived first year, died later) |
 | `FLERFOLD` | character | code | Multiple birth (single, twin, triplet, quadruplet) |
-| `ADOP` | character | code | Adoptive or other non-biological relation to the child |
-| `PARITET` | numeric | value | Mother's delivery number as recorded in MFR |
+| [`ADOP`](#var-ftforael-adop) | character | code | Adoptive or other non-biological relation to the child |
+| [`PARITET`](#var-ftforael-paritet) | numeric | value | Mother's delivery number as recorded in MFR |
 | `DEMOGRAFISK_PARITET` | numeric | value | Child's birth order among live-born siblings |
 | `ENKELT_PARITET` | numeric | value | Child's order among singleton-born siblings |
 | `FAMILIE_PARITET` | numeric | value | Child's order among siblings who survived their first year |
@@ -31,9 +31,9 @@
 | `CPRTYPE` | character | code | CPR type |
 | `VERSION` | character | value | Module data version |
 
-- **`FOED_DAG`:** The child's birth date, not the parent's.
-- **`ADOP`:** Adoption indicator, by the variable name - not confirmed by any DST description text, and no code values given.
-- **`PARITET`:** A simple sequential birth number for the mother (labelled specifically as "moderens fødsel nummer"), distinct from the four PARITET/SPACING variant columns below, which DST does not further define relative to this one or to each other.
+- []{#var-ftforael-foed_dag}**`FOED_DAG`:** The child's birth date, not the parent's.
+- []{#var-ftforael-adop}**`ADOP`:** Adoption indicator, by the variable name - not confirmed by any DST description text, and no code values given.
+- []{#var-ftforael-paritet}**`PARITET`:** A simple sequential birth number for the mother (labelled specifically as "moderens fødsel nummer"), distinct from the four PARITET/SPACING variant columns below, which DST does not further define relative to this one or to each other.
 
 </details>
 
@@ -48,6 +48,6 @@
 
 **Worth knowing:**
 
-- **`PNR`:** The child's own personnummer, joining back to ftbarn.PNR - not the parent's.
-- **`FORAELDER_PNR`:** The parent's personnummer, joining to bef.pnr. Which parent (mother or father) is given by MOR_FAR.
-- **`MOR_FAR`:** Value codes not given by DST's page (likely something like Mor/Far, not confirmed). Group by PNR and count rows before assuming every child has exactly two: a child with an unknown or unregistered parent has only one row here, for the parent that is known.
+- []{#var-ftforael-pnr}**`PNR`:** The child's own personnummer, joining back to ftbarn.PNR - not the parent's.
+- []{#var-ftforael-foraelder_pnr}**`FORAELDER_PNR`:** The parent's personnummer, joining to bef.pnr. Which parent (mother or father) is given by MOR_FAR.
+- []{#var-ftforael-mor_far}**`MOR_FAR`:** Value codes not given by DST's page (likely something like Mor/Far, not confirmed). Group by PNR and count rows before assuming every child has exactly two: a child with an unknown or unregistered parent has only one row here, for the parent that is known.
