@@ -2,7 +2,7 @@
 
 **Source:** [VNDS in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/VNDS%20-%20Historiske%20vandringer.html)
 
-**More in this guide:** [Phase 10: use BEF and VNDS together](build-study-population.qmd#use-bef-and-vnds-together); [Outcomes: death and emigration dates for censoring](outcomes.qmd#censoring-dates); [Immigrants and descendants: migration type and arrival](immigrants-and-descendants.qmd#migration).
+**More in this guide:** [Build your study population: use BEF and VNDS together](build-study-population.qmd#use-bef-and-vnds-together); [Outcomes: death and emigration dates for censoring](outcomes.qmd#censoring-dates); [Immigrants and descendants: migration type and arrival](immigrants-and-descendants.qmd#migration).
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
@@ -46,6 +46,6 @@ Where these values come from:
 
 **Worth knowing:**
 
-- []{#var-vnds-indud_kode}**`indud_kode`:** See: [Phase 10: use BEF and VNDS together](build-study-population.qmd#use-bef-and-vnds-together); [Outcomes: death and emigration dates for censoring](outcomes.qmd#censoring-dates).
+- []{#var-vnds-indud_kode}**`indud_kode`:** See: [Build your study population: use BEF and VNDS together](build-study-population.qmd#use-bef-and-vnds-together); [Outcomes: death and emigration dates for censoring](outcomes.qmd#censoring-dates).
 - []{#var-vnds-haend_dato}**`haend_dato`:** See: [Outcomes: death and emigration dates for censoring](outcomes.qmd#censoring-dates).
 - []{#var-vnds-indud_land}**`indud_land`:** Not listed in the guide's own table. The country code set has not been sourced.
