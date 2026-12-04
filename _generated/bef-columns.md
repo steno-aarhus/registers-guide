@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/bef.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [BEF in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/BEF%20-%20Befolkningen.html)
+
 | Column | Type | Role | Label | Years |
 | --- | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier | 1985 to 2026 |

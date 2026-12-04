@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/mfr.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [MFR in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/MFR%20-%20Levendef%C3%B8dte%20fra%20det%20medicinske%20f%C3%B8dselsregister.html)
+
 | Column | Type | Role | Label | Years |
 | --- | --- | --- | --- | --- |
 | `alder_moder` | numeric | value | Mother's age |  |

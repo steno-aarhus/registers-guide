@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/syst.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [SYST in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/SYST%20-%20Sygesikring%20%284-cifret%29.html)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier |

@@ -49,6 +49,26 @@ code_values <- function(cs) {
   }, character(1)), collapse = ", ")
 }
 
+# Where the register's own documentation lives, as one line above its table.
+# The register name links to the guide's own section, so this is the way out to
+# the source. The health registers are documented by Sundhedsdatastyrelsen, on
+# its own site, on esundhed.dk or as a PDF on a CDN, so name the publisher
+# rather than the host.
+source_line <- function(reg) {
+  url <- reg$source_url
+  if (is.null(url)) return(character())
+  what <- if (grepl("dst.dk/extranet/ForskningVariabellister", url, ignore.case = TRUE)) {
+    "DST's variable list"
+  } else if (grepl("esundhed.dk", url, fixed = TRUE)) {
+    "Sundhedsdatastyrelsen's documentation on esundhed.dk"
+  } else if (grepl("sundhedsdatastyrelsen", url, fixed = TRUE)) {
+    "Sundhedsdatastyrelsen's documentation"
+  } else {
+    paste0("documentation on ", sub("^https?://(www\\.)?([^/]+).*$", "\\2", url))
+  }
+  c(paste0("**Source:** [", toupper(reg$id), " in ", what, "](", url, ")"), "")
+}
+
 # Build one register -----------------------------------------------------------
 
 build_register <- function(id, schema = load_schema()) {
@@ -56,7 +76,8 @@ build_register <- function(id, schema = load_schema()) {
   out <- c(
     paste0("<!-- Generated from schema/registers/", id,
            ".yaml by tools/build-schema-tables.R. Do not edit by hand. -->"),
-    ""
+    "",
+    source_line(reg)
   )
 
   # 1. the columns
@@ -257,7 +278,12 @@ build_overview <- function(schema = load_schema()) {
     }
     keys <- vapply(Filter(function(x) isTRUE(x$key), r$columns), function(x) x$name, character(1))
     keys <- setdiff(keys, unlist(r$join_keys))
-    nm <- if (!is.null(r$source_url)) paste0("[", toupper(id), "](", r$source_url, ")") else toupper(id)
+    # The name leads to the guide's own section on the register, which has the
+    # columns, the caveats and a link on to DST's documentation. Linking straight
+    # to DST skipped all of that.
+    nm <- if (!is.null(r$guide_section)) paste0("[", toupper(id), "](", r$guide_section, ")")
+          else if (!is.null(r$source_url)) paste0("[", toupper(id), "](", r$source_url, ")")
+          else toupper(id)
     data.frame(
       Register = nm,
       `Read as` = paste0("`\"", id, "\"`"),
@@ -425,7 +451,8 @@ build_variable_index <- function(schema = load_schema()) {
           paste0(x$key, " to ", toupper(x$to),
                  if (!is.null(x$cardinality)) paste0(" (", gsub("_", "-", x$cardinality), ")") else ""),
           character(1)), collapse = "; "))),
-      paste0('"source_url":', json_string(r$source_url))
+      paste0('"source_url":', json_string(r$source_url)),
+      paste0('"guide_section":', json_string(r$guide_section))
     ), collapse = ","), "}"))
   }
 

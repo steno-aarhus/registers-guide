@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/smr.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [SMR in Sundhedsdatastyrelsen's documentation](https://cdn1.gopublic.dk/sundhedsdatastyrelsen/Media/639178923683784980/datadeklaration-smr-v2-juni-2026.pdf)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | `k_adm_id` | character | identifier | Administration identifier |

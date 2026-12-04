@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/mfr_barn_procedurer.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [MFR_BARN_PROCEDURER in Sundhedsdatastyrelsen's documentation](https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/foedselsregisteret)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`DW_EK_Nyfoedt`** | character | join key | Newborn key |

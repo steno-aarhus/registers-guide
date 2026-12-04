@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/cancer.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [CANCER in Sundhedsdatastyrelsen's documentation on esundhed.dk](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=23)
+
 | Column | Type | Role | Label | Years |
 | --- | --- | --- | --- | --- |
 | `c_icd10` | character | code | ICD10 diagnose | 1978 to 2024 |

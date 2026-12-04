@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/mfrmisda.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [MFRMISDA in DST's variable list](https://www.dst.dk/extranet/forskningvariabellister/Bestillingsliste.xlsx)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`FK_MFR`** | character | join key |  |

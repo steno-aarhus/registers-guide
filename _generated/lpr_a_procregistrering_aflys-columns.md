@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/lpr_a_procregistrering_aflys.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [LPR_A_PROCREGISTRERING_AFLYS in DST's variable list](https://www.dst.dk/extranet/forskningvariabellister/Bestillingsliste.xlsx)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | `PROC_KODE` | character | code | Procedure code |

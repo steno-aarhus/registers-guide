@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/uaf_adm.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [UAF_ADM in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/UAF_ADM%20-%20Landspatientregistret%20uafsluttede%20kontakter%20-%20administrative%20oplysninger.html)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`recnum`** | character | join key | Contact identifier |

@@ -527,9 +527,10 @@ check_links <- function() {
     }
   }
 
-  # The schema points into the guide too, through provenance.guide_page. It is
-  # the link a reader follows from the variable finder, and nothing else checks
-  # it, so a page that gets renamed or a section that gets rewritten breaks it
+  # The schema points into the guide too, through provenance.guide_page and the
+  # register's guide_section. They are the links a reader follows from the
+  # overview table and the variable finder, and nothing else checks them, so a
+  # page that gets renamed or a section that gets rewritten breaks them
   # silently. An anchor is allowed and expected: landing at the top of a long
   # page is barely better than no link.
   schema_dir <- file.path(ROOT, "schema", "registers")
@@ -537,9 +538,9 @@ check_links <- function() {
     for (yf in list.files(schema_dir, pattern = "\\.yaml$", full.names = TRUE)) {
       yl <- readLines(yf, warn = FALSE)
       for (i in seq_along(yl)) {
-        m <- regmatches(yl[i], regexpr("guide_page:[[:space:]]*[^[:space:]]+", yl[i]))
+        m <- regmatches(yl[i], regexpr("guide_(page|section):[[:space:]]*[^[:space:]]+", yl[i]))
         if (!length(m)) next
-        link <- sub("^guide_page:[[:space:]]*", "", m)
+        link <- sub("^guide_(page|section):[[:space:]]*", "", m)
         if (identical(link, "null")) next
         target <- sub("#.*$", "", link)
         anchor <- if (grepl("#", link)) sub("^[^#]*#", "", link) else ""

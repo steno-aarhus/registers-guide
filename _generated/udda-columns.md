@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/udda.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [UDDA in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/UDDA%20-%20Uddannelser%20%28BUE%29.html)
+
 | Column | Type | Role | Label | Years |
 | --- | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier | 1980 to 2025 |

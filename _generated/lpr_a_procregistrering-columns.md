@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/lpr_a_procregistrering.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [LPR_A_PROCREGISTRERING in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/LPR_A_PROCREGISTRERING%20-%20Landspatientregisteret%20%28LPR3%29%20-%20Oplysninger%20om%20procedureregistreringer.html)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`dw_ek_kontakt`** | character | join key | Contact identifier |

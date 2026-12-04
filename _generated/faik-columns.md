@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/faik.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [FAIK in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/FAIK%20-%20Familieindkomster.html)
+
 | Column | Type | Role | Label | Years |
 | --- | --- | --- | --- | --- |
 | **`familie_id`** | character | join key | Household key | 1987 to 2024 |

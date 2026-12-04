@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/uddf.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [UDDF in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/UDDF%20-%20H%C3%B8jeste%20fuldf%C3%B8rte%20uddannelse%20%28forl%C3%B8b%29.html)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier |

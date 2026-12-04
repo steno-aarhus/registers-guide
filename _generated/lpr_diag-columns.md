@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/lpr_diag.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [LPR_DIAG in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/LPR_DIAG%20-%20Landspatientregistret%20-%20diagnoser.html)
+
 | Column | Type | Role | Label | Years |
 | --- | --- | --- | --- | --- |
 | **`recnum`** | character | join key | Contact identifier | 1977 to 2019 |

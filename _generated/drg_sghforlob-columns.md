@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/drg_sghforlob.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [DRG_SGHFORLOB in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/DRG_SGHFORLOB%20-%20Landspatientregistret%20(LPR3)%20takster%20%E2%80%93%20DRG%20sygehusforl%C3%B8b.html)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | `adiag_drgsghf` | character | code | Action diagnosis of the hospital course |

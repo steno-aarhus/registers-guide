@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/drg_kontakter.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [DRG_KONTAKTER in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/DRG_KONTAKTER%20-%20Landspatientregistret%20(LPR3)%20takster%20%E2%80%93%20DRG%20kontakter.html)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | `aktivitetsaar` | integer | date | Activity year |

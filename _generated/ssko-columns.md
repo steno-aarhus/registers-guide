@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/ssko.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [SSKO in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/SSKO%20-%20Sygesikring%20%28Kontakt%29.html)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier |

@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/lab_dm_forsker.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [LAB_DM_FORSKER in Sundhedsdatastyrelsen's documentation](https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/laboratoriedatabasen)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`patient_cpr`** | character | join key | Personal identifier |

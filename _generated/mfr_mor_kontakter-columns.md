@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/mfr_mor_kontakter.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [MFR_MOR_KONTAKTER in Sundhedsdatastyrelsen's documentation](https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/foedselsregisteret)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`DW_EK_Foedsel`** | character | join key | Birth event key |

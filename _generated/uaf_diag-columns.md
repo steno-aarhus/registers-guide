@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/uaf_diag.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [UAF_DIAG in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/UAF_DIAG%20-%20Landspatientregistret%20uafsluttede%20kontakter%20-%20diagnoser.html)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`recnum`** | character | join key | Contact identifier |

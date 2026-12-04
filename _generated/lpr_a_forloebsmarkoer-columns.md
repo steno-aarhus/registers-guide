@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/lpr_a_forloebsmarkoer.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [LPR_A_FORLOEBSMARKOER in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/LPR_A_FORLOEBSMARKOER%20-%20Landspatientregistret%20(LPR3)%20-Forl%C3%B8bsmark%C3%B8rer.html)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`DW_EK_FORLOEB`** | character | join key | Course identifier |

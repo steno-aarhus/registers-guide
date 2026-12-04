@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/ftbarn.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [FTBARN in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/FTBARN%20-%20Fertilitet%20-%20b%C3%B8rn.html)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`PNR`** | character | join key | Personal identifier |

@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/lpr_adm.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [LPR_ADM in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/LPR_ADM%20-%20Landspatientregistret%20-%20administrative%20oplysninger.html)
+
 | Column | Type | Role | Label | Years |
 | --- | --- | --- | --- | --- |
 | **`recnum`** | character | join key | Contact identifier | 1977 to 2019 |

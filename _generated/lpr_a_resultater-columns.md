@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/lpr_a_resultater.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [LPR_A_RESULTATER in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/LPR_A_RESULTATER%20-%20Landspatientregistret%20(LPR3)%20-%20Oplysninger%20om%20resultatindberetninger.html)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | `RES_INDB` | character | code | Result report type code |

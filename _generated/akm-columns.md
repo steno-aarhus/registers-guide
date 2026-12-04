@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/akm.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [AKM in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/AKM%20-%20Arbejdsklassifikationsmodulet.html)
+
 | Column | Type | Role | Label | Years |
 | --- | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier |  |

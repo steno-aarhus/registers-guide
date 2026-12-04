@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/lpr_a_diagnose.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [LPR_A_DIAGNOSE in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/LPR_A_DIAGNOSE%20-%20Landspatientregistret%20%28LPR3%29%20-Diagnoseoplysning.html)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`dw_ek_kontakt`** | character | join key | Contact identifier |
