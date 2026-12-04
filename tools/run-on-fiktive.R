@@ -37,9 +37,10 @@
 # also from another page: run_block_containing("<text>", page = "page.qmd").
 # block_code("<text>") gives the block's code, e.g. to write a file the page
 # then source()s.
-# When a page continues from another page in the same R session ("exposed from
-# Phase 10"), the setup can run that page first with run_page_first("page.qmd"),
-# or only up to the block that contains some text: up_to = "<text>".
+# When a page continues from another page in the same R session ("your cohort
+# from Build your study population"), the setup can run that page first with
+# run_page_first("page.qmd"), or only up to the block that contains some text:
+# up_to = "<text>".
 #
 # What the runner does NOT run:
 #   - Pseudocode marked ```{.r .no-check} (same rule as check-guide).
@@ -193,7 +194,7 @@ run_page_blocks <- function(blocks, setup, data_dir, work_dir, root) {
 
   # For setup files: the code of the block that contains `pattern`, from this
   # page or from another page; run_block_containing() runs it
-  # ("get_lpr_diagnoses() is the helper from Phase 9").
+  # ("get_lpr_diagnoses() is the helper from the page Extract from LPR").
   assign("block_code", function(pattern, page = NULL) {
     from <- blocks
     if (!is.null(page)) {
