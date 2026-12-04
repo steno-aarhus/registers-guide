@@ -27,11 +27,11 @@
 | `HenvisningsDiagnose` | character | code | Referral diagnosis |
 | `Dato_Henvisning` | date | date | Referral date |
 | `Tidspunkt_Henvisning` | character | value | Referral time |
-| `AnsvarligRegion_Geo_Kode` | character | code | Geographic region of the responsible unit (code) |
+| [`AnsvarligRegion_Geo_Kode`](#var-mfr_barn_kontakter-ansvarligregion_geo_kode) | character | code | Geographic region of the responsible unit (code) |
 | `AnsvarligRegion_Geo_Tekst` | character | derived | Geographic region of the responsible unit (text) |
 | `AnsvarligRegion_Org_Kode` | character | code | Organisational region of the responsible unit (code) |
 | `AnsvarligRegion_Org_Tekst` | character | derived | Organisational region of the responsible unit (text) |
-| `AnsvarligInstitution_Kode` | character | code | Responsible institution (code) |
+| [`AnsvarligInstitution_Kode`](#var-mfr_barn_kontakter-ansvarliginstitution_kode) | character | code | Responsible institution (code) |
 | `AnsvarligInstitution_Tekst` | character | derived | Responsible institution (text) |
 | `AnsvarligInstitution_KodeType` | character | code | Code type of AnsvarligInstitution_Kode |
 | `EnhedensSpecialer` | character | value | Specialties of the responsible unit |
@@ -46,14 +46,14 @@
 | `StartDato_Forloeb` | date | date | Start date of the course element the contact belongs to |
 | `SlutDato_Forloeb` | date | date | End date of the course element the contact belongs to |
 | `IndberetningsSystem` | character | code | Reporting system for the contact |
-| `PrioriteretFoedselsanmeldelse` | numeric | code | Priority birth-record indicator |
-| **`DW_EK_Kontakt`** | character | join key | LPR contact key |
+| [`PrioriteretFoedselsanmeldelse`](#var-mfr_barn_kontakter-prioriteretfoedselsanmeldelse) | numeric | code | Priority birth-record indicator |
+| **[`DW_EK_Kontakt`](#var-mfr_barn_kontakter-dw_ek_kontakt)** | character | join key | LPR contact key |
 | `DW_EK_Forloeb` | character | code | LPR course-element key this contact belongs to |
 
-- **`AnsvarligRegion_Geo_Kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode.
-- **`AnsvarligInstitution_Kode`:** SHAK before the LPR3 cutover, SOR from it - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode.
-- **`PrioriteretFoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice of birth contact when a child has more than one candidate. Same logic as mfr_barn_forloeb.yaml's column of the same name.
-- **`DW_EK_Kontakt`:** Same key space as lpr_a_kontakt's dw_ek_kontakt: a birth-related contact found here should also be findable there, if you need LPR detail this satellite table does not carry.
+- []{#var-mfr_barn_kontakter-ansvarligregion_geo_kode}**`AnsvarligRegion_Geo_Kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode.
+- []{#var-mfr_barn_kontakter-ansvarliginstitution_kode}**`AnsvarligInstitution_Kode`:** SHAK before the LPR3 cutover, SOR from it - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode.
+- []{#var-mfr_barn_kontakter-prioriteretfoedselsanmeldelse}**`PrioriteretFoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice of birth contact when a child has more than one candidate. Same logic as mfr_barn_forloeb.yaml's column of the same name.
+- []{#var-mfr_barn_kontakter-dw_ek_kontakt}**`DW_EK_Kontakt`:** Same key space as lpr_a_kontakt's dw_ek_kontakt: a birth-related contact found here should also be findable there, if you need LPR detail this satellite table does not carry.
 
 </details>
 

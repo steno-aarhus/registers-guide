@@ -5,8 +5,8 @@
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier |
-| `hfaudd` | character | code | Highest completed education |
-| `hf_vfra` | date | date | Date the education was reached |
+| [`hfaudd`](#var-uddf-hfaudd) | character | code | Highest completed education |
+| [`hf_vfra`](#var-uddf-hf_vfra) | date | date | Date the education was reached |
 | `hf_vtil` | date | date | Date the education stops being the highest |
 
 <details>
@@ -16,11 +16,11 @@
 | --- | --- | --- | --- |
 | `cprtjek` | character | value | CPR check |
 | `cprtype` | character | value | CPR type |
-| `hf_kilde` | character | code | Source of the education record |
+| [`hf_kilde`](#var-uddf-hf_kilde) | character | code | Source of the education record |
 | `instnr` | character | code | Institution number |
 | `version` | character | value | Version |
 
-- **`hf_kilde`:** Same variable and value set as hf_kilde in UDDA, see there for the source priorities and the codes for imputed immigrant education.
+- []{#var-uddf-hf_kilde}**`hf_kilde`:** Same variable and value set as hf_kilde in UDDA, see there for the source priorities and the codes for imputed immigrant education.
 
 </details>
 
@@ -49,5 +49,5 @@ Where these values come from:
 
 **Worth knowing:**
 
-- **`hfaudd`:** DST builds UDDA once a year from UDDF: UDDA is the education register for the population at 30 September, and UDDF holds the dated spells it is built from. Because each spell has a start and an end date, the education can be read at any date, not only at 30 September. DST can run earlier years again. It states that the status registers for all years are re-run if production changes materially, and that late reports from the institutions change earlier years, most of all the latest one. DST's register history for UDDF has an update of 4 October 2017 with new information on immigrants' brought-along education for 2005 to 2016. Two extractions made at different times can therefore differ for the same year, so record the date of yours.
-- **`hf_vfra`:** DST gives both dates as Oracle dates of the form 31jun2004:00:00:00. hf_vfra is when the education was reached. hf_vtil is when it stops being the highest education because a new education then becomes the highest. DST writes no value set for either.
+- []{#var-uddf-hfaudd}**`hfaudd`:** DST builds UDDA once a year from UDDF: UDDA is the education register for the population at 30 September, and UDDF holds the dated spells it is built from. Because each spell has a start and an end date, the education can be read at any date, not only at 30 September. DST can run earlier years again. It states that the status registers for all years are re-run if production changes materially, and that late reports from the institutions change earlier years, most of all the latest one. DST's register history for UDDF has an update of 4 October 2017 with new information on immigrants' brought-along education for 2005 to 2016. Two extractions made at different times can therefore differ for the same year, so record the date of yours.
+- []{#var-uddf-hf_vfra}**`hf_vfra`:** DST gives both dates as Oracle dates of the form 31jun2004:00:00:00. hf_vfra is when the education was reached. hf_vtil is when it stops being the highest education because a new education then becomes the highest. DST writes no value set for either.

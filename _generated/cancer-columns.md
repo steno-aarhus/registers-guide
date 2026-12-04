@@ -4,13 +4,13 @@
 
 | Column | Type | Role | Label | Years |
 | --- | --- | --- | --- | --- |
-| `c_icd10` | character | code | ICD10 diagnose | 1978 to 2024 |
-| `c_morfo03` | character | code | ICD3 - Histologi og morfologi | 1978 to 2024 |
+| [`c_icd10`](#var-cancer-c_icd10) | character | code | ICD10 diagnose | 1978 to 2024 |
+| [`c_morfo03`](#var-cancer-c_morfo03) | character | code | ICD3 - Histologi og morfologi | 1978 to 2024 |
 | `c_topo3` | character | code | Tumorens lokalisation | 1978 to 2024 |
-| `d_diagnosedato` | date | date | Diagnosedato |  |
-| **`k_cprnr`** | character | join key | CPR-nummer |  |
-| `k_tumornr` | character | code | Tumor løbenr. |  |
-| `v_diagnosealder` | numeric | value | Patientens alder |  |
+| [`d_diagnosedato`](#var-cancer-d_diagnosedato) | date | date | Diagnosedato |  |
+| **[`k_cprnr`](#var-cancer-k_cprnr)** | character | join key | CPR-nummer |  |
+| [`k_tumornr`](#var-cancer-k_tumornr) | character | code | Tumor løbenr. |  |
+| [`v_diagnosealder`](#var-cancer-v_diagnosealder) | numeric | value | Patientens alder |  |
 
 <details>
 <summary>All other columns (28)</summary>
@@ -22,8 +22,8 @@
 | `c_diaggr` | character | code | Diagnosegruppering ICD7 |  |
 | `c_diaggr_kp` | character | code | Diagnosegruppering KP | 1978 to 2024 |
 | `c_diaggr_nordcan` | character | code | Diagnosegruppering NordCan |  |
-| `c_grad` | character | code | Gradering | 1943 to 2008 |
-| `c_idc7` | character | code | ICD7 diagnose | 1943 to 1977 |
+| [`c_grad`](#var-cancer-c_grad) | character | code | Gradering | 1943 to 2008 |
+| [`c_idc7`](#var-cancer-c_idc7) | character | code | ICD7 diagnose | 1943 to 1977 |
 | `c_komf07` | character | code | Patientens bopælskommune | 1968 to 2006 |
 | `c_kommune` | character | code | Bopælskommune | 1978 to 2024 |
 | `c_lateral` | character | code | Lateralitet |  |
@@ -38,7 +38,7 @@
 | `c_tnm_m` | character | code | Angiver fjernmetastaser | 2004 to 2024 |
 | `c_tnm_n` | character | code | Angiver lymfeknudemetastaser | 2004 to 2024 |
 | `c_tmn_t` | character | code | Størrelse af tumor | 2004 to 2024 |
-| `c_udbred` | character | code | Tumorens udbredelse | 1943 to 2003 |
+| [`c_udbred`](#var-cancer-c_udbred) | character | code | Tumorens udbredelse | 1943 to 2003 |
 | `c_udbred_klassifikation` | character | code | Anvendt udbredelsesklassifikation |  |
 | `c_aa` | character | code | Ann Arbour klassifikation | 2004 to 2024 |
 | `d_fdsdato` | date | date | Fødselsdato |  |
@@ -46,9 +46,9 @@
 | `v_diagmd` | numeric | value | Diagnosemåned |  |
 | `v_diagaar` | numeric | value | Diagnoseår |  |
 
-- **`c_grad`:** Only filled in for urinary tract tumours.
-- **`c_idc7`:** ICD-7, the coding used before ICD-10. A series running back before 1978 needs both this and c_icd10.
-- **`c_udbred`:** Replaced by the TNM columns and Ann Arbor from 2004, when the register moved from paper coding to electronic reporting through LPR. Nothing maps one to the other, so a stage variable across 2004 is two different things.
+- []{#var-cancer-c_grad}**`c_grad`:** Only filled in for urinary tract tumours.
+- []{#var-cancer-c_idc7}**`c_idc7`:** ICD-7, the coding used before ICD-10. A series running back before 1978 needs both this and c_icd10.
+- []{#var-cancer-c_udbred}**`c_udbred`:** Replaced by the TNM columns and Ann Arbor from 2004, when the register moved from paper coding to electronic reporting through LPR. Nothing maps one to the other, so a stage variable across 2004 is two different things.
 
 </details>
 
@@ -81,9 +81,9 @@ Where these values come from:
 
 **Worth knowing:**
 
-- **`c_icd10`:** The modern diagnosis code. Older years also carry ICD-7 in c_idc7, so a series running back before ICD-10 has to use both.
-- **`c_morfo03`:** Histology and morphology, ICD-O-3. Together with c_topo3 (site) this is what distinguishes tumour types; the ICD-10 code alone does not. M9999X is not an ordinary missing value: the cancer logic sets it as a temporary placeholder when it cannot match a tumour to a confirmed morphology from the Danish Pathology Register, or not within the expected time window of the diagnosis date. It is cleared later by manual review once the real morphology is found. Filtering out only blank/NA values will not catch it.
-- **`d_diagnosedato`:** The diagnosis date, which is the incidence date for this register.
-- **`k_cprnr`:** The person key. Named k_cprnr rather than pnr, so rename before joining to a DST register.
-- **`k_tumornr`:** One person can appear several times: the register counts incident tumours, not people. Deduplicating on the person alone collapses second primaries.
-- **`v_diagnosealder`:** Age at diagnosis, precomputed. Recompute from d_fdsdato if your index date differs.
+- []{#var-cancer-c_icd10}**`c_icd10`:** The modern diagnosis code. Older years also carry ICD-7 in c_idc7, so a series running back before ICD-10 has to use both.
+- []{#var-cancer-c_morfo03}**`c_morfo03`:** Histology and morphology, ICD-O-3. Together with c_topo3 (site) this is what distinguishes tumour types; the ICD-10 code alone does not. M9999X is not an ordinary missing value: the cancer logic sets it as a temporary placeholder when it cannot match a tumour to a confirmed morphology from the Danish Pathology Register, or not within the expected time window of the diagnosis date. It is cleared later by manual review once the real morphology is found. Filtering out only blank/NA values will not catch it.
+- []{#var-cancer-d_diagnosedato}**`d_diagnosedato`:** The diagnosis date, which is the incidence date for this register.
+- []{#var-cancer-k_cprnr}**`k_cprnr`:** The person key. Named k_cprnr rather than pnr, so rename before joining to a DST register.
+- []{#var-cancer-k_tumornr}**`k_tumornr`:** One person can appear several times: the register counts incident tumours, not people. Deduplicating on the person alone collapses second primaries.
+- []{#var-cancer-v_diagnosealder}**`v_diagnosealder`:** Age at diagnosis, precomputed. Recompute from d_fdsdato if your index date differs.

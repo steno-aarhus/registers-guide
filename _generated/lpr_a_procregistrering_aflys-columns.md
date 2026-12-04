@@ -13,30 +13,30 @@
 | --- | --- | --- | --- |
 | **`DW_EK_FORLOEB`** | character | join key | Course identifier |
 | **`DW_EK_KONTAKT`** | character | join key | Contact identifier |
-| `DW_EK_PROCEDUREREGISTRERING` | character | identifier | Procedure registration identifier |
-| **`DW_SK_SYGEHUSOPHOLD`** | character | join key | Hospital stay identifier |
-| `FLAG_PROC_UDEN_KONT` | character | code | Procedure without a contact |
+| [`DW_EK_PROCEDUREREGISTRERING`](#var-lpr_a_procregistrering_aflys-dw_ek_procedureregistrering) | character | identifier | Procedure registration identifier |
+| **[`DW_SK_SYGEHUSOPHOLD`](#var-lpr_a_procregistrering_aflys-dw_sk_sygehusophold)** | character | join key | Hospital stay identifier |
+| [`FLAG_PROC_UDEN_KONT`](#var-lpr_a_procregistrering_aflys-flag_proc_uden_kont) | character | code | Procedure without a contact |
 | `LPRINDBERETNINGSSYSTEM` | character | code | Reporting system |
 | `PROC_INDB_TIDSPUNKT` | datetime | date | Procedure reporting time |
 | `PROC_KODE_TEKST` | character | derived | Procedure code, text |
-| `PROC_KODE_TYPE` | character | code | Procedure code type |
+| [`PROC_KODE_TYPE`](#var-lpr_a_procregistrering_aflys-proc_kode_type) | character | code | Procedure code type |
 | `PROC_KODE_TYPE_TEKST` | character | derived | Procedure code type, text |
-| `PROC_PARENT_KODE` | character | code | Parent procedure code |
+| [`PROC_PARENT_KODE`](#var-lpr_a_procregistrering_aflys-proc_parent_kode) | character | code | Parent procedure code |
 | `PROC_PARENT_KODE_TEKST` | character | derived | Parent procedure code, text |
 | `PROC_PARENT_KODE_TYPE` | character | code | Parent procedure code type |
 | `PROC_PARENT_KODE_TYPE_TEKST` | character | derived | Parent procedure code type, text |
-| `PROC_SLUTTIDSPUNKT` | datetime | date | Procedure end |
-| `PROC_STARTTIDSPUNKT` | datetime | date | Procedure start |
+| [`PROC_SLUTTIDSPUNKT`](#var-lpr_a_procregistrering_aflys-proc_sluttidspunkt) | datetime | date | Procedure end |
+| [`PROC_STARTTIDSPUNKT`](#var-lpr_a_procregistrering_aflys-proc_starttidspunkt) | datetime | date | Procedure start |
 | `PROD_ENH` | character | code | Producing unit code |
 | `PROD_INST` | character | code | Producing institution code |
 
-- **`DW_EK_PROCEDUREREGISTRERING`:** Not confirmed to share lpr_a_procregistrering's own key space, even though the column is named identically.
-- **`DW_SK_SYGEHUSOPHOLD`:** Same surrogate-key pattern as lpr_a_procregistrering.yaml's own dw_sk_sygehusophold and lpr_a_sghophold.yaml's own key pair.
-- **`FLAG_PROC_UDEN_KONT`:** Same concept as lpr_a_procregistrering.yaml's own flag_proc_uden_kont: flags a row with no contact attached, so a plain inner join to lpr_a_kontakt drops it silently.
-- **`PROC_KODE_TYPE`:** Same 'P' (procedure) vs '+' (add-on code) distinction documented on lpr_a_procregistrering.yaml's own proc_kode_type - not independently confirmed here since DST gives no label.
-- **`PROC_PARENT_KODE`:** An add-on code points at the procedure it belongs to, same nesting pattern as lpr_a_procregistrering.yaml.
-- **`PROC_SLUTTIDSPUNKT`:** For a cancelled registration, likely the planned rather than actual end - not confirmed by any documentation found.
-- **`PROC_STARTTIDSPUNKT`:** Likely the planned rather than actual start, for the same reason as proc_sluttidspunkt - not confirmed.
+- []{#var-lpr_a_procregistrering_aflys-dw_ek_procedureregistrering}**`DW_EK_PROCEDUREREGISTRERING`:** Not confirmed to share lpr_a_procregistrering's own key space, even though the column is named identically.
+- []{#var-lpr_a_procregistrering_aflys-dw_sk_sygehusophold}**`DW_SK_SYGEHUSOPHOLD`:** Same surrogate-key pattern as lpr_a_procregistrering.yaml's own dw_sk_sygehusophold and lpr_a_sghophold.yaml's own key pair.
+- []{#var-lpr_a_procregistrering_aflys-flag_proc_uden_kont}**`FLAG_PROC_UDEN_KONT`:** Same concept as lpr_a_procregistrering.yaml's own flag_proc_uden_kont: flags a row with no contact attached, so a plain inner join to lpr_a_kontakt drops it silently.
+- []{#var-lpr_a_procregistrering_aflys-proc_kode_type}**`PROC_KODE_TYPE`:** Same 'P' (procedure) vs '+' (add-on code) distinction documented on lpr_a_procregistrering.yaml's own proc_kode_type - not independently confirmed here since DST gives no label.
+- []{#var-lpr_a_procregistrering_aflys-proc_parent_kode}**`PROC_PARENT_KODE`:** An add-on code points at the procedure it belongs to, same nesting pattern as lpr_a_procregistrering.yaml.
+- []{#var-lpr_a_procregistrering_aflys-proc_sluttidspunkt}**`PROC_SLUTTIDSPUNKT`:** For a cancelled registration, likely the planned rather than actual end - not confirmed by any documentation found.
+- []{#var-lpr_a_procregistrering_aflys-proc_starttidspunkt}**`PROC_STARTTIDSPUNKT`:** Likely the planned rather than actual start, for the same reason as proc_sluttidspunkt - not confirmed.
 
 </details>
 

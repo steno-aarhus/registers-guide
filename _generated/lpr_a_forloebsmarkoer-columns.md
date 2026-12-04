@@ -4,27 +4,27 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| **`DW_EK_FORLOEB`** | character | join key | Course identifier |
-| `MARKOER` | character | code | Marker code |
+| **[`DW_EK_FORLOEB`](#var-lpr_a_forloebsmarkoer-dw_ek_forloeb)** | character | join key | Course identifier |
+| [`MARKOER`](#var-lpr_a_forloebsmarkoer-markoer) | character | code | Marker code |
 
 <details>
 <summary>All other columns (7)</summary>
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| `DW_EK_HELBREDSFORLOEB` | character | code | Health course identifier |
+| [`DW_EK_HELBREDSFORLOEB`](#var-lpr_a_forloebsmarkoer-dw_ek_helbredsforloeb) | character | code | Health course identifier |
 | `DW_EK_MARKOERREGISTRERING` | character | identifier | Marker registration identifier |
-| `LPRINDBERETNINGSSYSTEM` | character | code | Reporting system |
-| `MARKOER_INDB_TIDSPUNKT` | datetime | date | Marker reporting time |
+| [`LPRINDBERETNINGSSYSTEM`](#var-lpr_a_forloebsmarkoer-lprindberetningssystem) | character | code | Reporting system |
+| [`MARKOER_INDB_TIDSPUNKT`](#var-lpr_a_forloebsmarkoer-markoer_indb_tidspunkt) | datetime | date | Marker reporting time |
 | `MARKOER_SKS_TYPE` | character | code | Marker SKS code type |
-| `MARKOER_TEKST` | character | derived | Marker, text |
-| `MARKOER_TIDSPUNKT` | datetime | date | Marker event time |
+| [`MARKOER_TEKST`](#var-lpr_a_forloebsmarkoer-markoer_tekst) | character | derived | Marker, text |
+| [`MARKOER_TIDSPUNKT`](#var-lpr_a_forloebsmarkoer-markoer_tidspunkt) | datetime | date | Marker event time |
 
-- **`DW_EK_HELBREDSFORLOEB`:** A level above dw_ek_forloeb, not documented anywhere else in this schema - a helbredsforloeb can group several forloeb rows. Not confirmed to match any single row in lpr_a_forloeb.yaml one-to-one.
-- **`LPRINDBERETNINGSSYSTEM`:** Filter to 'LPR3' when combining with LPR2, or the same marker risks being counted under both systems.
-- **`MARKOER_INDB_TIDSPUNKT`:** When the marker was reported to LPR3, not necessarily when the event happened - see markoer_tidspunkt for that.
-- **`MARKOER_TEKST`:** The text label for markoer - the practical way to read this column without a SKS browser lookup.
-- **`MARKOER_TIDSPUNKT`:** By LPR3_F's own definition (section 3.9) a marker IS its timestamp - this is the actual event time, distinct from markoer_indb_tidspunkt (when it was reported).
+- []{#var-lpr_a_forloebsmarkoer-dw_ek_helbredsforloeb}**`DW_EK_HELBREDSFORLOEB`:** A level above dw_ek_forloeb, not documented anywhere else in this schema - a helbredsforloeb can group several forloeb rows. Not confirmed to match any single row in lpr_a_forloeb.yaml one-to-one.
+- []{#var-lpr_a_forloebsmarkoer-lprindberetningssystem}**`LPRINDBERETNINGSSYSTEM`:** Filter to 'LPR3' when combining with LPR2, or the same marker risks being counted under both systems.
+- []{#var-lpr_a_forloebsmarkoer-markoer_indb_tidspunkt}**`MARKOER_INDB_TIDSPUNKT`:** When the marker was reported to LPR3, not necessarily when the event happened - see markoer_tidspunkt for that.
+- []{#var-lpr_a_forloebsmarkoer-markoer_tekst}**`MARKOER_TEKST`:** The text label for markoer - the practical way to read this column without a SKS browser lookup.
+- []{#var-lpr_a_forloebsmarkoer-markoer_tidspunkt}**`MARKOER_TIDSPUNKT`:** By LPR3_F's own definition (section 3.9) a marker IS its timestamp - this is the actual event time, distinct from markoer_indb_tidspunkt (when it was reported).
 
 </details>
 
@@ -53,5 +53,5 @@ Where these values come from:
 
 **Worth knowing:**
 
-- **`DW_EK_FORLOEB`:** No unique key exists for this table (Sundhedsdatastyrelsen's LPR3_F guidance, section 3.9): every row hangs off the course it was registered on.
-- **`MARKOER`:** Three logical kinds share this one column, distinguished only by which code fires: a single-event marker (e.g. informed consent given), a period-start marker (e.g. referred for workup), or a period-end marker (e.g. cancer pathway ended). Not every period has both a start and an end marker: some periods hand off to the next with only a start.
+- []{#var-lpr_a_forloebsmarkoer-dw_ek_forloeb}**`DW_EK_FORLOEB`:** No unique key exists for this table (Sundhedsdatastyrelsen's LPR3_F guidance, section 3.9): every row hangs off the course it was registered on.
+- []{#var-lpr_a_forloebsmarkoer-markoer}**`MARKOER`:** Three logical kinds share this one column, distinguished only by which code fires: a single-event marker (e.g. informed consent given), a period-start marker (e.g. referred for workup), or a period-end marker (e.g. cancer pathway ended). Not every period has both a start and an end marker: some periods hand off to the next with only a start.

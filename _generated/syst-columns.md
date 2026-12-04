@@ -5,9 +5,9 @@
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier |
-| `spec4` | character | code | Specialty, 4-digit |
+| [`spec4`](#var-syst-spec4) | character | code | Specialty, 4-digit |
 | `sumydl` | numeric | value | Sum of number of services |
-| `sumbru` | numeric | value | Sum of gross fees |
+| [`sumbru`](#var-syst-sumbru) | numeric | value | Sum of gross fees |
 
 <details>
 <summary>All other columns (4)</summary>
@@ -16,11 +16,11 @@
 | --- | --- | --- | --- |
 | `kontakt` | numeric | value | Contact |
 | `sikgrup` | character | code | Insurance group |
-| `barnmak` | character | code | Child marker |
-| `kommune` | character | code | Municipality of residence |
+| [`barnmak`](#var-syst-barnmak) | character | code | Child marker |
+| [`kommune`](#var-syst-kommune) | character | code | Municipality of residence |
 
-- **`barnmak`:** Until 1 January 1996, services to a child under 16 were reported under the parent's CPR-number (Sahl Andersen et al. 2011, Scand J Public Health 39(Suppl 7):34-37). See the same column in SYSI.
-- **`kommune`:** All years are before the 2007 municipal reform, so these are the old municipality codes. The same number can mean a different municipality after 2007.
+- []{#var-syst-barnmak}**`barnmak`:** Until 1 January 1996, services to a child under 16 were reported under the parent's CPR-number (Sahl Andersen et al. 2011, Scand J Public Health 39(Suppl 7):34-37). See the same column in SYSI.
+- []{#var-syst-kommune}**`kommune`:** All years are before the 2007 municipal reform, so these are the old municipality codes. The same number can mean a different municipality after 2007.
 
 </details>
 
@@ -49,5 +49,5 @@ Where these values come from:
 
 **Worth knowing:**
 
-- **`spec4`:** DST documents neither the structure nor a value set for this code, and it is not the same code as the 6-digit speciale in SYSI and SSSY. Do not assume the first two digits are spec2 without checking.
-- **`sumbru`:** DST documents no unit for this column. bruhon in SYSI is in øre until 2004 and in kroner from 2005, so check which unit this sum is in before comparing it with anything.
+- []{#var-syst-spec4}**`spec4`:** DST documents neither the structure nor a value set for this code, and it is not the same code as the 6-digit speciale in SYSI and SSSY. Do not assume the first two digits are spec2 without checking.
+- []{#var-syst-sumbru}**`sumbru`:** DST documents no unit for this column. bruhon in SYSI is in øre until 2004 and in kroner from 2005, so check which unit this sum is in before comparing it with anything.

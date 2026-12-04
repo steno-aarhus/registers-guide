@@ -5,18 +5,18 @@
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`recnum`** | character | join key | Contact identifier |
-| `c_opr` | character | code | Operation code |
+| [`c_opr`](#var-t_psyk_opr-c_opr) | character | code | Operation code |
 
 <details>
 <summary>All other columns (3)</summary>
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| `c_komb` | character | code | Combination code |
+| [`c_komb`](#var-t_psyk_opr-c_komb) | character | code | Combination code |
 | `c_oafd` | character | code | Operating department |
 | `c_osgh` | character | code | Operating hospital |
 
-- **`c_komb`:** Same bare label as lpr_opr.yaml's own c_komb - DST does not define what is being combined.
+- []{#var-t_psyk_opr-c_komb}**`c_komb`:** Same bare label as lpr_opr.yaml's own c_komb - DST does not define what is being combined.
 
 </details>
 
@@ -28,4 +28,4 @@
 
 **Worth knowing:**
 
-- **`c_opr`:** ICD8-era operation code, not comparable to t_psyk_sksopr.yaml's SKS codes without a crosswalk.
+- []{#var-t_psyk_opr-c_opr}**`c_opr`:** ICD8-era operation code, not comparable to t_psyk_sksopr.yaml's SKS codes without a crosswalk.

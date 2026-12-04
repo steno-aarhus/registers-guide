@@ -4,12 +4,12 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| **`dw_ek_kontakt`** | character | join key | Contact identifier |
+| **[`dw_ek_kontakt`](#var-lpr_a_diagnose-dw_ek_kontakt)** | character | join key | Contact identifier |
 | `diag_kode` | character | code | Diagnosis code |
-| `diag_kode_type` | character | code | Diagnosis type |
-| `senere_afkraeftet` | character | code | Later retracted |
-| `diag_kode_tekst` | character | value | Diagnosis code, text |
-| `year` | integer | date | Register year |
+| [`diag_kode_type`](#var-lpr_a_diagnose-diag_kode_type) | character | code | Diagnosis type |
+| [`senere_afkraeftet`](#var-lpr_a_diagnose-senere_afkraeftet) | character | code | Later retracted |
+| [`diag_kode_tekst`](#var-lpr_a_diagnose-diag_kode_tekst) | character | value | Diagnosis code, text |
+| [`year`](#var-lpr_a_diagnose-year) | integer | date | Register year |
 
 <details>
 <summary>All other columns (6)</summary>
@@ -17,13 +17,13 @@
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | `diag_parent_kode` | character | code | Parent diagnosis code |
-| `lprindberetningssystem` | character | code | Reporting system |
+| [`lprindberetningssystem`](#var-lpr_a_diagnose-lprindberetningssystem) | character | code | Reporting system |
 | `diag_kode_type_tekst` | character | value | Diagnosis type, text |
 | `diag_parent_kode_tekst` | character | value | Parent diagnosis code, text |
 | `diag_parent_kode_type` | character | code | Parent diagnosis type |
 | `diag_parent_kode_type_tekst` | character | value | Parent diagnosis type, text |
 
-- **`lprindberetningssystem`:** Filter to "LPR3": the table holds rows from two reporting formats, and not doing so duplicates rows.
+- []{#var-lpr_a_diagnose-lprindberetningssystem}**`lprindberetningssystem`:** Filter to "LPR3": the table holds rows from two reporting formats, and not doing so duplicates rows.
 
 </details>
 
@@ -58,8 +58,8 @@ Where these values come from:
 
 **Worth knowing:**
 
-- **`dw_ek_kontakt`:** Diagnoses have no key of their own: each row hangs on the contact it was registered on (Vejledning til LPR3_F, section 3.3).
-- **`diag_kode_type`:** Add-on codes have their own row in this table. diag_parent_kode and diag_parent_kode_type show which diagnosis an add-on belongs to. Filter on the type before counting diagnoses, or add-on rows are counted as diagnoses (Vejledning til LPR3_F, section 3.3).
-- **`senere_afkraeftet`:** A diagnosis that was subsequently withdrawn. Keeping these counts conditions the patient turned out not to have.
-- **`diag_kode_tekst`:** The code spelled out. Convenient for reading, but do not group on it: the text can change between years while the code stays the same.
-- **`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column.
+- []{#var-lpr_a_diagnose-dw_ek_kontakt}**`dw_ek_kontakt`:** Diagnoses have no key of their own: each row hangs on the contact it was registered on (Vejledning til LPR3_F, section 3.3).
+- []{#var-lpr_a_diagnose-diag_kode_type}**`diag_kode_type`:** Add-on codes have their own row in this table. diag_parent_kode and diag_parent_kode_type show which diagnosis an add-on belongs to. Filter on the type before counting diagnoses, or add-on rows are counted as diagnoses (Vejledning til LPR3_F, section 3.3).
+- []{#var-lpr_a_diagnose-senere_afkraeftet}**`senere_afkraeftet`:** A diagnosis that was subsequently withdrawn. Keeping these counts conditions the patient turned out not to have.
+- []{#var-lpr_a_diagnose-diag_kode_tekst}**`diag_kode_tekst`:** The code spelled out. Convenient for reading, but do not group on it: the text can change between years while the code stays the same.
+- []{#var-lpr_a_diagnose-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column.

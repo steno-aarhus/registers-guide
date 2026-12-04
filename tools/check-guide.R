@@ -451,6 +451,20 @@ page_ids <- function(lines) {
   unique(c(explicit, ids))
 }
 
+# A page's lines with its {{< include >}} files pasted in, as Quarto does before
+# rendering. The register tables come from _generated/ that way, and so do the
+# anchors on their notes (#var-bef-koen), which other pages link to.
+with_includes <- function(path) {
+  lines <- readLines(path, warn = FALSE)
+  inc <- grepl("^\\{\\{< include [^ ]+ >\\}\\}\\s*$", lines)
+  if (!any(inc)) return(lines)
+  unlist(lapply(seq_along(lines), function(i) {
+    if (!inc[i]) return(lines[i])
+    f <- file.path(dirname(path), sub("^\\{\\{< include ([^ ]+) >\\}\\}\\s*$", "\\1", lines[i]))
+    if (file.exists(f)) readLines(f, warn = FALSE) else lines[i]
+  }))
+}
+
 check_links <- function() {
   header("4. Do internal .qmd links and anchors point at something real?")
 
@@ -462,7 +476,7 @@ check_links <- function() {
   ids_for <- function(path) {
     key <- normalizePath(path, mustWork = FALSE)
     if (is.null(ids_cache[[key]])) {
-      ids_cache[[key]] <- if (file.exists(key)) page_ids(readLines(key, warn = FALSE)) else character()
+      ids_cache[[key]] <- if (file.exists(key)) page_ids(with_includes(key)) else character()
     }
     ids_cache[[key]]
   }

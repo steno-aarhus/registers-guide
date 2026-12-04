@@ -4,26 +4,26 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| **`dw_ek_kontakt`** | character | join key | Contact identifier |
-| `dw_ek_forloeb` | character | code | Course identifier |
+| **[`dw_ek_kontakt`](#var-lpr_a_kontakt-dw_ek_kontakt)** | character | join key | Contact identifier |
+| [`dw_ek_forloeb`](#var-lpr_a_kontakt-dw_ek_forloeb) | character | code | Course identifier |
 | `pnr` | character | identifier | Personal identifier |
-| `kont_starttidspunkt` | datetime | date | Contact start |
+| [`kont_starttidspunkt`](#var-lpr_a_kontakt-kont_starttidspunkt) | datetime | date | Contact start |
 | `kont_sluttidspunkt` | datetime | date | Contact end |
 | `kont_type` | character | code | Contact type |
-| `lprindberetningssystem` | character | code | Reporting system |
-| `adiag` | character | code | Primary diagnosis |
-| `prioritet` | character | code | Priority |
+| [`lprindberetningssystem`](#var-lpr_a_kontakt-lprindberetningssystem) | character | code | Reporting system |
+| [`adiag`](#var-lpr_a_kontakt-adiag) | character | code | Primary diagnosis |
+| [`prioritet`](#var-lpr_a_kontakt-prioritet) | character | code | Priority |
 | `kont_ans_hovedspec` | character | code | Responsible main specialty |
-| `year` | integer | date | Register year |
+| [`year`](#var-lpr_a_kontakt-year) | integer | date | Register year |
 
 <details>
 <summary>All other columns (43)</summary>
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| `dw_sk_sygehusophold` | character | code | Hospital stay identifier |
+| [`dw_sk_sygehusophold`](#var-lpr_a_kontakt-dw_sk_sygehusophold) | character | code | Hospital stay identifier |
 | `dw_ek_helbredsforloeb` | character | code | Health course identifier |
-| `dw_ek_borger` | character | code | Citizen identifier |
+| [`dw_ek_borger`](#var-lpr_a_kontakt-dw_ek_borger) | character | code | Citizen identifier |
 | `adiag_tekst` | character | value | Primary diagnosis, text |
 | `kont_type_tekst` | character | value | Contact type, text |
 | `kont_patient_type` | character | code | Patient type |
@@ -37,9 +37,9 @@
 | `kont_henv_maade_tekst` | character | value | Referral mode, text |
 | `kont_henv_instans` | character | code | Referring body |
 | `kont_henv_tidspunkt` | datetime | date | Referral time |
-| `kont_indb_tidspunkt` | datetime | date | Reporting time |
+| [`kont_indb_tidspunkt`](#var-lpr_a_kontakt-kont_indb_tidspunkt) | datetime | date | Reporting time |
 | `beh_starttidspunkt` | datetime | date | Treatment start |
-| `flag_kont_afsluttet` | numeric | code | Contact closed flag |
+| [`flag_kont_afsluttet`](#var-lpr_a_kontakt-flag_kont_afsluttet) | numeric | code | Contact closed flag |
 | `kont_ans` | character | code | Responsible unit |
 | `kont_ans_inst` | character | code | Responsible institution |
 | `kont_ans_hovedspec_shak` | character | code | Responsible main specialty, SHAK |
@@ -53,9 +53,9 @@
 | `kont_fritvalg` | character | code | Free choice of hospital |
 | `kont_fritvalg_tekst` | character | value | Free choice, text |
 | `kont_lpr_entity_id` | character | code | LPR entity identifier |
-| `borger_koen` | character | code | Sex |
-| `borger_foedselsdato` | date | date | Date of birth |
-| `borger_doedsdato` | date | date | Date of death |
+| [`borger_koen`](#var-lpr_a_kontakt-borger_koen) | character | code | Sex |
+| [`borger_foedselsdato`](#var-lpr_a_kontakt-borger_foedselsdato) | date | date | Date of birth |
+| [`borger_doedsdato`](#var-lpr_a_kontakt-borger_doedsdato) | date | date | Date of death |
 | `borger_alder_aar_ind` | numeric | value | Age in years at contact start |
 | `borger_alder_aar_ud` | numeric | value | Age in years at contact end |
 | `borger_bo_kom` | character | code | Municipality of residence |
@@ -65,13 +65,13 @@
 | `cprtjek` | character | code | CPR check |
 | `cprtype` | character | code | CPR type |
 
-- **`dw_sk_sygehusophold`:** A stay can gather several contacts. Counting rows here is not the same as counting admissions.
-- **`dw_ek_borger`:** An internal person key. Use pnr for joins to other registers; this one does not travel outside LPR3.
-- **`kont_indb_tidspunkt`:** When the contact was reported, not when it happened. Recent months look incomplete because reporting lags.
-- **`flag_kont_afsluttet`:** An open contact has no end time yet, so durations computed near the end of the data are wrong rather than missing.
-- **`borger_koen`:** Sex as recorded on the contact, as text rather than a number. **No published source gives its value set, so this schema records none.** Checked without success: Sundhedsdatastyrelsen's Vejledning til LPR3_F, which documents these very research tables; the LPR3 reporting guidance; esundhed's LPR documentation, which covers LPR2 only; and DST's variable list, which names the column but gives neither label nor values. Treat this as settled rather than as something still to look up. The neighbouring register is no guide either: LPR2's c_sex switched from 1/2 to M/K in 2005, so both codings exist in the family and neither can be assumed here. If you need sex as a study variable, take koen from BEF, which is documented and stable; if you need what the hospital recorded, check what your own column contains before filtering on it.
-- **`borger_foedselsdato`:** A copy from CPR carried on the contact, so it only exists for people who had a hospital contact. BEF is the source to use for a study variable.
-- **`borger_doedsdato`:** A death date carried on the contact. It is not a death register: use DOD for mortality, or you only see people who had a hospital contact.
+- []{#var-lpr_a_kontakt-dw_sk_sygehusophold}**`dw_sk_sygehusophold`:** A stay can gather several contacts. Counting rows here is not the same as counting admissions.
+- []{#var-lpr_a_kontakt-dw_ek_borger}**`dw_ek_borger`:** An internal person key. Use pnr for joins to other registers; this one does not travel outside LPR3.
+- []{#var-lpr_a_kontakt-kont_indb_tidspunkt}**`kont_indb_tidspunkt`:** When the contact was reported, not when it happened. Recent months look incomplete because reporting lags.
+- []{#var-lpr_a_kontakt-flag_kont_afsluttet}**`flag_kont_afsluttet`:** An open contact has no end time yet, so durations computed near the end of the data are wrong rather than missing.
+- []{#var-lpr_a_kontakt-borger_koen}**`borger_koen`:** Sex as recorded on the contact, as text rather than a number. **No published source gives its value set, so this schema records none.** Checked without success: Sundhedsdatastyrelsen's Vejledning til LPR3_F, which documents these very research tables; the LPR3 reporting guidance; esundhed's LPR documentation, which covers LPR2 only; and DST's variable list, which names the column but gives neither label nor values. Treat this as settled rather than as something still to look up. The neighbouring register is no guide either: LPR2's c_sex switched from 1/2 to M/K in 2005, so both codings exist in the family and neither can be assumed here. If you need sex as a study variable, take koen from BEF, which is documented and stable; if you need what the hospital recorded, check what your own column contains before filtering on it.
+- []{#var-lpr_a_kontakt-borger_foedselsdato}**`borger_foedselsdato`:** A copy from CPR carried on the contact, so it only exists for people who had a hospital contact. BEF is the source to use for a study variable.
+- []{#var-lpr_a_kontakt-borger_doedsdato}**`borger_doedsdato`:** A death date carried on the contact. It is not a death register: use DOD for mortality, or you only see people who had a hospital contact.
 
 </details>
 
@@ -112,10 +112,10 @@ Where these values come from:
 
 **Worth knowing:**
 
-- **`dw_ek_kontakt`:** The key the diagnosis and procedure tables join on. Sundhedsdatastyrelsen's guide to its own LPR3 research model (Vejledning til LPR3_F, 2023, https://sundhedsdatastyrelsen.dk/media/16364/Vejledning%20til%20LPR3_F.pdf) says the dw_ek keys are made by Sundhedsdatastyrelsen and stay the same when a report is updated. They only change if the whole LPR3 base model is reloaded. That is the opposite of LPR2's recnum. DST does not document whether LPR_A carries the same keys, so treat this as likely, not confirmed.
-- **`dw_ek_forloeb`:** One level above the contact: a course of treatment can span several contacts, so joining on this is not the same as joining on the contact. Procedures and results registered on the course rather than on a contact hang on dw_ek_forloeb, and this column is the way to reach them when the course table is not delivered (Vejledning til LPR3_F, sections 3.4 and 3.7).
-- **`kont_starttidspunkt`:** A datetime, not a date. as.Date() it before comparing with an index date.
-- **`lprindberetningssystem`:** Filter to "LPR3". The table reaches back to 2017, and the outpatient contacts from before March 2019 are also in LPR2, so combining the two without this filter counts the same contact twice. This is a different thing from LPR_F vs LPR_A: those are two file formats, a choice made before you even open a file, not a value this column can hold. See the lprindberetningssystem code system for the full value set and its confidence levels.
-- **`adiag`:** The contact's action diagnosis, repeated here so simple analyses need not join lpr_a_diagnose. Secondary diagnoses are only in the diagnosis table, so filtering on this column alone misses them.
-- **`prioritet`:** The code ATA1 marks an acute contact. Together with the contact's duration this is how LPR3 substitutes for LPR2's c_pattype.
-- **`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column.
+- []{#var-lpr_a_kontakt-dw_ek_kontakt}**`dw_ek_kontakt`:** The key the diagnosis and procedure tables join on. Sundhedsdatastyrelsen's guide to its own LPR3 research model (Vejledning til LPR3_F, 2023, https://sundhedsdatastyrelsen.dk/media/16364/Vejledning%20til%20LPR3_F.pdf) says the dw_ek keys are made by Sundhedsdatastyrelsen and stay the same when a report is updated. They only change if the whole LPR3 base model is reloaded. That is the opposite of LPR2's recnum. DST does not document whether LPR_A carries the same keys, so treat this as likely, not confirmed.
+- []{#var-lpr_a_kontakt-dw_ek_forloeb}**`dw_ek_forloeb`:** One level above the contact: a course of treatment can span several contacts, so joining on this is not the same as joining on the contact. Procedures and results registered on the course rather than on a contact hang on dw_ek_forloeb, and this column is the way to reach them when the course table is not delivered (Vejledning til LPR3_F, sections 3.4 and 3.7).
+- []{#var-lpr_a_kontakt-kont_starttidspunkt}**`kont_starttidspunkt`:** A datetime, not a date. as.Date() it before comparing with an index date.
+- []{#var-lpr_a_kontakt-lprindberetningssystem}**`lprindberetningssystem`:** Filter to "LPR3". The table reaches back to 2017, and the outpatient contacts from before March 2019 are also in LPR2, so combining the two without this filter counts the same contact twice. This is a different thing from LPR_F vs LPR_A: those are two file formats, a choice made before you even open a file, not a value this column can hold. See the lprindberetningssystem code system for the full value set and its confidence levels.
+- []{#var-lpr_a_kontakt-adiag}**`adiag`:** The contact's action diagnosis, repeated here so simple analyses need not join lpr_a_diagnose. Secondary diagnoses are only in the diagnosis table, so filtering on this column alone misses them.
+- []{#var-lpr_a_kontakt-prioritet}**`prioritet`:** The code ATA1 marks an acute contact. Together with the contact's duration this is how LPR3 substitutes for LPR2's c_pattype.
+- []{#var-lpr_a_kontakt-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column.

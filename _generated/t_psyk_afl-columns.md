@@ -12,7 +12,7 @@
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | `c_oafd` | character | code | Operating department |
-| `c_opr` | character | code | Planned operation code |
+| [`c_opr`](#var-t_psyk_afl-c_opr) | character | code | Planned operation code |
 | `c_oprart` | character | code | Operation code type |
 | `c_osgh` | character | code | Operating hospital |
 | `c_tilopr` | character | code | Supplementary operation code |
@@ -20,7 +20,7 @@
 | `v_ominut` | numeric | value | Planned operation time, minutes |
 | `v_otime` | numeric | value | Planned operation time, hour |
 
-- **`c_opr`:** The operation that was cancelled - not a completed one, so these rows should not be added to psychiatric operations counts elsewhere.
+- []{#var-t_psyk_afl-c_opr}**`c_opr`:** The operation that was cancelled - not a completed one, so these rows should not be added to psychiatric operations counts elsewhere.
 
 </details>
 

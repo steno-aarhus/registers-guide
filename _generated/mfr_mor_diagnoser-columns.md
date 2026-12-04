@@ -5,7 +5,7 @@
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`DW_EK_Foedsel`** | character | join key | Birth event key |
-| `DiagnoseKode` | character | code | Diagnosis, contact-reason, or add-on code |
+| [`DiagnoseKode`](#var-mfr_mor_diagnoser-diagnosekode) | character | code | Diagnosis, contact-reason, or add-on code |
 | `DiagnoseType` | character | code | Diagnosis role |
 
 <details>
@@ -16,7 +16,7 @@
 | `DiagnoseType_Tekst` | character | derived | Diagnosis role (text) |
 | `SenereAfkraeftet` | character | code | Later disproven |
 | `DiagnoseKode_Parent` | character | code | Parent diagnosis code (when DiagnoseType = +) |
-| `DiagnoseType_Parent` | character | code | Role of the parent diagnosis (when DiagnoseType = +) |
+| [`DiagnoseType_Parent`](#var-mfr_mor_diagnoser-diagnosetype_parent) | character | code | Role of the parent diagnosis (when DiagnoseType = +) |
 | `DiagnoseType_Parent_Tekst` | character | derived | Role of the parent diagnosis, text (when DiagnoseType = +) |
 | `SenereAfkraeftet_Parent` | character | code | Whether the parent diagnosis was later disproven (when DiagnoseType = +) |
 | `AktionsDiagnose` | character | code | Action diagnosis of the contact this row belongs to |
@@ -25,16 +25,16 @@
 | `ForloebLabel` | character | code | Course-element label (via the contact) |
 | `StartDato_Forloeb` | date | date | Start date of the course element (via the contact) |
 | `SlutDato_Forloeb` | date | date | End date of the course element (via the contact) |
-| `Indberetningssystem` | character | code | Reporting system for the diagnosis |
-| `PrioriteretFoedselsanmeldelse` | numeric | code | Priority birth-record indicator |
+| [`Indberetningssystem`](#var-mfr_mor_diagnoser-indberetningssystem) | character | code | Reporting system for the diagnosis |
+| [`PrioriteretFoedselsanmeldelse`](#var-mfr_mor_diagnoser-prioriteretfoedselsanmeldelse) | numeric | code | Priority birth-record indicator |
 | **`DW_EK_Kontakt`** | character | join key | LPR contact key |
 | `DW_EK_Forloeb` | character | code | LPR course-element key |
 | `DW_ID_Hjem` | character | code | Home/clinic birth paper-form key |
 | `DW_ID_Doed` | character | code | Stillbirth paper-form key |
 
-- **`DiagnoseType_Parent`:** Narrower set (A/B/C/G/H/M only), same as mfr_barn_diagnoser.yaml's DiagnoseType_Parent.
-- **`Indberetningssystem`:** No `code_system` attached, same reasoning as mfr_barn_diagnoser.yaml's Indberetningssystem.
-- **`PrioriteretFoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice, same logic as the other satellite tables.
+- []{#var-mfr_mor_diagnoser-diagnosetype_parent}**`DiagnoseType_Parent`:** Narrower set (A/B/C/G/H/M only), same as mfr_barn_diagnoser.yaml's DiagnoseType_Parent.
+- []{#var-mfr_mor_diagnoser-indberetningssystem}**`Indberetningssystem`:** No `code_system` attached, same reasoning as mfr_barn_diagnoser.yaml's Indberetningssystem.
+- []{#var-mfr_mor_diagnoser-prioriteretfoedselsanmeldelse}**`PrioriteretFoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice, same logic as the other satellite tables.
 
 </details>
 
@@ -66,4 +66,4 @@ Where these values come from:
 
 **Worth knowing:**
 
-- **`DiagnoseKode`:** Same caveat as mfr_barn_diagnoser.yaml's DiagnoseKode: `code_system: icd10` fits only the diagnosis case. Check DiagnoseType first.
+- []{#var-mfr_mor_diagnoser-diagnosekode}**`DiagnoseKode`:** Same caveat as mfr_barn_diagnoser.yaml's DiagnoseKode: `code_system: icd10` fits only the diagnosis case. Check DiagnoseType first.

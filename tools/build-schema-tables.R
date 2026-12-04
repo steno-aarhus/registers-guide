@@ -31,9 +31,13 @@ md_table <- function(df, align = NULL) {
   c(head, rule, body)
 }
 
-# A join key is what a reader looks for first, so mark it.
-col_name <- function(x) {
-  if (identical(x$role, "join_key")) paste0("**`", x$name, "`**") else paste0("`", x$name, "`")
+# A join key is what a reader looks for first, so mark it. A column with a
+# reader_note links to it, so a link in the table means "read this first".
+col_name <- function(x, reg_id = NULL) {
+  nm <- paste0("`", x$name, "`")
+  if (!is.null(reg_id) && !is.null(x$reader_note))
+    nm <- paste0("[", nm, "](#", note_id(reg_id, x$name), ")")
+  if (identical(x$role, "join_key")) paste0("**", nm, "**") else nm
 }
 
 code_values <- function(cs) {
@@ -69,6 +73,17 @@ source_line <- function(reg) {
   c(paste0("**Source:** [", toupper(reg$id), " in ", what, "](", url, ")"), "")
 }
 
+# Every reader_note gets an anchor, so a column can be linked to directly: from
+# its name in the column table, from "Often used" in the overview, and from other
+# pages. The id is the register and the column, lowercased (ftbarn spells its
+# columns in capitals).
+note_id <- function(reg_id, col) tolower(paste0("var-", reg_id, "-", col))
+
+note_line <- function(reg_id, x) {
+  paste0("- []{#", note_id(reg_id, x$name), "}**`", x$name, "`:** ",
+         gsub("\\s+", " ", x$reader_note))
+}
+
 # Build one register -----------------------------------------------------------
 
 build_register <- function(id, schema = load_schema()) {
@@ -82,7 +97,7 @@ build_register <- function(id, schema = load_schema()) {
 
   # 1. the columns
   cols <- data.frame(
-    Column = vapply(reg$columns, col_name, character(1)),
+    Column = vapply(reg$columns, col_name, character(1), reg_id = id),
     Type   = vapply(reg$columns, function(x) x$type %||% "", character(1)),
     Role   = vapply(reg$columns, function(x) gsub("_", " ", x$role %||% ""), character(1)),
     Label  = vapply(reg$columns, function(x) x$label$en %||% x$label$da %||% "", character(1)),
@@ -122,7 +137,7 @@ build_register <- function(id, schema = load_schema()) {
     # Caveats on the folded columns belong with them, not on the main page.
     rest_notes <- Filter(Negate(is.null), lapply(reg$columns[!is_key], function(x) {
       if (is.null(x$reader_note)) return(NULL)
-      paste0("- **`", x$name, "`:** ", gsub("\\s+", " ", x$reader_note))
+      note_line(id, x)
     }))
     if (length(rest_notes)) out <- c(out, unlist(rest_notes), "")
     out <- c(out, "</details>", "")
@@ -239,9 +254,7 @@ build_register <- function(id, schema = load_schema()) {
   shown <- if (any(is_key) && !all(is_key)) reg$columns[is_key] else reg$columns
   noted <- Filter(function(x) !is.null(x$reader_note), shown)
   if (length(noted)) {
-    lines <- vapply(noted, function(x) {
-      paste0("- **`", x$name, "`:** ", gsub("\\s+", " ", x$reader_note))
-    }, character(1))
+    lines <- vapply(noted, function(x) note_line(id, x), character(1))
     out <- c(out, "**Worth knowing:**", "", lines, "")
   }
 
@@ -276,8 +289,16 @@ build_overview <- function(schema = load_schema()) {
       f <- as.character(r$coverage$from %||% ""); t <- as.character(r$coverage$to %||% "")
       if (!nzchar(f) && !nzchar(t)) "*not recorded*" else paste0(f, " to ", t)
     }
-    keys <- vapply(Filter(function(x) isTRUE(x$key), r$columns), function(x) x$name, character(1))
-    keys <- setdiff(keys, unlist(r$join_keys))
+    key_cols <- Filter(function(x) isTRUE(x$key) && !(x$name %in% unlist(r$join_keys)), r$columns)
+    # Each one links to what the guide says about it: its reader_note if it has
+    # one, otherwise the register's section.
+    keys <- vapply(head(key_cols, 3), function(x) {
+      target <- if (!is.null(x$reader_note) && !is.null(r$guide_section) &&
+                    startsWith(r$guide_section, "register-reference.qmd"))
+        paste0("register-reference.qmd#", note_id(id, x$name))
+      else r$guide_section
+      if (is.null(target)) paste0("`", x$name, "`") else paste0("[`", x$name, "`](", target, ")")
+    }, character(1))
     # The name leads to the guide's own section on the register, which has the
     # columns, the caveats and a link on to DST's documentation. Linking straight
     # to DST skipped all of that.
@@ -289,7 +310,7 @@ build_overview <- function(schema = load_schema()) {
       `Read as` = paste0("`\"", id, "\"`"),
       `Join key` = paste0("`", paste(unlist(r$join_keys), collapse = "`, `"), "`"),
       Period = per,
-      `Often used` = if (length(keys)) paste0("`", paste(head(keys, 3), collapse = "`, `"), "`") else "",
+      `Often used` = paste(keys, collapse = ", "),
       check.names = FALSE, stringsAsFactors = FALSE
     )
   })

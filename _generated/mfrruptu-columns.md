@@ -4,18 +4,18 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| **`FK_MFR`** | character | join key |  |
+| **[`FK_MFR`](#var-mfrruptu-fk_mfr)** | character | join key |  |
 
 <details>
 <summary>All other columns (2)</summary>
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| `KODETYPE` | character | code |  |
-| `SKSKODE` | character | code |  |
+| [`KODETYPE`](#var-mfrruptu-kodetype) | character | code |  |
+| [`SKSKODE`](#var-mfrruptu-skskode) | character | code |  |
 
-- **`KODETYPE`:** Type of the SKSKODE value on this row (e.g. diagnosis vs procedure), by the variable name. No values documented anywhere DST publishes.
-- **`SKSKODE`:** No `code_system` attached: an open SKS code space restricted (by the register's own name and its correspondence to mfr.yaml's markoer_ruptur) to codes relevant to rupture (e.g. uterine), but the exact restriction is not documented by DST - same reasoning as mfr_nyfoedte.yaml's Kejsersnit column.
+- []{#var-mfrruptu-kodetype}**`KODETYPE`:** Type of the SKSKODE value on this row (e.g. diagnosis vs procedure), by the variable name. No values documented anywhere DST publishes.
+- []{#var-mfrruptu-skskode}**`SKSKODE`:** No `code_system` attached: an open SKS code space restricted (by the register's own name and its correspondence to mfr.yaml's markoer_ruptur) to codes relevant to rupture (e.g. uterine), but the exact restriction is not documented by DST - same reasoning as mfr_nyfoedte.yaml's Kejsersnit column.
 
 </details>
 
@@ -29,4 +29,4 @@
 
 **Worth knowing:**
 
-- **`FK_MFR`:** By its name, a foreign key back to mfr.yaml, the same pattern as mfrhjmfo.yaml's own FK_MFR - not confirmed to match the same column on mfr's side (assumed cpr_barn).
+- []{#var-mfrruptu-fk_mfr}**`FK_MFR`:** By its name, a foreign key back to mfr.yaml, the same pattern as mfrhjmfo.yaml's own FK_MFR - not confirmed to match the same column on mfr's side (assumed cpr_barn).

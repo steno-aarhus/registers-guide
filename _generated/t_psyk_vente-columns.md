@@ -12,11 +12,11 @@
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | `c_vstatus` | character | code | Waiting period status code |
-| `d_vsldto` | date | date | Waiting period end date |
-| `d_vstdto` | date | date | Waiting period start date |
+| [`d_vsldto`](#var-t_psyk_vente-d_vsldto) | date | date | Waiting period end date |
+| [`d_vstdto`](#var-t_psyk_vente-d_vstdto) | date | date | Waiting period start date |
 
-- **`d_vsldto`:** Read as the END date, following the SLDTO=slut(end) convention confirmed on lpr_vente.yaml's matching pair.
-- **`d_vstdto`:** Read as the START date under the same SLDTO/STDTO convention as d_vsldto above.
+- []{#var-t_psyk_vente-d_vsldto}**`d_vsldto`:** Read as the END date, following the SLDTO=slut(end) convention confirmed on lpr_vente.yaml's matching pair.
+- []{#var-t_psyk_vente-d_vstdto}**`d_vstdto`:** Read as the START date under the same SLDTO/STDTO convention as d_vsldto above.
 
 </details>
 

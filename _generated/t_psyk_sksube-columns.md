@@ -13,14 +13,14 @@
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | `c_oafd` | character | code | Performing department |
-| `c_oprart` | character | code | Procedure code type |
+| [`c_oprart`](#var-t_psyk_sksube-c_oprart) | character | code | Procedure code type |
 | `c_osgh` | character | code | Performing hospital |
 | `c_tilopr` | character | code | Supplementary procedure code |
 | `d_odto` | date | date | Procedure date |
 | `v_ominut` | numeric | value | Procedure time, minutes |
 | `v_otime` | numeric | value | Procedure time, hour |
 
-- **`c_oprart`:** Same '+' add-on mechanism as t_psyk_sksopr.yaml's c_oprart.
+- []{#var-t_psyk_sksube-c_oprart}**`c_oprart`:** Same '+' add-on mechanism as t_psyk_sksopr.yaml's c_oprart.
 
 </details>
 

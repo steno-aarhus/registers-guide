@@ -5,13 +5,13 @@
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier |
-| `d_dodsdto` | date | date | Date of death |
+| [`d_dodsdto`](#var-dodsaars-d_dodsdto) | date | date | Date of death |
 | `c_dodsmaade` | character | code | Manner of death |
-| `c_dod1` | character | code | Underlying cause of death |
+| [`c_dod1`](#var-dodsaars-c_dod1) | character | code | Underlying cause of death |
 | `c_dod2` | character | code | Contributing cause of death 2 |
 | `c_dod3` | character | code | Contributing cause of death 3 |
 | `c_dod4` | character | code | Contributing cause of death 4 |
-| `year` | integer | date | Register year |
+| [`year`](#var-dodsaars-year) | integer | date | Register year |
 
 <details>
 <summary>All other columns (27)</summary>
@@ -19,7 +19,7 @@
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | `c_dodskom` | character | code | Municipality of death |
-| `c_attart` | character | code | Type of certificate |
+| [`c_attart`](#var-dodsaars-c_attart) | character | code | Type of certificate |
 | `c_sex` | character | code | Sex |
 | `v_alder` | numeric | value | Age at death |
 | `daar` | integer | date | Year of death |
@@ -30,31 +30,31 @@
 | `c_liste_65` | character | code | Cause group, 65-item list |
 | `cprtjek` | character | code | CPR check |
 | `cprtype` | character | code | CPR type |
-| `c_aldertim` | numeric | value | Age at death in hours |
-| `c_atckode1` | character | code | Medicine code 1 (ATC) |
-| `c_atckode2` | character | code | Medicine code 2 (ATC) |
-| `c_atckode3` | character | code | Medicine code 3 (ATC) |
-| `c_atckode4` | character | code | Medicine code 4 (ATC) |
+| [`c_aldertim`](#var-dodsaars-c_aldertim) | numeric | value | Age at death in hours |
+| [`c_atckode1`](#var-dodsaars-c_atckode1) | character | code | Medicine code 1 (ATC) |
+| [`c_atckode2`](#var-dodsaars-c_atckode2) | character | code | Medicine code 2 (ATC) |
+| [`c_atckode3`](#var-dodsaars-c_atckode3) | character | code | Medicine code 3 (ATC) |
+| [`c_atckode4`](#var-dodsaars-c_atckode4) | character | code | Medicine code 4 (ATC) |
 | `c_civstd` | character | code | Marital status |
 | `c_institut` | character | code | Place of death for a natural death |
-| `c_obduktio` | character | code | Autopsy indication |
+| [`c_obduktio`](#var-dodsaars-c_obduktio) | character | code | Autopsy indication |
 | `c_operatio` | character | code | Surgery indication |
-| `c_u28dg` | numeric | value | Death under 28 days of age |
-| `c_ulyktype` | character | code | Type of accident |
+| [`c_u28dg`](#var-dodsaars-c_u28dg) | numeric | value | Death under 28 days of age |
+| [`c_ulyktype`](#var-dodsaars-c_ulyktype) | character | code | Type of accident |
 | `v_aldermdr` | numeric | value | Age in months |
 | `v_bopamt` | numeric | value | County of residence |
 | `v_dodsamt` | numeric | value | County of death |
 | `v_klok` | numeric | value | Time of death |
 
-- **`c_attart`:** Sundhedsdatastyrelsen gives it for 1971-1996 and 2000 only.
-- **`c_aldertim`:** Only 1980-1996 per Sundhedsdatastyrelsen. 1980 differs from the other years: besides the values 0-9 it holds values above 10.
-- **`c_atckode1`:** Only filled in 1999-2001.
-- **`c_atckode2`:** Only filled in 1999-2001.
-- **`c_atckode3`:** Only filled in 1999-2001.
-- **`c_atckode4`:** Only filled in 1999-2001.
-- **`c_obduktio`:** Sundhedsdatastyrelsen gives it for 1971-1996 and 1998-2001, so 1997 is missing.
-- **`c_u28dg`:** Only 1977-1996 per Sundhedsdatastyrelsen.
-- **`c_ulyktype`:** Only 1977-1993 per Sundhedsdatastyrelsen.
+- []{#var-dodsaars-c_attart}**`c_attart`:** Sundhedsdatastyrelsen gives it for 1971-1996 and 2000 only.
+- []{#var-dodsaars-c_aldertim}**`c_aldertim`:** Only 1980-1996 per Sundhedsdatastyrelsen. 1980 differs from the other years: besides the values 0-9 it holds values above 10.
+- []{#var-dodsaars-c_atckode1}**`c_atckode1`:** Only filled in 1999-2001.
+- []{#var-dodsaars-c_atckode2}**`c_atckode2`:** Only filled in 1999-2001.
+- []{#var-dodsaars-c_atckode3}**`c_atckode3`:** Only filled in 1999-2001.
+- []{#var-dodsaars-c_atckode4}**`c_atckode4`:** Only filled in 1999-2001.
+- []{#var-dodsaars-c_obduktio}**`c_obduktio`:** Sundhedsdatastyrelsen gives it for 1971-1996 and 1998-2001, so 1997 is missing.
+- []{#var-dodsaars-c_u28dg}**`c_u28dg`:** Only 1977-1996 per Sundhedsdatastyrelsen.
+- []{#var-dodsaars-c_ulyktype}**`c_ulyktype`:** Only 1977-1993 per Sundhedsdatastyrelsen.
 
 </details>
 
@@ -97,6 +97,6 @@ Where these values come from:
 
 **Worth knowing:**
 
-- **`d_dodsdto`:** A date of death exists here, but the register stops in 2001. Censor on DOD instead, which covers the whole period.
-- **`c_dod1`:** The underlying cause. Coded in the ICD revision in force at the time of death, so the code system changes inside the register's own lifetime.
-- **`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column.
+- []{#var-dodsaars-d_dodsdto}**`d_dodsdto`:** A date of death exists here, but the register stops in 2001. Censor on DOD instead, which covers the whole period.
+- []{#var-dodsaars-c_dod1}**`c_dod1`:** The underlying cause. Coded in the ICD revision in force at the time of death, so the code system changes inside the register's own lifetime.
+- []{#var-dodsaars-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column.

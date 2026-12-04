@@ -4,32 +4,32 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| **`patient_cpr`** | character | join key | Personal identifier |
-| `samplingdate` | date | date | Sampling date |
-| `analysiscode` | character | code | Analyte code |
-| `value` | character | value | Result |
-| `unit` | character | code | Unit |
+| **[`patient_cpr`](#var-lab_dm_forsker-patient_cpr)** | character | join key | Personal identifier |
+| [`samplingdate`](#var-lab_dm_forsker-samplingdate) | date | date | Sampling date |
+| [`analysiscode`](#var-lab_dm_forsker-analysiscode) | character | code | Analyte code |
+| [`value`](#var-lab_dm_forsker-value) | character | value | Result |
+| [`unit`](#var-lab_dm_forsker-unit) | character | code | Unit |
 
 <details>
 <summary>All other columns (9)</summary>
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| `samplingtime` | character | value | Sampling time |
-| `resulttype` | character | code | Result type |
-| `laboratorium_idcode` | character | code | Laboratory identifier |
+| [`samplingtime`](#var-lab_dm_forsker-samplingtime) | character | value | Sampling time |
+| [`resulttype`](#var-lab_dm_forsker-resulttype) | character | code | Result type |
+| [`laboratorium_idcode`](#var-lab_dm_forsker-laboratorium_idcode) | character | code | Laboratory identifier |
 | `referenceinterval_lowerlimit` | character | value | Reference interval, lower limit |
 | `referenceinterval_upperlimit` | character | value | Reference interval, upper limit |
-| `resultvalidation` | character | code | Result validation |
+| [`resultvalidation`](#var-lab_dm_forsker-resultvalidation) | character | code | Result validation |
 | `rekvirent_id` | character | code | Requester identifier |
 | `rekvirent_idtype` | character | code | Requester identifier type |
-| `operator` | character | code | Operator |
+| [`operator`](#var-lab_dm_forsker-operator) | character | code | Operator |
 
-- **`samplingtime`:** Not in the narrower `lab_forsker` table.
-- **`resulttype`:** Whether the result is numeric or alphanumeric. Use it to split the two before converting anything.
-- **`laboratorium_idcode`:** A MedCom laboratory code. Coverage starts at different dates per laboratory, so this column is what tells you whether a gap in a series is clinical or administrative.
-- **`resultvalidation`:** Not in the narrower `lab_forsker` table.
-- **`operator`:** Carries the "less than" or "greater than" sign when a result is reported as below or above a detection limit. Ignoring it turns a censored value into an exact one.
+- []{#var-lab_dm_forsker-samplingtime}**`samplingtime`:** Not in the narrower `lab_forsker` table.
+- []{#var-lab_dm_forsker-resulttype}**`resulttype`:** Whether the result is numeric or alphanumeric. Use it to split the two before converting anything.
+- []{#var-lab_dm_forsker-laboratorium_idcode}**`laboratorium_idcode`:** A MedCom laboratory code. Coverage starts at different dates per laboratory, so this column is what tells you whether a gap in a series is clinical or administrative.
+- []{#var-lab_dm_forsker-resultvalidation}**`resultvalidation`:** Not in the narrower `lab_forsker` table.
+- []{#var-lab_dm_forsker-operator}**`operator`:** Carries the "less than" or "greater than" sign when a result is reported as below or above a detection limit. Ignoring it turns a censored value into an exact one.
 
 </details>
 
@@ -43,8 +43,8 @@
 
 **Worth knowing:**
 
-- **`patient_cpr`:** Results carrying only a replacement CPR number are filtered out before the research table is built, so every row here has a real personal identifier. The narrower `laboratorieproevesvar` table calls this column `cprnummer`.
-- **`samplingdate`:** When the sample was taken, not when the result was reported. This guide previously called the column `samplingdato`, which does not exist.
-- **`analysiscode`:** Which analysis was done, coded in NPU or the Danish DNK terminology. This is the column the guide used to call `npu`, which does not exist. Only NPU- and DNK-coded results reach the research table, about 95 per cent of all results: anything coded with a laboratory's own local code is absent.
-- **`value`:** Text, not a number. Alongside numeric results the table holds a fixed set of words: POSITIV, NEGATIV, NORMAL, IKKE PAAVIST, PAAVIST, INGEN VAEKST, FORHOEJET and the blood-type codes. as.numeric() turns every one of those into NA without warning, which drops exactly the samples where something was found. The narrower `laboratorieproevesvar` table calls this column `samplevalue`.
-- **`unit`:** Never compare values across laboratories without checking this. Different equipment and sample material mean the same analyte code can need different interpretation, within one laboratory over time as well.
+- []{#var-lab_dm_forsker-patient_cpr}**`patient_cpr`:** Results carrying only a replacement CPR number are filtered out before the research table is built, so every row here has a real personal identifier. The narrower `laboratorieproevesvar` table calls this column `cprnummer`.
+- []{#var-lab_dm_forsker-samplingdate}**`samplingdate`:** When the sample was taken, not when the result was reported. This guide previously called the column `samplingdato`, which does not exist.
+- []{#var-lab_dm_forsker-analysiscode}**`analysiscode`:** Which analysis was done, coded in NPU or the Danish DNK terminology. This is the column the guide used to call `npu`, which does not exist. Only NPU- and DNK-coded results reach the research table, about 95 per cent of all results: anything coded with a laboratory's own local code is absent.
+- []{#var-lab_dm_forsker-value}**`value`:** Text, not a number. Alongside numeric results the table holds a fixed set of words: POSITIV, NEGATIV, NORMAL, IKKE PAAVIST, PAAVIST, INGEN VAEKST, FORHOEJET and the blood-type codes. as.numeric() turns every one of those into NA without warning, which drops exactly the samples where something was found. The narrower `laboratorieproevesvar` table calls this column `samplevalue`.
+- []{#var-lab_dm_forsker-unit}**`unit`:** Never compare values across laboratories without checking this. Different equipment and sample material mean the same analyte code can need different interpretation, within one laboratory over time as well.

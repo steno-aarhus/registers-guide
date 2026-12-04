@@ -4,69 +4,69 @@
 
 | Column | Type | Role | Label | Years |
 | --- | --- | --- | --- | --- |
-| **`pnr`** | character | join key | Personal identifier | 1985 to 2026 |
+| **[`pnr`](#var-bef-pnr)** | character | join key | Personal identifier | 1985 to 2026 |
 | `koen` | numeric | code | Sex | 1985 to 2026 |
-| `foed_dag` | date | date | Date of birth | 1985 to 2026 |
-| **`familie_id`** | character | join key | Household key | 1985 to 2026 |
+| [`foed_dag`](#var-bef-foed_dag) | date | date | Date of birth | 1985 to 2026 |
+| **[`familie_id`](#var-bef-familie_id)** | character | join key | Household key | 1985 to 2026 |
 | `reg` | character | code | Region | 1985 to 2026 |
-| `civst` | character | code | Marital status | 1985 to 2026 |
-| `kom` | character | code | Municipality code | 1985 to 2026 |
-| `year` | integer | date | Register year |  |
-| `alder` | numeric | value | Age at the reference time point | 1985 to 2026 |
-| `opr_land` | numeric | code | Country of origin | 1985 to 2026 |
-| `referencetid` | date | date | Reference time point | 1985 to 2026 |
+| [`civst`](#var-bef-civst) | character | code | Marital status | 1985 to 2026 |
+| [`kom`](#var-bef-kom) | character | code | Municipality code | 1985 to 2026 |
+| [`year`](#var-bef-year) | integer | date | Register year |  |
+| [`alder`](#var-bef-alder) | numeric | value | Age at the reference time point | 1985 to 2026 |
+| [`opr_land`](#var-bef-opr_land) | numeric | code | Country of origin | 1985 to 2026 |
+| [`referencetid`](#var-bef-referencetid) | date | date | Reference time point | 1985 to 2026 |
 
 <details>
 <summary>All other columns (30)</summary>
 
 | Column | Type | Role | Label | Years |
 | --- | --- | --- | --- | --- |
-| `mor_id` | character | identifier | Mother's person id | 1985 to 2026 |
-| `far_id` | character | identifier | Father's person id | 1985 to 2026 |
-| `aegte_id` | character | identifier | Spouse id | 1985 to 2026 |
+| [`mor_id`](#var-bef-mor_id) | character | identifier | Mother's person id | 1985 to 2026 |
+| [`far_id`](#var-bef-far_id) | character | identifier | Father's person id | 1985 to 2026 |
+| [`aegte_id`](#var-bef-aegte_id) | character | identifier | Spouse id | 1985 to 2026 |
 | `e_faelle_id` | character | identifier | Cohabiting partner id | 1985 to 2026 |
-| `fdato` | date | date | Date of birth, CPR form |  |
+| [`fdato`](#var-bef-fdato) | date | date | Date of birth, CPR form |  |
 | `antboernf` | numeric | value | Number of children in the family | 1985 to 2026 |
 | `antboernh` | numeric | value | Number of children in the household | 1985 to 2026 |
 | `antpersf` | numeric | value | Number of people in the family | 1985 to 2026 |
 | `antpersh` | numeric | value | Number of people in the household | 1985 to 2026 |
-| `antefam` | numeric | value | Number of E-families in the household | 1985 to 2026 |
-| `familie_type` | numeric | code | Family type | 1985 to 2026 |
+| [`antefam`](#var-bef-antefam) | numeric | value | Number of E-families in the household | 1985 to 2026 |
+| [`familie_type`](#var-bef-familie_type) | numeric | code | Family type | 1985 to 2026 |
 | `fam_koen` | numeric | code | Sex of the family's reference person | 1985 to 2026 |
-| `plads` | numeric | code | Position in the family | 1985 to 2026 |
-| `hustype` | numeric | code | Household type | 1985 to 2026 |
-| `fm_mark` | numeric | code | Parent marker | 1985 to 2026 |
-| `civ_vfra` | date | date | Date the marital status took effect | 1985 to 2026 |
+| [`plads`](#var-bef-plads) | numeric | code | Position in the family | 1985 to 2026 |
+| [`hustype`](#var-bef-hustype) | numeric | code | Household type | 1985 to 2026 |
+| [`fm_mark`](#var-bef-fm_mark) | numeric | code | Parent marker | 1985 to 2026 |
+| [`civ_vfra`](#var-bef-civ_vfra) | date | date | Date the marital status took effect | 1985 to 2026 |
 | `bop_vfra` | date | date | Date of moving in or immigrating | 1985 to 2026 |
-| `ie_type` | numeric | code | Immigrant, descendant or Danish origin | 1985 to 2026 |
-| `foedreg_kode` | numeric | code | Place of birth registration | 1985 to 2026 |
+| [`ie_type`](#var-bef-ie_type) | numeric | code | Immigrant, descendant or Danish origin | 1985 to 2026 |
+| [`foedreg_kode`](#var-bef-foedreg_kode) | numeric | code | Place of birth registration | 1985 to 2026 |
 | `statsb` | numeric | code | Citizenship | 1985 to 2026 |
 | `opholdmd_dk` | numeric | value | Months of residence in Denmark | 1985 to 2026 |
-| `van_vtil` | date | date | Immigration date | 1985-12 to 2003-12 |
-| `foerste_indvandring` | date | date | First immigration date | 2004-12 to 2026-09 |
+| [`van_vtil`](#var-bef-van_vtil) | date | date | Immigration date | 1985-12 to 2003-12 |
+| [`foerste_indvandring`](#var-bef-foerste_indvandring) | date | date | First immigration date | 2004-12 to 2026-09 |
 | `seneste_indvandring` | date | date | Most recent immigration date | 2004-12 to 2026-09 |
-| `adresse_id` | character | identifier | Address id | 1985 to 2026 |
+| [`adresse_id`](#var-bef-adresse_id) | character | identifier | Address id | 1985 to 2026 |
 | `fkirk` | character | code | Membership of the Danish National Church | 2004-12 to 2026-09 |
 | `cprtjek` | character | code | CPR check |  |
 | `cprtype` | character | code | CPR type |  |
 | `version` | numeric | code | Module data version | 2004-12 to 2026-09 |
 | `betalingskom` | character | code | Betalingskommune | 1985 to 2026 |
 
-- **`mor_id`:** The mother's person id, from the parental link in CPR. It is the legal parent, not necessarily the biological one, and missing where no link is registered: for many people born before 1960, for many people born abroad, and for a second parent not yet registered on a newborn. BEF is a snapshot register, so the value can differ between snapshots. See [Family links](family-links.qmd).
-- **`far_id`:** The father's person id, from the parental link in CPR. See mor_id.
-- **`aegte_id`:** Not proof of a current marriage. What it points to depends on civst: the current spouse if married (G), the former spouse if divorced (F), the deceased spouse if widowed (E), and the same for registered partnerships (P, O, L). Read it together with civst before treating it as a living partner.
-- **`fdato`:** Not on DST's variable list for BEF, which documents foed_dag instead. Present in this delivery. Prefer foed_dag unless you have checked what yours contains.
-- **`antefam`:** A household can hold several families. That is why the family counts and the household counts differ, and why FAIK's household income cannot be read as one family's income without checking this.
-- **`familie_type`:** DST flags a data break across variables: the older C-family series (C_TYPE, 1980-2007) uses other definitions, so do not join the two into one series. The December 2015 reorganisation within familie_type is in the code system. A couple without joint children and without a marriage or partnership (samboende par) is defined by the register, not by the people: two adults of different sex, less than 15 years apart in age, not closely related as far as CPR shows, and the only two adults at the address.
-- **`plads`:** Code 1 is not a head of household. In a couple of a man and a woman it is always the woman; in every other family it is the oldest person. DST flags a data break across variables: the older C-families (1980-2007) use C_STATUS instead.
-- **`hustype`:** A household is everyone registered in CPR at the same address, so one household can hold several families (code 6). The variable starts in 1986. The older H_TYPE (1980-2007) uses different codes.
-- **`fm_mark`:** DST's high-quality page documents FMMARK, the C-family version (1980-2007), and says fm_mark is its counterpart in the family data from 1986, filled in for children aged 0-24. The marker is built from the parent references in CPR. Where those are missing, the value is 6 (does not live with parents), even if the person does. The references are almost complete for people born after about 1960 and almost absent for people born before 1950. So code 6 mixes "lives apart from parents" with "parents unknown to CPR". DST writes this for FMMARK, but both are built from the same parent references.
-- **`civ_vfra`:** The date of the most recent change in marital status (marriage, divorce, death of spouse), not necessarily the wedding date. For people who have never married (civst U), DST sets it to the date of birth (the page says this applies "back to 2004"), so a filled-in civ_vfra is not an event. For immigrants it is only registered when the date is known and recognised by Danish authorities.
-- **`ie_type`:** Can change for the same person over time. A child born in Denmark whose parents were born in Denmark but kept a foreign citizenship is a descendant. If one of those parents becomes a Danish citizen, the child is reclassified as Danish origin. When no parent is known, a person born abroad is an immigrant, a person with a foreign citizenship is a descendant, and a person born in Denmark is of Danish origin. Read literally, the last two overlap for a person born in Denmark who is a foreign citizen, and DST does not say which applies.
-- **`foedreg_kode`:** Not the place of birth for everyone. It is the authority that registered the birth: for births before 1 January 1978 the parish where the birth took place, and from 1978 the mother's parish of residence. For immigrants it is a country code (5104-5902, 5999 unknown abroad). Danish code ranges include 0101-0961 for municipalities, 7001-9348 for parishes, 4601-4687 for recognised religious communities and 4999 for totally unknown. A blank or 0000 is replaced by the most recent known citizenship, and DST warns that some old, undocumented codes occur. This delivery stores the column as a number, which drops the leading zero of codes like 0101.
-- **`van_vtil`:** Ends December 2003 and is replaced by foerste_indvandring and seneste_indvandring. A study spanning 2003 has to read both, or it silently loses immigration dates on one side of the break. A move to Denmark is only registered in CPR when the stay is meant to last more than 3 months, or more than 6 months for Nordic and EU/EEA citizens. Shorter stays never reach BEF.
-- **`foerste_indvandring`:** Begins December 2004. Before that the information is in van_vtil.
-- **`adresse_id`:** Identifies a dwelling, so two people with the same value live at the same address. It is not a geographic coordinate and cannot be decoded into one.
+- []{#var-bef-mor_id}**`mor_id`:** The mother's person id, from the parental link in CPR. It is the legal parent, not necessarily the biological one, and missing where no link is registered: for many people born before 1960, for many people born abroad, and for a second parent not yet registered on a newborn. BEF is a snapshot register, so the value can differ between snapshots. See [Family links](family-links.qmd).
+- []{#var-bef-far_id}**`far_id`:** The father's person id, from the parental link in CPR. See mor_id.
+- []{#var-bef-aegte_id}**`aegte_id`:** Not proof of a current marriage. What it points to depends on civst: the current spouse if married (G), the former spouse if divorced (F), the deceased spouse if widowed (E), and the same for registered partnerships (P, O, L). Read it together with civst before treating it as a living partner.
+- []{#var-bef-fdato}**`fdato`:** Not on DST's variable list for BEF, which documents foed_dag instead. Present in this delivery. Prefer foed_dag unless you have checked what yours contains.
+- []{#var-bef-antefam}**`antefam`:** A household can hold several families. That is why the family counts and the household counts differ, and why FAIK's household income cannot be read as one family's income without checking this.
+- []{#var-bef-familie_type}**`familie_type`:** DST flags a data break across variables: the older C-family series (C_TYPE, 1980-2007) uses other definitions, so do not join the two into one series. The December 2015 reorganisation within familie_type is in the code system. A couple without joint children and without a marriage or partnership (samboende par) is defined by the register, not by the people: two adults of different sex, less than 15 years apart in age, not closely related as far as CPR shows, and the only two adults at the address.
+- []{#var-bef-plads}**`plads`:** Code 1 is not a head of household. In a couple of a man and a woman it is always the woman; in every other family it is the oldest person. DST flags a data break across variables: the older C-families (1980-2007) use C_STATUS instead.
+- []{#var-bef-hustype}**`hustype`:** A household is everyone registered in CPR at the same address, so one household can hold several families (code 6). The variable starts in 1986. The older H_TYPE (1980-2007) uses different codes.
+- []{#var-bef-fm_mark}**`fm_mark`:** DST's high-quality page documents FMMARK, the C-family version (1980-2007), and says fm_mark is its counterpart in the family data from 1986, filled in for children aged 0-24. The marker is built from the parent references in CPR. Where those are missing, the value is 6 (does not live with parents), even if the person does. The references are almost complete for people born after about 1960 and almost absent for people born before 1950. So code 6 mixes "lives apart from parents" with "parents unknown to CPR". DST writes this for FMMARK, but both are built from the same parent references.
+- []{#var-bef-civ_vfra}**`civ_vfra`:** The date of the most recent change in marital status (marriage, divorce, death of spouse), not necessarily the wedding date. For people who have never married (civst U), DST sets it to the date of birth (the page says this applies "back to 2004"), so a filled-in civ_vfra is not an event. For immigrants it is only registered when the date is known and recognised by Danish authorities.
+- []{#var-bef-ie_type}**`ie_type`:** Can change for the same person over time. A child born in Denmark whose parents were born in Denmark but kept a foreign citizenship is a descendant. If one of those parents becomes a Danish citizen, the child is reclassified as Danish origin. When no parent is known, a person born abroad is an immigrant, a person with a foreign citizenship is a descendant, and a person born in Denmark is of Danish origin. Read literally, the last two overlap for a person born in Denmark who is a foreign citizen, and DST does not say which applies.
+- []{#var-bef-foedreg_kode}**`foedreg_kode`:** Not the place of birth for everyone. It is the authority that registered the birth: for births before 1 January 1978 the parish where the birth took place, and from 1978 the mother's parish of residence. For immigrants it is a country code (5104-5902, 5999 unknown abroad). Danish code ranges include 0101-0961 for municipalities, 7001-9348 for parishes, 4601-4687 for recognised religious communities and 4999 for totally unknown. A blank or 0000 is replaced by the most recent known citizenship, and DST warns that some old, undocumented codes occur. This delivery stores the column as a number, which drops the leading zero of codes like 0101.
+- []{#var-bef-van_vtil}**`van_vtil`:** Ends December 2003 and is replaced by foerste_indvandring and seneste_indvandring. A study spanning 2003 has to read both, or it silently loses immigration dates on one side of the break. A move to Denmark is only registered in CPR when the stay is meant to last more than 3 months, or more than 6 months for Nordic and EU/EEA citizens. Shorter stays never reach BEF.
+- []{#var-bef-foerste_indvandring}**`foerste_indvandring`:** Begins December 2004. Before that the information is in van_vtil.
+- []{#var-bef-adresse_id}**`adresse_id`:** Identifies a dwelling, so two people with the same value live at the same address. It is not a geographic coordinate and cannot be decoded into one.
 
 </details>
 
@@ -117,12 +117,12 @@ Where these values come from:
 
 **Worth knowing:**
 
-- **`pnr`:** A person appears once per snapshot, not once in total. Taking a single year loses people who were resident but not in that particular snapshot, so a population is built from the union of all snapshots in the window. A CPR number is never reused. But a person who was given a number with the wrong birth date or sex gets a new one, and CPR keeps a reference between the old and the new number. So in rare cases one person has two numbers over time. DST's page does not say whether that reference reaches a research delivery.
-- **`foed_dag`:** Derived from the CPR number (format YYYYMMDD), not reported on its own. It is as reliable as the CPR number it comes from.
-- **`familie_id`:** Identifies an E-family from 1986: a single person or a couple, with any children living at home. It is not a stable key over time. A couple that splits up gets two new values, two people who move in together get a new shared value, and when one partner dies the survivor and their joint children living at home get a new value. A child who moves out gets a new value, while the parents keep theirs. Family data are formed quarterly, so a new familie_id first appears in the following quarter. A child counts as living at home only if under 25, never married, without children of their own in CPR, and not part of a couple. The older C-families (1980-2007) use c_familie_id instead.
-- **`civst`:** Code G includes people who are separated but not divorced. From 15 June 2012 a registered partnership entered into in Denmark could be converted into a marriage. CPR then undoes the partnership and records a marriage dated back to the day of the partnership, so a person's history can change from P to G after the fact, and a G with a civ_vfra before 2012 can be a converted partnership.
-- **`kom`:** Taken from the CPR address and covers Danish municipalities only. The 2007 reform merged 271 municipalities into 98. CPR has converted old addresses to the 98 new municipalities, and DST keeps the new codes for 1986-2007 in a separate table (MODULSTATUS_1986_2007). That suggests kom itself keeps the old codes before 2007: check which codes your early years contain before grouping by municipality. Thirteen old municipalities were split between new ones, so even the converted series has a small break at 2007.
-- **`year`:** Not a DST variable. It comes from the parquet conversion, which concatenates the yearly deliveries, so it exists in the data you read but not in DST's own documentation of BEF. Because it is made rather than delivered, the name is not guaranteed: check colnames() rather than assuming.
-- **`alder`:** Age at the snapshot, not at any date you choose. Recompute from foed_dag and your own index date rather than reusing it.
-- **`opr_land`:** DST flags a data break within this variable. The former Soviet and Yugoslav republics only have their own codes from the date they became separate countries, and a number of country codes were retired in 1990 and folded into others (East Germany 5184 into Germany 5180, for example). Czechoslovakia (5162) was split in 1993. Grouping by country over time needs a mapping that handles these. How the country is chosen: persons of Danish origin always have Denmark. If no parent is known, an immigrant gets the country of birth and a descendant the country of citizenship. If parents are known, it follows the parent's country of birth (the mother's when both are known), or their citizenship if that parent was born in Denmark. Codes 5157, 5223, 5393 and 5437 are areas (Palestine, Gaza, West Bank, East Jerusalem), not countries.
-- **`referencetid`:** The date the snapshot describes. Every other column in the row is a status as of this moment, which is what makes BEF a status register rather than an event register.
+- []{#var-bef-pnr}**`pnr`:** A person appears once per snapshot, not once in total. Taking a single year loses people who were resident but not in that particular snapshot, so a population is built from the union of all snapshots in the window. A CPR number is never reused. But a person who was given a number with the wrong birth date or sex gets a new one, and CPR keeps a reference between the old and the new number. So in rare cases one person has two numbers over time. DST's page does not say whether that reference reaches a research delivery.
+- []{#var-bef-foed_dag}**`foed_dag`:** Derived from the CPR number (format YYYYMMDD), not reported on its own. It is as reliable as the CPR number it comes from.
+- []{#var-bef-familie_id}**`familie_id`:** Identifies an E-family from 1986: a single person or a couple, with any children living at home. It is not a stable key over time. A couple that splits up gets two new values, two people who move in together get a new shared value, and when one partner dies the survivor and their joint children living at home get a new value. A child who moves out gets a new value, while the parents keep theirs. Family data are formed quarterly, so a new familie_id first appears in the following quarter. A child counts as living at home only if under 25, never married, without children of their own in CPR, and not part of a couple. The older C-families (1980-2007) use c_familie_id instead.
+- []{#var-bef-civst}**`civst`:** Code G includes people who are separated but not divorced. From 15 June 2012 a registered partnership entered into in Denmark could be converted into a marriage. CPR then undoes the partnership and records a marriage dated back to the day of the partnership, so a person's history can change from P to G after the fact, and a G with a civ_vfra before 2012 can be a converted partnership.
+- []{#var-bef-kom}**`kom`:** Taken from the CPR address and covers Danish municipalities only. The 2007 reform merged 271 municipalities into 98. CPR has converted old addresses to the 98 new municipalities, and DST keeps the new codes for 1986-2007 in a separate table (MODULSTATUS_1986_2007). That suggests kom itself keeps the old codes before 2007: check which codes your early years contain before grouping by municipality. Thirteen old municipalities were split between new ones, so even the converted series has a small break at 2007.
+- []{#var-bef-year}**`year`:** Not a DST variable. It comes from the parquet conversion, which concatenates the yearly deliveries, so it exists in the data you read but not in DST's own documentation of BEF. Because it is made rather than delivered, the name is not guaranteed: check colnames() rather than assuming.
+- []{#var-bef-alder}**`alder`:** Age at the snapshot, not at any date you choose. Recompute from foed_dag and your own index date rather than reusing it.
+- []{#var-bef-opr_land}**`opr_land`:** DST flags a data break within this variable. The former Soviet and Yugoslav republics only have their own codes from the date they became separate countries, and a number of country codes were retired in 1990 and folded into others (East Germany 5184 into Germany 5180, for example). Czechoslovakia (5162) was split in 1993. Grouping by country over time needs a mapping that handles these. How the country is chosen: persons of Danish origin always have Denmark. If no parent is known, an immigrant gets the country of birth and a descendant the country of citizenship. If parents are known, it follows the parent's country of birth (the mother's when both are known), or their citizenship if that parent was born in Denmark. Codes 5157, 5223, 5393 and 5437 are areas (Palestine, Gaza, West Bank, East Jerusalem), not countries.
+- []{#var-bef-referencetid}**`referencetid`:** The date the snapshot describes. Every other column in the row is a status as of this moment, which is what makes BEF a status register rather than an event register.

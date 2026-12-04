@@ -4,16 +4,16 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| **`FK_MFR`** | character | join key |  |
+| **[`FK_MFR`](#var-mfranaes-fk_mfr)** | character | join key |  |
 
 <details>
 <summary>All other columns (1)</summary>
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| `SKSKODE` | character | code |  |
+| [`SKSKODE`](#var-mfranaes-skskode) | character | code |  |
 
-- **`SKSKODE`:** No `code_system` attached: an open SKS code space restricted (by the register's own name and its correspondence to mfr.yaml's markoer_anaestesi_til_operation) to codes relevant to anaesthesia for an operation, but the exact restriction is not documented by DST - same reasoning as mfr_nyfoedte.yaml's Kejsersnit column.
+- []{#var-mfranaes-skskode}**`SKSKODE`:** No `code_system` attached: an open SKS code space restricted (by the register's own name and its correspondence to mfr.yaml's markoer_anaestesi_til_operation) to codes relevant to anaesthesia for an operation, but the exact restriction is not documented by DST - same reasoning as mfr_nyfoedte.yaml's Kejsersnit column.
 
 </details>
 
@@ -27,4 +27,4 @@
 
 **Worth knowing:**
 
-- **`FK_MFR`:** By its name, a foreign key back to mfr.yaml, the same pattern as mfrhjmfo.yaml's own FK_MFR - not confirmed to match the same column on mfr's side (assumed cpr_barn).
+- []{#var-mfranaes-fk_mfr}**`FK_MFR`:** By its name, a foreign key back to mfr.yaml, the same pattern as mfrhjmfo.yaml's own FK_MFR - not confirmed to match the same column on mfr's side (assumed cpr_barn).

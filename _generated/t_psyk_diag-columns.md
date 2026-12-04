@@ -4,7 +4,7 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| **`recnum`** | character | join key | Contact identifier |
+| **[`recnum`](#var-t_psyk_diag-recnum)** | character | join key | Contact identifier |
 | `c_diag` | character | code | Diagnosis code |
 | `c_diagtype` | character | code | Diagnosis type |
 | `c_tildiag` | character | code | Supplementary diagnosis |
@@ -47,4 +47,4 @@ Where these values come from:
 
 **Worth knowing:**
 
-- **`recnum`:** DST's variable list calls this column RECNUM. Some deliveries rename it, and not consistently: this table can arrive as `v_recnum` while the contact table gets `k_recnum`. One key, three names. Check and rename to recnum.
+- []{#var-t_psyk_diag-recnum}**`recnum`:** DST's variable list calls this column RECNUM. Some deliveries rename it, and not consistently: this table can arrive as `v_recnum` while the contact table gets `k_recnum`. One key, three names. Check and rename to recnum.

@@ -5,7 +5,7 @@
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier |
-| `doddato` | date | date | Date of death |
+| [`doddato`](#var-dod-doddato) | date | date | Date of death |
 
 <details>
 <summary>All other columns (3)</summary>
@@ -28,4 +28,4 @@
 
 **Worth knowing:**
 
-- **`doddato`:** This is the column to censor on. Not `d_dodsdto`, which belongs to DODSAARS and stops in 2001.
+- []{#var-dod-doddato}**`doddato`:** This is the column to censor on. Not `d_dodsdto`, which belongs to DODSAARS and stops in 2001.
