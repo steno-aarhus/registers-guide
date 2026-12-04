@@ -337,8 +337,12 @@ build_overview <- function(schema = load_schema()) {
     # On a phone assets/custom.scss shows each row as a card and labels the
     # cells by position (.register-overview), so a new or moved column here
     # needs the labels there changed too.
+    # One line in plain words on what the register is for, so the table can be
+    # read by someone who does not know the register names yet.
+    if (is.null(r$holds)) stop(id, ": is on the overview page but has no holds: line")
     data.frame(
       Register = nm,
+      Holds = r$holds,
       `Join key` = paste0("`", paste(unlist(r$join_keys), collapse = "`, `"), "`"),
       Period = per,
       `Often used` = paste(keys, collapse = ", "),
