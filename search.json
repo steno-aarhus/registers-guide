@@ -544,7 +544,7 @@
     "section": "",
     "text": "Do this page once when you start on a project, after you have logged in and before your first extraction. Almost all the code in this guide opens a register by name, read_register(\"bef\"). That works when two things are true: the project’s registers are stored as parquet files in the layout the R package fastreg writes (one folder per register, with a subfolder per year), and your script has told fastreg where they are. The four steps below check the first, do the second and end with a test read.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Set up register reading (parquet and fastreg)"
     ]
   },
@@ -555,7 +555,7 @@
     "section": "What is parquet, and why use it?",
     "text": "What is parquet, and why use it?\nParquet is a file format built for exactly the kind of work this guide does: a large table, read many times, usually filtered down to a few columns and a cohort’s worth of rows. A SAS file (.sas7bdat) or an .rds file has to be read in whole before you can use any of it; parquet lets you open a connection and read only what you actually ask for.\nThat is why a filtered, cohort-sized extract from a register with tens of millions of rows can come back in seconds, without ever loading the whole register into RAM, and why almost every register on DST (Statistics Denmark) is worth converting to parquet once. The lazy pattern itself is explained in Read a register: open, filter, select, collect.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Set up register reading (parquet and fastreg)"
     ]
   },
@@ -566,7 +566,7 @@
     "section": "Step 1 - Check that your registers are in parquet",
     "text": "Step 1 - Check that your registers are in parquet\nOpen File Explorer on the server and look in the two folders under your project number (what a project folder looks like). Start with E:/workdata/[projectnumber]/: in the layout this guide’s examples follow, the converted registers are in a folder of their own there, and its name differs between projects. Then look in E:/rawdata/[projectnumber]/, where DST delivers the registers. Open the folder of one register and look at the file endings:\n\n.parquet, in subfolders named year=2019, year=2020 and so on: the register is converted with fastreg. Note the path of the folder that holds the register folders (the folder where you see bef/): you need it in step 3.\n.parquet, but no year= subfolders: the registers are in parquet, but not in fastreg’s layout, so read_register() cannot find them by name. Do step 2, then go to When read_register() cannot find the register instead of steps 3 and 4.\n.sas7bdat, and no parquet copy in either folder: that register is not converted. SAS files under rawdata/ alone do not tell you that: they are the originals, and a converted copy can be under workdata/. Look at a few more registers, because a project can have some converted and others not. Ask in the project before you convert anything, so that two people do not convert the same registers. Then do step 2, follow Convert SAS files to Parquet and come back to step 3.\n\nIf you cannot find the registers at all, ask the person who set the project up, or your data manager.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Set up register reading (parquet and fastreg)"
     ]
   },
@@ -577,7 +577,7 @@
     "section": "Step 2 - Install fastreg",
     "text": "Step 2 - Install fastreg\nfastreg is the R package that reads a converted register by name. If library(fastreg) works, it is installed and you can go on to step 3. If R answers that there is no package called ‘fastreg’, install it first:\ninstall.packages(\"fastreg\") # once; again if library(fastreg) stops finding it\nlibrary(fastreg)",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Set up register reading (parquet and fastreg)"
     ]
   },
@@ -588,7 +588,7 @@
     "section": "Step 3 - Point fastreg at your registers",
     "text": "Step 3 - Point fastreg at your registers\nYou tell fastreg where the registers are, once per script, and then read them by name. There are two paths, one for each of your project’s two folders. fastreg searches both, and every folder below them, for registers. Put the path you noted in step 1 in the line it belongs to (it is usually under workdata/), and your project’s other folder in the other line. If you are unsure, ask whoever set the project up for the exact paths:\n# Point fastreg at the converted registers - done once per script\nlibrary(fastreg)\n\noptions(\n  fastreg.project_workdata_dir = \"E:/workdata/[projectnumber]/[your-parquet-folder]/\",\n  fastreg.project_rawdata_dir = \"E:/rawdata/[projectnumber]/\"\n)\nAfter that, read_register(\"bef\") works by name, with no path in each call. Without the call, fastreg 0.14.1 (the version on CRAN, the Comprehensive R Archive Network, where R packages are published) guesses the two folders from a six-digit project number in the path of your working directory, and it guesses E:/[projectnumber]/workdata/, which is not the layout the paths in this guide follow, so the read finds nothing. Always set the paths: then the script itself also says where its data comes from.\nSet it once, at the top of the script, next to the library() calls. Every read_register() example in this guide assumes it has been set, and none of them repeat it: two lines of someone else’s project paths in every code block would be noise, and it would suggest the call belongs next to each read rather than once at the top.\nThree things that otherwise cost you time:\n\nWrite the path with forward slashes (/): a path copied from File Explorer has backslashes (\\), and R stops with an unrecognized escape error when it meets them inside quotes.\nWrite E:/ with the colon: the DST server is Windows, also when you log in from a Mac. fastreg’s own guide shows E without the colon, but only because the example writes to a temporary folder with fs::path_temp().\nThe folder does not have to be the innermost one: you can set the path to a folder that holds several subfolders of parquet registers. read_register() searches further down for the register name.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Set up register reading (parquet and fastreg)"
     ]
   },
@@ -599,7 +599,7 @@
     "section": "Step 4 - Test: read one register",
     "text": "Step 4 - Test: read one register\nlibrary(fastreg)\nlibrary(dplyr) # %&gt;%, rename_with()\n\n# Run the options() call from step 3 first, in the same R session.\n\n# Which registers can fastreg see under the two folders you set?\nlist_parquet_datasets()\n\n# Read five rows of one of them. Use a register your project has.\nread_register(\"bef\") %&gt;%\n  rename_with(tolower) %&gt;% # column names in lower case, as in the rest of the guide\n  head(5) %&gt;%\n  collect()\nlist_parquet_datasets() prints the path of every register fastreg found, and the last call prints five rows of BEF (the population register). When it does, the setup works. Compare the list with the registers your project should have: a register that is missing from the list cannot be read by name, see When read_register() cannot find the register. The pattern you build on the read, open, filter, select and collect, is on Read a register.\n\nIf the test fails\nThe messages are from fastreg 0.14.1. Another version may word them differently.\n\n\n\nWhat you see\nWhat it means\nWhat to do\n\n\n\n\ncould not find function \"list_parquet_datasets\" (or \"read_register\")\nfastreg is not loaded\nRun library(fastreg); if that fails too, go back to step 2\n\n\nlist_parquet_datasets() prints character(0), or read_register() stops with `values` must have at least one element, often with a warning Failed to search directory\nfastreg found no register in its own layout in the folders it searched\nFirst check that the options() call has been run in this session: getOption(\"fastreg.project_workdata_dir\") answers NULL if it has not. Without it, fastreg 0.14.1 guesses E:/[projectnumber]/workdata, which is not the layout the paths in this guide follow. Then compare your two paths with File Explorer, letter by letter. If they are right, the registers are in parquet but not laid out as fastreg expects: see When read_register() cannot find the register\n\n\n`name` must be one of \"akm\", \"bef\", ...\nfastreg found registers, but none with the name you wrote\nThe message lists the names it found. Use one of them, or see When read_register() cannot find the register\n\n\nCan't set the rawdata/ path without a project ID (or workdata/)\nThe options() call has not been run in this session, and your working directory is outside the project folder\nRun the options() call from step 3, then the test again",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Set up register reading (parquet and fastreg)"
     ]
   },
@@ -610,7 +610,7 @@
     "section": "How often you do what",
     "text": "How often you do what\n\n\n\nHow often\nWhat\n\n\n\n\nOnce per project, usually by one person\nConvert the registers from SAS to parquet, if they are not converted already (Convert SAS files to Parquet)\n\n\nOnce (again if library(fastreg) stops finding it)\nInstall fastreg (step 2)\n\n\nAt the start of every session\nReinstall duckplyr and duckdb (Log in to DST); read_register() uses them from fastreg 0.14.3\n\n\nAt the top of every script that reads a register\nThe options() call that tells fastreg where the registers are (step 3)\n\n\n\nThe setup is done. Go on to Read a register: open, filter, select, collect.\nThe rest of the page is for special cases: converting SAS files to parquet (once per project, and usually one person does it for everyone), registers that read_register() cannot find by name, and heavy whole-population joins that must stay inside DuckDB.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Set up register reading (parquet and fastreg)"
     ]
   },
@@ -621,7 +621,7 @@
     "section": "Convert SAS files to Parquet",
     "text": "Convert SAS files to Parquet\nDo step 1 first. SAS files under rawdata/ are the originals and do not show that nothing is converted: a parquet copy can be under workdata/. Ask in the project before you convert anything.\nMost projects on DST receive registers as SAS files (.sas7bdat). Before you can use them with open_dataset() and lazy evaluation, they must be converted to Parquet once. After that you use them exactly like any other register. If your project’s registers are already converted, skip this section. When you have converted them, go on with step 3.\n\n\nWhy Parquet is worth it (SAS vs Parquet)\n\n\n\n\n\n\n\n\n\n\nSAS (.sas7bdat)\nParquet\n\n\n\n\nRead time\nSlow: the whole file is read\nMuch faster: only the columns you ask for are read\n\n\nDisk space\nLarge\nSmaller (compressed)\n\n\nRequires package\nhaven\narrow\n\n\nLazy evaluation\nNo - all into RAM\nYes - filter BEFORE collect\n\n\n\n\n\nRecommended: convert with fastreg\nThe recommended tool is the fastreg package (dp-next, on the Comprehensive R Archive Network, where R packages are published, CRAN). It converts SAS registers to Parquet (partitioned by year) and lets you read them back by name.\n\n\n\n\n\n\nUse fastreg’s own guide for the conversion code. The exact commands are documented - and kept up to date by the maintainers - in fastreg’s Getting started vignette. We link to the relevant section below instead of reproducing code that could drift out of date. You install it once with install.packages(\"fastreg\") and point it at your raw-data and output folders as shown there.\n\n\n\n\nConvert a single file\nIf you only need to convert one SAS file, use fastreg’s convert() function - it writes a single register to Parquet. See the Getting started vignette for the exact call.\n\n\nConvert many files at once\nTo convert a whole workspace, the fastreg team recommends its targets pipeline: use_template() copies a ready-to-run pipeline that converts all your registers in parallel - reproducibly, and re-runnable when a register is updated. See Converting multiple registers in parallel.\n\n\nIf fastreg is not available on your project: convert manually with haven + arrow\n\nIf you cannot install fastreg, you can convert a single register yourself. This is essentially what fastreg does under the hood:\nlibrary(haven)    # read SAS file\nlibrary(arrow)    # write Parquet\nlibrary(dplyr)    # %&gt;%, rename_with()\n\nsas_file  &lt;- \"E:/rawdata/[projectnumber]/rawdata/my_register.sas7bdat\"\nparq_path &lt;- \"E:/workdata/[projectnumber]/[your-parquet-folder]/my_register/\"\n\n# 1. Read the SAS file into R\ndf &lt;- read_sas(sas_file)            # reads the entire file into RAM - we call it \"df\", but you can use any name\n\n# 2. Standardise column names\ndf &lt;- df %&gt;% rename_with(tolower)\n\n# 3. Write as Parquet\ndir.create(parq_path, recursive = TRUE, showWarnings = FALSE)\nwrite_parquet(df, file.path(parq_path, \"my_register.parquet\"))\n\n# 4. Verify - open it lazily like any other register\nopen_dataset(parq_path) %&gt;% glimpse()\nThis writes one flat file with no year= subfolders, so read_register() cannot see it (see below). Open it with open_dataset(parq_path), as in the last lines of the code above, or with fastreg’s read_parquet_dataset(parq_path). Steps 3 and 4 on this page do not apply to a register converted this way.\n\n\n\n\n\n\nRead only what you need. Even before converting you can save RAM by limiting what is read in:\n\nread_sas() (haven) takes col_select = c(pnr, alder, civst) (pick columns), n_max = 10000 (first rows only - good for testing) and skip =.\nheaven::importSAS() (pre-installed on DST) is even more efficient for large files and can filter on values - e.g. keep = c(\"pnr\",\"atc\"), where = \"...\" (filter rows) or obs = 1000.\n\nYou can also convert to Parquet (or .dta) in StatTransfer, available on every server in the shared environment.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Set up register reading (parquet and fastreg)"
     ]
   },
@@ -632,7 +632,7 @@
     "section": "When read_register() cannot find the register",
     "text": "When read_register() cannot find the register\nThis is the direct consequence of how the parquet was laid out, which is why it sits on the same page as the conversion. read_register() can only read registers that sit in fastreg’s own format:\n&lt;register&gt;/year=YYYY/part-XXX.parquet\nThat year= level is what produces the year column you filter on later. It is a partition marker, not a DST variable and not a date - see reading a register split by year.\nBoth halves count: the year= subfolder and the part- filename. This is not a bug but a deliberate choice. The function is built for data converted with fastreg’s convert(), and is not meant to guess every way parquet files might otherwise be named. If the register is laid out differently - say as one flat folder of parquet files, or with filenames without part- - read_register() cannot see it, no matter how correctly you set the path.\nA register delivered as one file with no year in its name is a common case (the hospital medication register, SMR, is one). convert() puts it in a folder named year=__HIVE_DEFAULT_PARTITION__, and up to fastreg 0.15.1, which includes the CRAN release 0.14.1, read_register() and list_parquet_datasets() only look for year= followed by four digits, so the register is not found. Open it with read_parquet_dataset() and the full path, as below. From 0.15.2 (installed from GitHub) read_register() finds it.\nIn that case you use one of fastreg’s two other reading functions:\n\n\n\n\n\n\n\n\nFunction\nYou write\nUsed for\n\n\n\n\nread_register(\"name\")\nthe register name\nregisters converted with fastreg\n\n\nread_parquet_dataset(\"path/to/folder\")\nthe full path to the folder\na folder of parquet files\n\n\nread_parquet_file(\"path/to/file.parquet\")\nthe full path to the file\na single parquet file\n\n\n\nAll three hand you a lazy DuckDB table, so the rest of your code is exactly the same whichever one you use. What kind of DuckDB table depends on the fastreg version: up to 0.14.2 (which includes the CRAN release, 0.14.1) it is a tbl_duckdb_connection made through arrow; from 0.14.3 (installed from GitHub) it is a duckplyr data frame whose class() starts with \"prudent_duckplyr_df\". Check yours with packageVersion(\"fastreg\").\n\n\n\n\n\n\nread_parquet_dataset() does not use your options() path. Only read_register() looks names up under the folders you set. The two read_parquet_*() functions need the full path, including any subfolders below the folder you set. So if you set the path to a parent folder, you still have to write the whole way down: \"E:/workdata/[projectnumber]/[your-parquet-folder]/lmdb\".\n\n\n\n# Find the register when read_register() cannot look the name up\nlibrary(fastreg)\nlibrary(dplyr)\n\n# 1. Which names does read_register() know? It lists the datasets it can find\n#    under the paths you set with options() - always start here.\nlist_parquet_datasets()\n\n# 2. If the register is not on the list, point at the folder with the full path\nlmdb &lt;- read_parquet_dataset(\n  \"E:/workdata/[projectnumber]/[your-parquet-folder]/lmdb\"\n)\n\n# 3. If it is a single file rather than a folder, use read_parquet_file()\ntable &lt;- read_parquet_file(\n  \"E:/workdata/[projectnumber]/[your-parquet-folder]/my_table.parquet\"\n)\n\n# From there the code is the same as after read_register()\nlmdb %&gt;%\n  rename_with(tolower) %&gt;%\n  filter(eksd &gt;= as.Date(\"2010-01-01\")) %&gt;%\n  select(pnr, atc, eksd) %&gt;%\n  collect()",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Set up register reading (parquet and fastreg)"
     ]
   },
@@ -643,7 +643,7 @@
     "section": "Several registers on one DuckDB connection",
     "text": "Several registers on one DuckDB connection\nread_register() is the right tool for most extractions in this guide: a cohort-sized filter, a few columns, collect(). Some steps are different. They work on the whole Danish population and join two large registers before anything can be reduced, for example the income cutpoints in Socioeconomic variables. For those, open the registers yourself as views on one plain DuckDB connection:\nlibrary(DBI) # dbConnect, dbExecute\nlibrary(duckdb) # the DuckDB database engine\nlibrary(dplyr)\n\n# 1. Open an empty DuckDB database in memory\ncon &lt;- dbConnect(duckdb())\n\n# 2. Optional: cap how much RAM DuckDB may use (its default is 80% of the\n#    machine) and give it a folder to spill to when it needs more. Without\n#    these, a big query can fill the machine's memory; with them it slows\n#    down instead. Use a folder in your own project.\ndbExecute(con, \"SET memory_limit = '8GB'\")\ndbExecute(con, \"SET temp_directory = 'E:/workdata/[projectnumber]/duckdb_tmp'\")\n\n# 3. One view per register. A view stores no data - it is a saved query that\n#    reads the parquet files when you use it.\n#    **         = this folder and every subfolder\n#    *.parquet  = every file ending in .parquet\n#    hive_partitioning = true reads the year from folder names like year=2015/\ndbExecute(con, \"CREATE VIEW bef AS SELECT * FROM read_parquet(\n  'E:/workdata/[projectnumber]/[your-parquet-folder]/bef/**/*.parquet',\n  hive_partitioning = true)\")\ndbExecute(con, \"CREATE VIEW faik AS SELECT * FROM read_parquet(\n  'E:/workdata/[projectnumber]/[your-parquet-folder]/faik/**/*.parquet',\n  hive_partitioning = true)\")\n\n# 4. Lazy dplyr tables - nothing is loaded into R yet\nbef &lt;- tbl(con, \"bef\") %&gt;% rename_with(tolower)\nfaik &lt;- tbl(con, \"faik\") %&gt;% rename_with(tolower)\n\n# ... filter(), left_join(), summarise() as usual, collect() at the end ...\n\n# 5. When finished\ndbDisconnect(con, shutdown = TRUE)\nEdit the paths to your own project. If a register sits in one flat folder with no year subfolders, use '.../faik/*.parquet' and leave out hive_partitioning.\nWhy this, and not read_register(), for these steps:\n\nNothing is computed in R behind your back. From fastreg 0.14.3, read_register() hands you a duckplyr table. duckplyr uses the same DuckDB engine, but when it cannot translate a step it falls back to computing that step in R’s memory instead, with no warning. fastreg opens registers as “thrifty”, so for a large table that fallback stops with a materialization error rather than running in the database; for a smaller one the data quietly ends up in RAM. A tbl() on a plain DBI connection uses dbplyr, which only ever sends SQL to DuckDB, and show_query() shows you exactly what it sent.\nBoth registers on one connection. A join runs inside the database only when both sides live on the same connection. Two tables opened separately either fail with an error asking for copy = TRUE, or have to be collected into R first, which is exactly what a whole-population step cannot afford.\nExact quantiles. DuckDB computes quantile() exactly, interpolating the same way as R’s default. Arrow datasets queried directly give approximate quantiles (up to about 1% off in testing, with a warning), which is not good enough for cutpoints.\nIt can spill to disk. With memory_limit and temp_directory set, DuckDB writes intermediate results to disk instead of running out of RAM.\n\nThis pattern has been run on DST for the income cutpoints in Socioeconomic variables and for extractions from LMDB (the prescription register).",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Set up register reading (parquet and fastreg)"
     ]
   },
@@ -654,7 +654,7 @@
     "section": "See also",
     "text": "See also\n\nYour project folder and its file types: which file types you meet, and what opens each one\nRead a register: open, filter, select, collect: the pattern you use once the registers are readable",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Set up register reading (parquet and fastreg)"
     ]
   },
@@ -896,7 +896,7 @@
     "section": "",
     "text": "Use this page the first time you log in to the research server at Statistics Denmark (DST), and come back to it for the log-off routine. It takes you from the browser login to an RStudio project in your own folder. It assumes you already have access: a personal ident, a project number, and the FortiToken app that gives you the one-time code. When you are done you can run R code on the server and you know the rules that apply while you do.\nDST’s own connection guides (PDF, in Danish, with screenshots) for Windows, Mac and Linux are listed on DST’s page about the research machines. The steps below follow them.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Log in to DST"
     ]
   },
@@ -907,7 +907,7 @@
     "section": "Connect to the server",
     "text": "Connect to the server\n\nStep 1 - Install Windows App (Mac only)\nOn a Mac, open the App Store, search for “Windows App” (from Microsoft) and install it.\nOn Windows you install nothing: the login page downloads an .rdp file, and you open it.\n\n\nStep 2 - Log in\n\nGo to remote.dst.dk in your browser.\nEnter your ident (4 letters) as username and your code for remote.dst.dk as password.\nEnter the 6-digit token code shown in the FortiToken Mobile app on your phone.\nClick the server you want to connect to. You see only the buttons you have access to. For R, choose Python/R. If you choose FSE Windows instead, you land on a selection desktop and click through to Python/R from there.\nLog in to the server with your project ident, which is your ident followed by the project number: dstfse\\abcd123456 (or abcd123456@dstfse.local), and the password for that project user. Do not tick “remember my credentials”: DST’s guide warns that it gives problems when you change password.\n\n\n\nIf you cannot log in\nDST’s page about the research machines has separate guides (PDF, in Danish) for changing your password, resetting a forgotten one, installing and setting up FortiToken, and connecting from abroad. If none of them covers your problem, contact DST’s service desk; the email, phone number and opening hours are in the footer of the connection guides.\n\n\nStep 3 - Find or create your own folder\nOpen File Explorer and go to your project’s folder, E:/workdata/[projectnumber]/. A new project gets this folder empty, and the project decides how to organise it (what a project folder can look like). A common layout has a workspaces folder with one folder per member. If yours does, create a folder with your name or ident there if it does not already exist:\nE:/workdata/[projectnumber]/workspaces/[your-name]/\nRecommended structure within your folder:\n[your-name]/\n  [your-project-name]/\n    R/              ← all your scripts (.R files)\n    datasets/       ← intermediate results (.rds files, local to DST only)\n    output/         ← tables and figures ready for repatriation\n\n\nStep 4 - Mac keyboard: switch to Unicode mode at every connection\nOn a Mac, special characters such as `, $, \\, @, { and } do not come out right in the remote session by default. Switch the keyboard to Unicode mode with Ctrl + Cmd + U inside the remote window (or in the menu bar: Connections, then Keyboard Mode).\n\n\n\nCharacter\nMac shortcut in Unicode mode\n\n\n\n\nPipe \\|\nOption + i\n\n\n[\nOption + 8\n\n\n]\nOption + 9\n\n\n{\nOption + Shift + 8\n\n\n}\nOption + Shift + 9\n\n\n\\\nOption + Shift + 7\n\n\n\nIn RStudio on the server, code is run with Ctrl+Enter (not Cmd+Enter).",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Log in to DST"
     ]
   },
@@ -918,7 +918,7 @@
     "section": "Create your R project",
     "text": "Create your R project\nAn R project collects all your scripts, output files and settings in one folder. Give each study its own project.\nA project is first of all a folder: you still save your own files in it (in R/, datasets/, output/). What it adds is the .Rproj file. When you open the project, RStudio sets the working directory to the folder where .Rproj lives. So getwd() points to your project folder, and you can use relative paths (datasets/cohort.rds) instead of writing the full path or setwd(\"E:/...\") at the top of every script. Each project also keeps its own settings and history, so studies do not get mixed up.\n\nOpen RStudio\nFile → New Project → New Directory → New Project\nGive the project a name and choose a location under your workspace folder\nClick Create Project\n\nRun getwd() now and you get the path to your project, e.g. E:/workdata/[projectnumber]/workspaces/[your-name]/[your-project-name]\nTwo settings to change once, under Tools → Global Options:\n\nDo not save the workspace: under General, set “Save workspace to .RData on exit” to Never. Otherwise RStudio asks “Save workspace image?” every time you close it; the answer is always No.\nOptional, for a faster start: under Packages, uncheck “Enable packages pane”. You use library() and install.packages() in the code anyway.\n\n\n\n\n\n\n\nReinstall duckplyr at the start of every session\nDST has duckplyr pre-installed, but in an old version that is missing functionality, so several patterns in this guide will not work with it. Install the current version from CRAN, and repeat after every log-out or server reset: the reset puts the old pre-installed version back. duckplyr is the package behind read_parquet_duckdb() and, from fastreg 0.14.3, behind read_register().\ninstall.packages(c(\"duckplyr\", \"duckdb\")) # current CRAN versions - run before library()\npackageVersion(\"duckplyr\") # check the version in this session; 1.1 or newer is fine",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Log in to DST"
     ]
   },
@@ -929,7 +929,7 @@
     "section": "The rules you sign up to, in short",
     "text": "The rules you sign up to, in short\nYou certify to these before you get access, and breaking them carries sanctions (page in Danish). The four that catch people out in ordinary daily work:\n\nNo images of the screen: the ban covers photos and screenshots alike, so you cannot snap a console output to paste into a message to a colleague.\nNothing leaves except through repatriation: not by email, not on paper, not by retyping it. See Output control and export.\nNever put real data in a written question: when you describe a dataset or a problem to a colleague, a data manager or DST, use made-up examples. A pasted error message with a real pnr in it is a rule breach.\nWork somewhere private: your institution or your home workplace. Not a train, a bus, a café or a library. Log out of the server when you leave the screen, also for a short while; a screensaver is not enough. You may show your screen only to people who are approved for the data you are working with.\n\nThe full text is short and worth reading once: Rules for working with microdata (page in Danish).",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Log in to DST"
     ]
   },
@@ -940,7 +940,7 @@
     "section": "Log off correctly when you are done",
     "text": "Log off correctly when you are done\nClosing the remote window with the cross only disconnects you. DST’s connection guide says so directly: the programs you had open stay open on the server until the next time you log on. A session left like that keeps holding the server’s RAM (see Mind the RAM).\nLog off in this order:\n\nLog off the Python/R desktop (where RStudio runs): use the Logoff icon on the desktop, or Sign out in the Start menu.\nLog off the FSE Windows desktop in the same way, if you came in through it. Skip this step if you went straight to the Python/R desktop.\nLog out of remote.dst.dk in your browser with the Logout button at the top of the page.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Log in to DST"
     ]
   },
@@ -951,7 +951,7 @@
     "section": "Next steps",
     "text": "Next steps\nYou are logged in, and RStudio has a project to work in. You have not read a register yet. Next come the files you meet on the server and what opens them, on Your project folder and its file types, and then Set up register reading, which ends with a test read of a register.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Log in to DST"
     ]
   },
@@ -1061,7 +1061,7 @@
     "section": "",
     "text": "Use this page every time you have pulled data into R and before you build anything on it: it collects the commands for checking what an extract actually contains. You need an extract to look at, which is any table you have fetched into R with collect(). When you are done you know the size, column types, values, missing values and date ranges of your extract. Whether each register you use reaches the end of your follow-up is a check of the delivery, not of an extract: it is on Check what your project received.\nLooking for how to handle missing values before you fit a model? That is on Missing data.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Inspect what you got back"
     ]
   },
@@ -1072,7 +1072,7 @@
     "section": "The example data",
     "text": "The example data\nAll examples on the page use bef_data: one year of BEF (the population register) fetched into R, with columns such as koen, alder and foed_dag. To follow along, make it from your own project’s BEF. Reading a register by name is set up on Set up register reading.\nlibrary(fastreg) # read_register()\nlibrary(dplyr) # %&gt;%, rename_with(), filter(), collect()\n\nbef &lt;- read_register(\"bef\") %&gt;% # lazy connection: nothing is read yet\n  rename_with(tolower) # column names to lower case\nbef_data &lt;- bef %&gt;% filter(year == 2015) %&gt;% collect() # one year, fetched into R\nbef is the lazy connection and bef_data is data in R. The page uses both. Without access to DST you can make them from synthetic data on your own computer: the preparation block of the practice run writes a synthetic BEF, and open_dataset(\"synth_data/bef/\") takes the place of read_register(\"bef\").",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Inspect what you got back"
     ]
   },
@@ -1083,7 +1083,7 @@
     "section": "The shape: size, columns and types",
     "text": "The shape: size, columns and types\ndim(bef_data) # number of rows and columns - e.g. \"1200 rows, 8 columns\"\nnrow(bef_data) # number of rows only\nncol(bef_data) # number of columns only\nnames(bef_data) # column names as a vector\nThose four work on data that is already in R. On a lazy object - one you have opened but not yet collect()ed, called bef in the examples below - checking the column names is fiddlier than it looks, and both of the obvious ways can mislead you:\n\nnames() on a lazy DuckDB connection made with to_duckdb() returns the connection’s parts (src, lazy_query), not the table’s columns.\ncolnames() works on the DuckDB objects read_register() gives you, but on a lazy Arrow query that has been through rename_with() it can return NULL without any error, so columns that exist look missing. (Seen with arrow 23.0.1; other arrow versions may behave differently.)\n\nThe reliable version fetches the structure with zero rows:\nnames(collect(head(bef, 0))) # column names of a lazy object, nothing read\narrow::schema(bef) also works on an Arrow connection and gives you the types as well - see arrow::schema().\n\n\nExample with simple data\n\ndf &lt;- data.frame(\n  pnr        = c(\"001\", \"002\", \"003\"),\n  sex        = c(\"M\", \"F\", \"M\"),\n  index_date = as.Date(c(\"2015-03-01\", \"2016-07-14\", \"2014-11-30\"))\n)\n\nnames(df)\n# [1] \"pnr\"        \"sex\"        \"index_date\"\n\nWhat type is each column?\nglimpse(bef_data) # column name, type and first values - compact and readable (requires dplyr)\nstr(bef_data) # same information, but more verbose output\nclass(bef_data) # object type - is data actually in R, or is it still a connection?\nclass(bef_data$alder) # type for one column: \"numeric\", \"character\", \"Date\" etc.\nclass(bef_data) tells you whether you have real data (\"data.frame\"/\"tbl_df\") or still just an unsent query. You can see four different kinds of return value:\n\n\"data.frame\" / \"tbl_df\" without \"prudent_duckplyr_df\" - data is in R. You can use all functions.\n\"prudent_duckplyr_df\" (followed by \"duckplyr_df\" \"tbl_df\" \"tbl\" \"data.frame\"): a lazy DuckDB table from read_parquet_duckdb(), or from read_register() in fastreg 0.14.3 or newer. It says \"data.frame\", but nothing is fetched yet. Missing collect().\n\"FileSystemDataset\" (from open_dataset()) or \"tbl_duckdb_connection\" (from to_duckdb(), or from read_register() in fastreg 0.14.2 or older): a lazy Arrow/DuckDB connection. Missing collect().\n\"arrow_dplyr_query\" - an Arrow query with one or more piped steps (e.g. filter() or select()), but not yet executed. Missing collect().\n\n\n\n\n\n\n\nclass() can help you debug Does the object look like data but behave strangely, or does your code fail with a mysterious message? Run class(your_object) - if it is not \"data.frame\", or it still includes \"prudent_duckplyr_df\", you are probably missing a collect(). The full table of what class() can return - and why - is in Read a register: open, filter, select, collect.\n\n\n\nWhat does a row actually look like?\nhead(bef_data) # the first 6 rows - do the columns and types look right?\nhead(bef_data, 10) # the first 10 rows\ntail(bef_data) # the last 6 rows - useful for detecting incomplete datasets",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Inspect what you got back"
     ]
   },
@@ -1094,7 +1094,7 @@
     "section": "The values: what is actually in each column",
     "text": "The values: what is actually in each column\n\n\n\n\n\n\nTwo things must be in place before the commands in the rest of this section work\n1. Give your extraction a name. If you just write open_dataset(...) or read_register(...) without storing it in an object, R only prints a quick preview and throws the result away - there is nothing to inspect afterwards. Assign it a name with &lt;- (see What is an object?) so you can reuse it.\n2. Pull the data into R with collect() first. Every command that uses $ (e.g. table(bef$koen), unique(), summary(), min()/max()/median(), hist(), colSums(is.na())) needs real data in R - $ cannot extract a column from a lazy Arrow/DuckDB connection. Check with class(bef): if it does not say \"data.frame\"/\"tbl_df\", or it still says \"prudent_duckplyr_df\", you are missing a collect().\nYou do not rewrite read_register()/open_dataset() to pull the data in - keep working with the object you already made. Reuse the name and store the result, usually under the same name, so bef is overwritten and is now real data. On a real register, always reduce it with filter()/select() first:\nlibrary(fastreg) # read_register()\nlibrary(dplyr) # %&gt;%, filter(), select(), collect()\n\nbef &lt;- read_register(\"bef\") %&gt;% # lazy connection - just a name so far\n  rename_with(tolower) # column names to lower case\n\n# reduce first, then fetch - overwrites bef (never collect() a whole register):\nbef &lt;- bef %&gt;% filter(year == 2015) %&gt;% select(pnr, koen, alder) %&gt;% collect()\n\n# now bef$koen, table(bef$koen), summary(bef) etc. all work\n(If you want to keep the lazy connection, give the fetched data a new name instead: bef_2015 &lt;- bef %&gt;% filter(year == 2015) %&gt;% collect().)\nglimpse(), head() and dplyr verbs (count(), filter(), select()) do work fine on the lazy connection, though (for column names, use the zero-row trick above). So peek lazily, filter()/select() it down, and collect() a small slice before you dig into the values.\n\n\n\nAs noted at the top of the page, $ is R’s way of saying “this column in this table”: data$koen is the column koen in the table data.\nunique(bef_data$koen) # which unique values exist in the koen column?\ntable(bef_data$koen) # frequency table: how many rows have each value?\ntable(bef_data$koen, bef_data$civst) # cross-table: distribution of sex across marital status\ntable(bef_data$koen, useNA = \"ifany\") # count NAs too - otherwise they are hidden (see warning below)\n\n\n\n\n\n\ntable() hides NA by default. Without useNA = \"ifany\", table() only counts the “real” values and drops missing values entirely - so the distribution looks complete even when part of the column is NA. Always add useNA = \"ifany\" (show the NA row only if NAs exist) or useNA = \"always\" (always show the NA row) when inspecting a column, so you spot missing values instead of overlooking them.\n\n\n\n\n\nExample with simple data\n\n# A small example with five patients and two variables:\ndf &lt;- data.frame(\n  sex          = c(\"M\", \"F\", \"M\", \"F\", \"M\"),\n  age_group    = c(\"18-40\", \"18-40\", \"41-60\", \"41-60\", \"41-60\")\n)\n\ntable(df$sex)\n#  F  M\n#  2  3       # 2 women, 3 men\n\ntable(df$sex, df$age_group)\n#    18-40  41-60\n# F      1      1    # 1 woman in 18-40, 1 woman in 41-60\n# M      1      2    # 1 man in 18-40, 2 men in 41-60",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Inspect what you got back"
     ]
   },
@@ -1105,7 +1105,7 @@
     "section": "Summarise data",
     "text": "Summarise data\n\n\n\n\n\n\nWhat is NA? NA (Not Available) is R’s term for a missing or unknown value. A cell can have NA because the information was not recorded, not reported, or does not exist for that person. Most calculation functions return NA if there is one NA in the data - unless you write na.rm = TRUE (“remove NAs”). is.na(x) returns TRUE for NA values and FALSE for everything else.\n\n\n\nWhen is NA a problem? It depends on which column is missing:\n\nNA in a key variable (index date, pnr, outcome) is serious - these persons cannot be correctly included in the analysis, and you must decide whether to exclude them.\nNA in a covariate (e.g. income) can often be handled - e.g. with a separate “unknown” category or imputation (Austin et al. 2021).\nNA from a join means the person was not found in the right-hand dataset. What that means depends on the register. In an event register (prescriptions, hospital contacts) no row usually means no event, so NA is effectively a “no”. In a status register (education, income, employment) no row means the information is unknown for that person, so NA is genuinely missing and must not be recoded to “none”. Check what a missing row means for each register in your own delivery’s documentation (DST’s variable descriptions).\n\nAlways check colSums(is.na(data)) immediately after an extraction or a join, so you detect unexpected gaps before they propagate silently through the analysis.\nsummary(bef_data) # min, max, median, mean and quartiles for all columns\nsummary(bef_data$foed_dag) # summary of one column\nFor continuous variables:\nmin(bef_data$alder, na.rm = TRUE) # smallest value (na.rm removes NAs - rm = remove)\nmax(bef_data$alder, na.rm = TRUE) # largest value\nmean(bef_data$alder, na.rm = TRUE) # mean\nmedian(bef_data$alder, na.rm = TRUE) # median\nsd(bef_data$alder, na.rm = TRUE) # standard deviation\nIQR(bef_data$alder, na.rm = TRUE) # interquartile range (Q3 - Q1)",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Inspect what you got back"
     ]
   },
@@ -1116,7 +1116,7 @@
     "section": "Check missing values",
     "text": "Check missing values\nsum(is.na(bef_data$koen)) # number of NAs in the koen column - replace with your own column name\ncolSums(is.na(bef_data)) # number of NAs per column - gives an overview of the entire dataset\ncolSums(is.na(bef_data)) returns one line with a counter per column:\n#  pnr  koen  alder  foed_dag  year  civst  opr_land  reg\n#    0     0      0         3     0      0         0    0\nHere foed_dag is missing for 3 - everything else is complete. A column with 0 has no NAs at all.\n\n\n\n\n\n\ncolSums(is.na()) counts only true NA. In register data, “missing” is often stored as an empty or blank string (whitespace) or a sentinel code - not as NA. A column can therefore show 0 NAs and still be full of empty values: e.g. a fixed-width key field filled with blanks (a 13-character field that looks empty but is 13 spaces, not NA). So also check for blank values - e.g. sum(trimws(bef_data$pnr) == \"\", na.rm = TRUE) - and look at nchar()/unique() on a slice. This matters most for join keys: a blank-but-not-NA key causes silent join errors (rows that look filled but don’t match).",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Inspect what you got back"
     ]
   },
@@ -1127,7 +1127,7 @@
     "section": "Check dates",
     "text": "Check dates\nDate columns can contain impossible values - dates far outside the study period are a sign of a conversion error or wrong column.\nmin(bef_data$foed_dag, na.rm = TRUE) # is the earliest birth date plausible?\nmax(bef_data$foed_dag, na.rm = TRUE) # is the latest birth date plausible?\n\n# Check for dates BEFORE an expected interval:\nsum(bef_data$foed_dag &lt; as.Date(\"1900-01-01\"), na.rm = TRUE) # replace the date with your lower bound\n\n# Check for dates AFTER an expected interval:\nsum(bef_data$foed_dag &gt; as.Date(\"2015-12-31\"), na.rm = TRUE) # replace the date with your upper bound\nSee DST pitfalls for the most common date conversion errors and how to fix them.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Inspect what you got back"
     ]
   },
@@ -1138,7 +1138,7 @@
     "section": "More exploration",
     "text": "More exploration\n\n\nMore exploration: count, sort and quick plots\n\nCount and sort (dplyr):\nReplace bef_data with your own dataset name and column names with your own.\nbef_data %&gt;% count(koen)               # number of rows per category\nbef_data %&gt;% count(koen, civst)        # per combination of two variables\nbef_data %&gt;% arrange(foed_dag)         # sort ascending by birth date\nbef_data %&gt;% arrange(desc(foed_dag))   # sort descending\nQuick visualisations - for getting an overview, not for publication:\nReplace bef_data with your own dataset name and column names with your own.\n# Continuous variables:\nhist(bef_data$alder)                            # histogram\nboxplot(bef_data$alder)                         # box plot\nboxplot(alder ~ koen, data = bef_data)          # box plot split by sex\n\n# Categorical variables:\nbarplot(table(bef_data$koen))                   # bar chart",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Inspect what you got back"
     ]
   },
@@ -1149,7 +1149,7 @@
     "section": "Next steps",
     "text": "Next steps\nYou can now inspect a dataset. Next steps are to know which registers contain what:\n\nCheck what your project received: six checks to run once on your own delivery before you build a cohort\nWhich register answers my question?: the decision table from question to register\nFunctions: overview: filter(), select(), mutate(), left_join() and more\ndataReporter: automatically generates an HTML report of all columns (distribution, missingness, outliers). Confirmed on DST.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Inspect what you got back"
     ]
   },
@@ -1545,7 +1545,7 @@
     "section": "",
     "text": "On this page you run one complete extraction yourself, on synthetic register data on your own computer: pick a small population from BEF, pull their hospital contacts from lpr_adm, add two variables and save the result. Do it after Read a register: open, filter, select, collect, which explains the pattern you use here; this page is the practice, not the explanation. When you are done you have a script with the four steps that most extractions in a real project repeat.\nThe data is synthetic, from fiktive (MIT licence, Sara Schwartz): fictitious persons with the structure and column names of DST registers. load_registers_schema(), generate_background_population(), and generate_registers() return tibbles. You save those with write_parquet(), and you practise open_dataset() on the files. (These local examples use open_dataset(); fastreg’s read_register() is for a configured DST project, not ad-hoc local folders.)\nThe example extracts from lpr_adm - hospital contacts, dates only, with no diagnosis join. Pulling actual diagnoses brings in rules this page does not cover: the LPR2/LPR3 split, the D-prefix, and choosing diagnosis types. Those are in Understand LPR (the National Patient Register).",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Practice run on synthetic data (your own computer)"
     ]
   },
@@ -1556,7 +1556,7 @@
     "section": "Preparation: install fiktive and generate synthetic data",
     "text": "Preparation: install fiktive and generate synthetic data\nfiktive is not on CRAN - install directly from GitHub:\ninstall.packages(\"remotes\") # only the first time\nremotes::install_github(\"sara-schwartz/fiktive\")\nlibrary(fiktive) # synthetic DST register data\nlibrary(dplyr) # filter, select, mutate, collect\nlibrary(arrow) # open_dataset, write_parquet\n\n# Generate synthetic data and save as parquet (done only once).\n# One generate_registers() call: every table shares this population, window, and seed.\n# The window includes 2015 (the BEF exercise) and both LPR eras used later\n# (LPR2 somatic contacts stop around 2019-03; LPR3 diagnoses start in 2019).\nschema &lt;- load_registers_schema()\npop &lt;- generate_background_population(n = 60, seed = 1, schema = schema)\ntables &lt;- generate_registers(\n  registers = c(\"bef\", \"lpr_adm\"),\n  population = pop,\n  schema = schema,\n  from = as.Date(\"2015-01-01\"),\n  to = as.Date(\"2020-12-31\"),\n  seed = 1\n)\n\ndir.create(\"synth_data/bef\", recursive = TRUE, showWarnings = FALSE) # create folders\ndir.create(\"synth_data/lpr_adm\", recursive = TRUE, showWarnings = FALSE)\nwrite_parquet(tables$bef, \"synth_data/bef/bef.parquet\") # save as parquet\nwrite_parquet(tables$lpr_adm, \"synth_data/lpr_adm/lpr_adm.parquet\")\nBEF is quarterly from 2008, and year is an integer, so 2015 holds several rows per person. With n = 60 that year has 240 rows but 60 people, enough for the sample below.\n\n\n\n\n\n\nThe path is relative to your working directory. \"synth_data/bef/\" is created in the folder R is set to work in - check which one with getwd(). To save elsewhere, use a full path: \"C:/Users/yourname/projects/synth_data/bef/\".\n\n\n\nYou can now practise open_dataset() exactly as on the DST server.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Practice run on synthetic data (your own computer)"
     ]
   },
@@ -1567,7 +1567,7 @@
     "section": "Step 1 - Define your study population",
     "text": "Step 1 - Define your study population\nEvery extraction starts with a list of pnr values: the people you want data for. In practice this comes from your cohort script. Here we build a small practice cohort directly from the BEF register.\n\n\nstep1_cohort.R\n\n# Open BEF - lazy connection, no data in R yet\nbef_data &lt;- open_dataset(\"synth_data/bef/\") %&gt;%\n  rename_with(tolower)\n\n# 30 people from one snapshot year:\n# quarterly BEF has several rows per person in 2015\ncohort_pnrs &lt;- bef_data %&gt;%\n  filter(year == 2015) %&gt;% # take one snapshot year\n  distinct(pnr) %&gt;% # one row per person\n  collect() %&gt;% # HERE data is fetched into R\n  slice_sample(n = 30) %&gt;%\n  pull(pnr)\n\nlength(cohort_pnrs) # 30 distinct pnr's\n\nslice_sample(n = 30) draws rows. Because BEF is quarterly, the same pnr can appear more than once, so distinct(pnr) comes first - that way you sample 30 people, not 30 rows.\nIn a real project, cohort_pnrs is a vector you built in a previous script and reload with readRDS(\"path/to/full_cohort.rds\") %&gt;% pull(pnr).\nThe signs in filter(): ,/& = AND, \\| = OR, ! = NOT, plus ==, !=, &gt;, &gt;=, %in%. Examples and the parentheses pitfall are in Combining conditions in filter().\n\n\nRecode BEF variables - what do koen, civst and reg mean?\n\nThe BEF register stores koen, civst and reg as codes - not as text. This recoding translates them into analysis-ready variables:\n# Continuing from Step 1 - bef_data is already opened with open_dataset()\n\nbef_clean &lt;- bef_data %&gt;%\n  filter(year == 2015, alder &gt;= 18) %&gt;%\n  select(pnr, year, foed_dag, koen, civst, reg) %&gt;%\n  collect() %&gt;%                          # fetch into R before mutate\n  mutate(\n    foed_dato    = as.Date(foed_dag),    # date format\n\n    # koen is numeric: 1 = male, 2 = female\n    koen_text    = if_else(koen == 1, \"Male\", \"Female\"),\n\n    # civst: marital status\n    civil_status = case_when(\n      civst %in% c(\"G\", \"P\") ~ \"Married/partner\",\n      civst %in% c(\"F\", \"O\", \"E\", \"L\") ~ \"Divorced/widowed\",\n      civst == \"U\"            ~ \"Single\",\n      TRUE                    ~ NA_character_\n    ),\n\n    # reg may be character \"81\"-\"85\"; == 81 still matches\n    region       = case_when(\n      reg == 81 ~ \"Region Nordjylland\",\n      reg == 82 ~ \"Region Midtjylland\",\n      reg == 83 ~ \"Region Syddanmark\",\n      reg == 84 ~ \"Region Hovedstaden\",\n      reg == 85 ~ \"Region Sjælland\",\n      TRUE      ~ NA_character_\n    ),\n\n    # partnered: married or in a registered partnership\n    partnered    = civst %in% c(\"G\", \"P\")\n  )\n\nhead(bef_clean)\nThe code lists above are an excerpt, adapted from Anders Aasted Isaksen’s dplyr practice vignette (MIT licence, Steno Diabetes Center Aarhus). The full vignette covers more variables and patterns.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Practice run on synthetic data (your own computer)"
     ]
   },
@@ -1578,7 +1578,7 @@
     "section": "Step 2 - Extract data from a register",
     "text": "Step 2 - Extract data from a register\nNow extract hospital contacts from lpr_adm for the cohort, with the pattern from Read a register: open, filter, select columns, collect.\n\n\nstep2_extraction.R\n\n# Open lpr_adm - lazy connection\nlpr_adm &lt;- open_dataset(\"synth_data/lpr_adm/\") %&gt;%\n  rename_with(tolower)\n\n# Extract: subset to the cohort BEFORE collect - on a real register, collecting first can crash the session\ncontacts &lt;- lpr_adm %&gt;%\n  semi_join(tibble(pnr = cohort_pnrs), by = \"pnr\", copy = TRUE) %&gt;% # only our cohort\n  select(pnr, recnum, d_inddto) %&gt;% # only the columns we use\n  collect() # HERE data is moved into R\n\nnrow(contacts) # how many contact rows?\nhead(contacts) # the first six rows\n\nWhat happened?\n\nopen_dataset() opened a lazy connection - no data in R yet\nsemi_join() and select() sent instructions to Arrow/DuckDB - still no data in R\ncollect() executed the query and fetched only the necessary rows into R\n\nSee Read a register for a detailed explanation of lazy evaluation.\n\n\n\n\n\n\nTest on a small sample first. Before running a heavy extraction on the full cohort, test the code on a few people or rows - this catches errors quickly without waiting. For example semi_join(tibble(pnr = head(cohort_pnrs, 10)), by = \"pnr\", copy = TRUE), or head(100) %&gt;% collect() while building the code. Put head() before collect(): the other way round fetches everything first.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Practice run on synthetic data (your own computer)"
     ]
   },
@@ -1589,7 +1589,7 @@
     "section": "Step 3 - Build analysis variables",
     "text": "Step 3 - Build analysis variables\nAdd variables with mutate() after collect() - now you are in R and can use all functions.\ncontacts &lt;- contacts %&gt;%\n  mutate(\n    date = as.Date(d_inddto), # explicit date class\n    year = as.integer(format(date, \"%Y\")) # year from contact date\n  )",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Practice run on synthetic data (your own computer)"
     ]
   },
@@ -1600,7 +1600,7 @@
     "section": "Step 4 - Save and reload",
     "text": "Step 4 - Save and reload\nSave with saveRDS() so the next script can reload it without re-running all the extractions.\n\n\nstep4_save.R\n\nsaveRDS(contacts, \"path/to/extract_contacts.rds\") # save to disk - change path to your own folder\n\n# Reload in the next script:\ncontacts &lt;- readRDS(\"path/to/extract_contacts.rds\")\n\nIf you do not write a full path, the file is saved in your working directory. Run getwd() to see which folder that is.\nFor a large extract, save it as Parquet instead. readRDS() always reads the whole file into memory, while a Parquet file can be opened without reading it and filtered first, the same way as the registers:\n# save the extract as Parquet\narrow::write_parquet(contacts, \"path/to/extract_contacts.parquet\")\n\n# reload it lazily, then filter() and collect() as with a register\ncontacts_lazy &lt;- arrow::open_dataset(\"path/to/extract_contacts.parquet\")\n\n\n\n\n\n\nOn DST, saved files stay on the server. Save intermediate datasets in your project folder (for example datasets/, see Log in to DST). Only aggregated results leave, through output control: see Output control and export.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Practice run on synthetic data (your own computer)"
     ]
   },
@@ -1611,7 +1611,7 @@
     "section": "Inspect the result",
     "text": "Inspect the result\nRight after an extraction you should check that you got what you expected:\nhead(contacts) # the first six rows - does it look right?\nnrow(contacts) # number of rows - as expected?\nlength(unique(contacts$pnr)) # how many unique individuals?\ncolSums(is.na(contacts)) # missing values per column\nclass(contacts$d_inddto) # is the date column Date? (not character)\nIf your extraction includes exclusion steps - e.g. “remove persons with an early diagnosis” - it is good practice to count N for each step. Replace raw and clean with your own variable names:\n# Template - replace raw and clean with your own variable names:\ncat(\"Raw extraction:        \", nrow(raw), \"\\n\") # all rows before exclusion\ncat(\"After exclusions:      \", nrow(clean), \"\\n\") # after each step\ncat(\"Excluded in total:     \", nrow(raw) - nrow(clean), \"\\n\") # difference\nThese lines cannot be run with the synthetic practice data - they are a template for use when working with your own data and an exclusion sequence. The pattern is repeated for each exclusion step and forms the basis for a STROBE (Strengthening the Reporting of Observational Studies in Epidemiology) flow diagram (a standardised diagram showing how many were excluded at each step and why; STROBE is the reporting standard for observational studies, CONSORT is for randomised trials). The same attrition counting is used in Build your study population.\nThis is a quick sanity check. The full toolkit for exploring data - summary(), table(), cross-tables and NA handling - is covered in Inspect and understand your data.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Practice run on synthetic data (your own computer)"
     ]
   },
@@ -1622,7 +1622,7 @@
     "section": "Next steps",
     "text": "Next steps\nYou have now made a complete extraction and saved it. Next steps are to learn to explore data thoroughly:\n\nCheck what your project received: six checks to run once on your project’s own registers on DST\nInspect and understand your data: the full toolkit for understanding what you have\nExtract from LPR: the complete pattern for diagnosis extractions\nAssemble and prepare the dataset: combine two extracts",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Practice run on synthetic data (your own computer)"
     ]
   },
@@ -1633,7 +1633,7 @@
     "section": "Source and adaptation",
     "text": "Source and adaptation\nStep 1 (cohort construction from BEF) is adapted from Anders Aasted Isaksen’s dplyr practice vignette (MIT licence, Steno Diabetes Center Aarhus). The synthetic tables come from fiktive. Steps 2-4 and the checklist are written for this guide.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Practice run on synthetic data (your own computer)"
     ]
   },
@@ -1739,7 +1739,7 @@
     "section": "",
     "text": "This page teaches the one pattern that every extraction in the guide follows: open a register as a lazy connection, filter the rows, select the columns, and only then fetch the result into R with collect(). Read it after Your project folder and its file types, where you saw that parquet registers are opened lazily, and after Set up register reading, which ends with a test read of a register. You can try the pattern yourself afterwards in the practice run. When you are done you can read any extraction in the guide, and you can tell whether an object is data in R or still an unsent query.\nThe reason for the pattern is size. read_csv() or readRDS() reads the entire file into memory at once, which works for your own small datasets, but BEF (the population register) and LMDB (the prescription register) have many millions of rows and would crash your session. A lazy connection lets you filter before you fetch, so only the rows you need reach memory.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Read a register: open, filter, select, collect"
     ]
   },
@@ -1750,7 +1750,7 @@
     "section": "The pattern: open connection → filter → select → fetch",
     "text": "The pattern: open connection → filter → select → fetch\nThink of a supermarket. You can either buy the whole shop and sort at home - or send a shopping list and only have what is on the list delivered. Lazy loading is the latter: you describe what you want, and only fetch the items at the end with collect().\nStep 1 - open the register as a lazy connection. Pick the way that matches your project (the rest of the pattern is identical whichever you choose):\n\nfastreg (recommended)arrow (any parquet)\n\n\nlibrary(fastreg)\nlibrary(dplyr) # %&gt;%, rename_with\n\nbef &lt;- read_register(\"bef\") %&gt;% rename_with(tolower)\nThis assumes you have pointed fastreg at your registers with one options() call at the top of the script - see Point fastreg at your registers. That call is not repeated in the guide’s examples: it belongs at the top of the script, once, not before each read.\n\n\nlibrary(arrow)\nbef &lt;- open_dataset(\n  \"E:/workdata/[projectnumber]/[your-parquet-folder]/bef/\"\n) %&gt;%\n  rename_with(tolower)\n\n\n\nSteps 2-3 - filter, select, then fetch. bef is now a lazy connection (no data has moved). The rest is the same regardless of how you opened it:\nlibrary(dplyr) # filter, select, collect\n\n# 2. Filter rows and select columns - still no data in R\nbef_filtered &lt;- bef %&gt;%\n  filter(year == 2020) %&gt;%\n  select(pnr, koen, foed_dag, familie_id)\n\n# 3. collect() - HERE the selected data is moved into R's memory\nbef_data &lt;- bef_filtered %&gt;% collect()\nSteps 1 and 2 are instructions only and cost almost no memory. collect() in step 3 is the only line that moves data.\n\n\n\n\n\n\nWhy rename_with(tolower) as the first step? Column names in DST (Statistics Denmark) registers are not capitalised consistently (PNR, pnr, Pnr). With everything in lower case from the start, the rest of your code can use pnr everywhere. Add it right after read_register() or open_dataset(), before you filter or select.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Read a register: open, filter, select, collect"
     ]
   },
@@ -1761,7 +1761,7 @@
     "section": "Filter rows and select columns before collect()",
     "text": "Filter rows and select columns before collect()\n# CORRECT - filter rows and select columns BEFORE collect\nresult &lt;- large_register %&gt;%\n  filter(year == 2020) %&gt;% # keep only the rows you need\n  select(pnr, koen, foed_dag) %&gt;% # keep only the columns you use\n  collect() # only now is data moved into R\n\n# WRONG - fetches all rows and all columns into RAM first, then filters\nresult &lt;- large_register %&gt;%\n  collect() %&gt;% # everything into RAM - can crash the session\n  filter(year == 2020)\nCalling collect() before you have narrowed the rows can crash your session, and because everyone shares the server’s RAM, it slows the server for everyone else at the same time. The more you filter and select in advance, the faster and more stably it runs.\n\n\n\n\n\n\nRule of thumb: filter() limits rows. select() limits columns. Use both before collect(), never after.\n\n\n\n\nVery large registers: compute() instead of collect()\nOn the very largest registers (LMDB, laboratory results), even a filtered result can be too big to pull into R comfortably, or you may need it as the input to several later queries. Then end the pipe with compute() instead of collect():\nlibrary(fastreg) # read_register(): returns a DuckDB-backed table\nlibrary(dplyr) # filter, select, compute, collect\n\n# compute(): run the query and keep the result as a table inside DuckDB\nlmdb_cohort &lt;- read_register(\"lmdb\") %&gt;%\n  rename_with(tolower) %&gt;%\n  filter(year &gt;= 2010) %&gt;% # reduce rows first - compute() is not a shortcut\n  select(pnr, atc, eksd) %&gt;% # reduce columns first\n  compute()\n\n# lmdb_cohort is still lazy: you can keep filtering and joining on it,\n# and every later query reads the stored result instead of the whole register.\n# collect() only at the end, once the result is small:\nstatins &lt;- lmdb_cohort %&gt;%\n  filter(substr(atc, 1, 4) == \"C10A\") %&gt;%\n  collect()\n\n\n\n\n\n\n\n\n\ncollect()\ncompute()\n\n\n\n\nWhere the result ends up\nan R data frame in R’s memory\na temporary table inside DuckDB\n\n\nWhat you can do next\nanything in R\nmore dplyr verbs, then collect()\n\n\nUse it when\nthe result is small and you are ready to analyse\nthe result is large, or several later queries start from it\n\n\n\ncompute() does not make the data disappear: DuckDB still holds the result in the server’s memory until your R session ends. It only saves you from copying it into R as well, and from re-reading the whole register for every later query. So the rule above still applies: filter() and select() first.\nIt works on the DuckDB-backed tables that read_register() and read_parquet_duckdb() give you. On an open_dataset() table (arrow), add to_duckdb() before compute().\n\n\n\n\n\n\nLater: keeping only your cohort. Once you have built a study population, you will usually want only your cohort’s people from a register. That is done with semi_join() against your cohort’s pnr, and it first matters once the cohort exists (Build your study population).\n\n\n\n\n\n\n\n\n\nNever write an actual CPR (the Civil Registration System) number (pnr) in your code. Use only variable names and vectors. A CPR number identifies a person, and a script is the file you are most likely to show a colleague or bring home.\n\n\n\n\n\nWhat !! means, and when you need it\n\nSometimes you filter on a list you defined in R yourself - typically a set of ICD (International Classification of Diseases) or year codes:\nmy_codes &lt;- c(\"DE10\", \"DE11\", \"DE14\")   # local R vector you created\nregister %&gt;% filter(substr(c_diag, 1, 4) %in% !!my_codes)   # first 4 characters, so DE109, DE112 ... also match\nThe lazy query is not executed by R, but by the database engine (Arrow/DuckDB), which runs separately from R and does not know your local variables. When the query is built, dplyr checks each name: if the register has a column called my_codes, it uses the column; if not, it looks up the R vector my_codes and copies its values into the query. So the code above usually works without !! too. The risk is a name clash: if your local variable has the same name as a column (e.g. a local year and the register’s year column), the column silently wins. !! removes that ambiguity - it means: “this is an R object, not a column name - look up its values in R and use them in the query.”\n\n\n\n\n\n\nRule of thumb: if you refer to a column in the register, write the name directly. If you refer to an R variable you created yourself, putting !! in front of it is a recommended safeguard against a name clash.\n\n\n\nThe other place this comes up is subsetting a register to your cohort’s pnr. There you use semi_join(), which takes an ordinary local table and avoids !! entirely. See Extract from LPR (the National Patient Register).",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Read a register: open, filter, select, collect"
     ]
   },
@@ -1772,7 +1772,7 @@
     "section": "Check: do you have data or just a connection?",
     "text": "Check: do you have data or just a connection?\nMany errors come from believing you have fetched data when you still have an unsent query. Ask the object what it is:\nclass(my_object)\n\n\n\n\n\n\n\n\nWhat class() returns\nWhat it means\nWhat to do\n\n\n\n\n\"tbl_df\" \"tbl\" \"data.frame\" (and no \"prudent_duckplyr_df\")\nData is in R\nNothing - you are ready\n\n\n\"prudent_duckplyr_df\" \"duckplyr_df\" \"tbl_df\" \"tbl\" \"data.frame\"\nUnsent DuckDB query (from read_parquet_duckdb(), and from read_register() in fastreg 0.14.3 or newer)\nAdd %&gt;% collect()\n\n\n\"tbl_duckdb_connection\" …\nUnsent DuckDB query (from to_duckdb(), and from read_register() in fastreg 0.14.2 or older)\nAdd %&gt;% collect()\n\n\n\"FileSystemDataset\" … \"ArrowObject\"\nArrow connection (from open_dataset())\nFilter/select, then %&gt;% collect()\n\n\n\"arrow_dplyr_query\"\nUnsent Arrow query\nAdd %&gt;% collect()\n\n\n\nWhich of the two DuckDB rows you get from read_register() depends on the fastreg version: up to 0.14.2 it opens the parquet with arrow and passes it to DuckDB, from 0.14.3 it uses duckplyr. Check yours with packageVersion(\"fastreg\"). The duckplyr result says \"data.frame\" even though nothing has been fetched yet: look for \"prudent_duckplyr_df\". As long as that is in the list, the data has not been collected. (\"Table\" is an Arrow table that is already in memory, which you rarely meet in this guide.)\n\n\nRAM is shared: clean up with rm() and gc() after large extractions\n\nOn DST all users share the server’s memory. When the memory bar in RStudio turns red, it slows everyone’s sessions.\nrm(large_register)   # removes the object from your R session (disappears from the list in the top right of RStudio)\ngc()                 # frees memory R no longer uses, so it can be handed back\nrm() removes the object from your active session - it can no longer be used in code and disappears from the Environment panel (top right in RStudio).\ngc() (garbage collection) does not affect your session - all your other objects are still there. R normally holds on to freed memory a little longer, because it is faster to reuse than to request new memory from the operating system. gc() makes R free that memory now, so it can be returned to the operating system and become available to other users on the shared DST server (how much is actually handed back, and when, depends on the system). You lose nothing - it helps your colleagues.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Read a register: open, filter, select, collect"
     ]
   },
@@ -1783,7 +1783,7 @@
     "section": "The pattern as a diagram",
     "text": "The pattern as a diagram\n\n\n\n\n\n\nflowchart TD\n    P[(\"Parquet register&lt;br&gt;on the DST server\")]:::store\n    L[\"open_dataset()\"]:::lazy\n    F[\"filter() - choose rows\"]:::lazy\n    S[\"select() - choose columns\"]:::lazy\n    J[\"inner_join() - link (optional)\"]:::lazy\n    C([\"collect()\"]):::collect\n    R[(\"data.frame in R\")]:::store\n    V[\"saveRDS() → datasets/\"]:::save\n\n    P --&gt;|\"lazy - nothing moves yet\"| L\n    L --&gt; F --&gt; S --&gt; J\n    J --&gt;|\"send the query\"| C\n    C --&gt;|\"only chosen rows + columns\"| R\n    R --&gt; V\n\n    classDef store fill:#eef0f2,stroke:#8a94a6,color:#1f2733;\n    classDef lazy fill:#eaf2fb,stroke:#4a78b5,color:#173a5e;\n    classDef collect fill:#fff3e0,stroke:#e69500,color:#7a4f00;\n    classDef save fill:#e9f7ef,stroke:#3fae6b,color:#14532d;\n\n\n\n\n\n\nThe blue steps are lazy: they only build up a query. Data moves into R only at collect() (orange), which is why filter() and select() must come before it.\n\n\n\nParquet, Arrow and DuckDB: what each one is and when each is used\n\nYou do not need to know these names to use the pattern above, but here is what happens under the hood.\nParquet is a file format that stores data column by column rather than row by row. If you only want pnr and year, the computer reads only those two columns - not the rest. That is why it is fast. Getting your registers into parquet is covered on Convert SAS files to Parquet.\nArrow and DuckDB are the two engines that run your query against the parquet. Both are lazy and both end at collect(), so your code looks the same either way. The difference is coverage:\n\n\n\n\n\n\n\n\n\nArrow\nDuckDB\n\n\n\n\nYou get one from\nopen_dataset()\nread_register() (fastreg), or to_duckdb()\n\n\nSpeed\nfast at reading parquet\nalso very fast\n\n\ndplyr coverage\ndoes not support every function\nsupports almost all of them\n\n\n\nTo move an Arrow connection over to DuckDB, pipe through to_duckdb() (from the arrow package):\nbef &lt;- open_dataset(\"path/to/bef/\") %&gt;% to_duckdb()   # now queried by DuckDB\nread_register() hands you a DuckDB-backed table already, so this step is built in and you do not call to_duckdb() yourself.\nIf you hit an error about an “unsupported function” in Arrow, that is the coverage gap: switch to DuckDB with to_duckdb(), or collect() into R first and do the operation there.\nThe handover has one gap of its own. On a table that went through to_duckdb() (which includes read_register() from fastreg 0.14.1, the version on CRAN), a filter that checks a text column against a list, filter(c_diagtype %in% c(\"A\", \"B\")), stops with the error “filter pushdown … not supported yet”. Arrow alone, and DuckDB reading the parquet itself, do not have this problem. Keep the rows with semi_join(tibble(c_diagtype = c(\"A\", \"B\")), by = \"c_diagtype\", copy = TRUE) instead, as the guide’s examples do.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Read a register: open, filter, select, collect"
     ]
   },
@@ -1794,7 +1794,7 @@
     "section": "Next steps",
     "text": "Next steps\nNext, look at what a read gave you: Inspect and understand your data. Then run the six checks on Check what your project received.\nTo run the whole pattern yourself from start to finish, on synthetic register data on your own computer, use the Practice run on synthetic data.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Read a register: open, filter, select, collect"
     ]
   },
@@ -2102,7 +2102,7 @@
     "section": "",
     "text": "Statistics Denmark’s (DST’s) variable lists describe a register. Your project gets a delivery: a copy of the registers that someone ordered, converted and placed on your project’s drive. The two can differ. Columns can be missing, keys renamed or empty, years cut off, and registers left out of the parquet folder. None of this causes an error. Your code runs, and the result is quietly wrong.\nUse this page when you start working with your project’s registers on DST, once you can open a register (Your project folder and its file types and Read a register), and before you build a cohort: spend an hour running the six checks against your own delivery. When you are done you know which registers, columns, keys and years you can rely on, and what to ask your data manager about. Each check comes with an example of what it catches.\nAll the code reads registers with read_register() from fastreg. Without fastreg, use open_dataset(\"path/to/&lt;register&gt;/\") instead; the rest is the same. To list the columns, the code fetches zero rows and reads their names, because colnames() on a lazy arrow table after rename_with() can come back empty (see Inspect your data).",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Check what your project received"
     ]
   },
@@ -2113,7 +2113,7 @@
     "section": "1. Does each register reach the end of your follow-up?",
     "text": "1. Does each register reach the end of your follow-up?\nA register in your delivery does not necessarily run as far as DST says the register does. It may have been converted a year ago, ordered for fewer years, or be a register that has closed for good (dodsaars stops in 2001, see pitfall 1). Nothing errors when your follow-up runs past the end of the data: people simply look as if nothing happened to them, which quietly skews censoring, outcomes and matching.\nSo for every register you use, check its first and last year or date against your study period before you build anything on it:\nlibrary(fastreg) # read_register()\nlibrary(dplyr) # summarise, collect\n\n# Yearly registers (BEF, AKM, UDDA, FAIK ...): look at the year column\nread_register(\"akm\") %&gt;%\n  rename_with(tolower) %&gt;%\n  summarise(first_year = min(year), last_year = max(year)) %&gt;%\n  collect()\n\n# Event registers (LMDB, LPR, DOD ...): look at the event date itself\nread_register(\"lmdb\") %&gt;%\n  rename_with(tolower) %&gt;%\n  summarise(first_date = min(eksd, na.rm = TRUE), last_date = max(eksd, na.rm = TRUE)) %&gt;%\n  collect()\nFor event registers, use the date column rather than year: year is the folder the row was filed under, not when the event happened.\nThe first and last date show only the two ends. One wrong date far in the future is enough to make a register look complete, so count the rows per year as well: a register that stops early has a last year with far fewer rows than the years before it.\n# Rows per year of the event date: look for a year that is missing or much smaller\nread_register(\"lmdb\") %&gt;%\n  rename_with(tolower) %&gt;%\n  count(eksd) %&gt;% # rows per date, counted in DuckDB: one row per day comes back\n  collect() %&gt;%\n  mutate(event_year = as.integer(format(eksd, \"%Y\"))) %&gt;% # the year the event happened, now in R\n  count(event_year, wt = n) %&gt;% # add up the daily counts per year\n  arrange(event_year) # oldest year first\nThe year is taken in R, after collect(), because the DuckDB backend that newer fastreg versions use cannot translate year() and stops with an error on a large register.\nIt also helps to know when the parquet copy was made. If the folder has not changed in a long time, newer years are probably missing:\nfile.info(\"path/to/parquet-registers/bef/\")$mtime # replace with your project's path\nIf a register stops before your follow-up ends, either end follow-up at the register’s last date, or ask your data manager whether a newer delivery or the raw SAS (a statistics program) files cover the missing years.\nIn one delivery, the LPR2 (the patient register up to 2019) contact register lpr_adm stopped on 31 December 2018, a full quarter before DST’s own LPR2 files end (31 March 2019; the regions switched their reporting to the patient register from 2019, LPR3 on 2-3 February or 2-3 March 2019). Contacts from those three months existed only in the LPR3 tables, so the standard LPR3 filter quietly removed them. See Extract from LPR (the National Patient Register) for how to check where your LPR2 stops.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Check what your project received"
     ]
   },
@@ -2124,7 +2124,7 @@
     "section": "2. Does each register have the columns DST documents?",
     "text": "2. Does each register have the columns DST documents?\nCompare the column names in your delivery with DST’s variable list for that register (Registers and variables links to each one).\nread_register(\"lpr_sksube\") %&gt;% # replace with the register you need\n  rename_with(tolower) %&gt;%\n  head(0) %&gt;% # zero rows: only the structure\n  collect() %&gt;%\n  names() # the columns you actually have\nIf a column you need is not there, no amount of filtering will bring it back. Ask your data manager whether it can be added to the delivery.\nIn one delivery, lpr_sksube (examinations and treatments) had only three columns: recnum, d_odto and year. DST’s variable list for it has 11 variables, among them the procedure code c_opr. The table could say that a procedure happened and when, but not which procedure.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Check what your project received"
     ]
   },
@@ -2135,7 +2135,7 @@
     "section": "3. Are the join keys named as documented?",
     "text": "3. Are the join keys named as documented?\nJoins fail, or join nothing, when a key has a different name than the code expects. Look for the key columns before you write a join.\nread_register(\"t_psyk_adm\") %&gt;%\n  rename_with(tolower) %&gt;%\n  head(0) %&gt;% # zero rows: only the structure\n  collect() %&gt;%\n  names() # is the person key pnr? is the contact key recnum?\nIn one delivery, the psychiatric LPR2 tables used v_cpr instead of pnr and k_recnum / v_recnum instead of recnum. See LPR2 - Psychiatric in Registers and variables for how to rename them only when your delivery needs it.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Check what your project received"
     ]
   },
@@ -2146,7 +2146,7 @@
     "section": "4. Are the join keys actually filled in?",
     "text": "4. Are the join keys actually filled in?\nA key column can exist and still be empty. Count the missing values in every key you plan to join on.\nread_register(\"lpr_a_kontakt\") %&gt;% # replace with your table\n  rename_with(tolower) %&gt;%\n  summarise(\n    rows = n(),\n    missing_key = sum(is.na(dw_ek_kontakt)) # replace with your join key\n  ) %&gt;%\n  collect()\nSome missing keys can be by design: in LPR3, a procedure attaches either to a contact or to a whole course, and the other key is left empty. A key that is missing on every row is not by design.\nIn one delivery, a project-specific LPR3 procedure table had the contact key dw_ek_kontakt empty on every single row, so joining it to the contacts returned nothing. The general LPR3 procedure register, lpr_a_procregistrering, had the key filled in and was the way out.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Check what your project received"
     ]
   },
@@ -2157,7 +2157,7 @@
     "section": "5. Is there one row per key, as documented?",
     "text": "5. Is there one row per key, as documented?\nRegisters that are documented as one row per person per year (or per family per year) do not always arrive that way. Duplicates make every join grow without an error.\nread_register(\"faik\") %&gt;%\n  rename_with(tolower) %&gt;%\n  count(familie_id, year) %&gt;% # replace with the key DST documents\n  filter(n &gt; 1) %&gt;%\n  count() %&gt;% # how many keys have more than one row - expect 0\n  collect()\nIn one delivery, FAIK (family income) from 2022 onward also carried pnr and repeated each family’s row once per family member. See Socioeconomic variables for the full check and the fix. BEF (the population register) can do the same with quarterly snapshots.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Check what your project received"
     ]
   },
@@ -2168,7 +2168,7 @@
     "section": "6. Is every register in the parquet folder?",
     "text": "6. Is every register in the parquet folder?\nA register you applied for is not necessarily converted. Some may only exist as raw SAS files, and the converted one with a similar name may be a different register.\nlist.files(\"path/to/parquet-registers/\") # replace with your project's path\nIf a register is missing, ask your data manager where it is. Reading a raw SAS file and converting it are covered in Convert SAS files to Parquet.\nIn one delivery, the death register dod was only a raw SAS file, while dodsaars was converted and easy to load. dodsaars stops in 2001 (see pitfall 1), so anyone who took the convenient one treated everyone who died after 2001 as alive.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Check what your project received"
     ]
   },
@@ -2179,7 +2179,7 @@
     "section": "When you find something",
     "text": "When you find something\nWrite it down where your project keeps its notes, with the date and the check that found it, and tell your data manager. The next person on the project will otherwise find it again the hard way. Re-run the checks when a new delivery arrives: problems can be fixed, and new ones can appear.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Check what your project received"
     ]
   },
@@ -2190,7 +2190,7 @@
     "section": "Next steps",
     "text": "Next steps\nThat was the last of the Start here steps. From here, go to what you need:\n\nWhich register answers my question?: from the question you have to the register that holds the answer\nInspect your data: the commands for checking each extract you pull from the registers\nGeneral DST pitfalls: problems that apply to every delivery",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Check what your project received"
     ]
   },
@@ -3236,7 +3236,7 @@
     "section": "",
     "text": "Use this page when you meet a file on the server at Statistics Denmark (DST) and need to know what opens it. It shows how a project folder is laid out, which R function reads each file type, and which of them read the whole file into memory at once (full loading) and which only open a connection (lazy loading). You need it right after logging in, before your first extraction, and later as a look-up. How to write a query against a lazy connection is on Read a register. Before that comes the next page, Set up register reading: checking that your registers are in parquet, pointing fastreg at them and testing a read.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Your project folder and its file types"
     ]
   },
@@ -3247,7 +3247,7 @@
     "section": "What a project folder looks like",
     "text": "What a project folder looks like\nThe raw data DST delivers is under rawdata/. Under workdata/ a new project gets an empty [projectnumber]/ folder, and the project decides how to organise it. The layout below is one possible layout, and the code examples follow it. In the code, the folder that holds the registers in parquet is written [your-parquet-folder]. Yours may differ:\nE:/rawdata/[projectnumber]/\n├── Grunddata/                   # (basic data) raw registers from DST, often SAS - read-only\n│   └── bef/  lpr_adm/  lpr_diag/  …\n└── Eksterne data/               # (external data) project-specific extracts\n    └── …\n\nE:/workdata/[projectnumber]/\n├── [your-parquet-folder]/       # registers converted to parquet\n│   └── bef/  lpr_adm/  lpr_a_kontakt/  …\n└── workspaces/\n    └── [your-name]/             # your own working area\n        └── [your-project-name]/ # one RStudio project per study\n            ├── R/               # your analysis scripts (01_, 02_, …)\n            ├── datasets/        # your own intermediate results (.rds)\n            └── output/          # tables, figures and logs\nThe paths in the code examples follow this structure. Check your own folder names with File Explorer. Two things are worth knowing:\n\nrawdata/ is read-only: you cannot edit or write to the raw register data DST delivers. You work in workspaces/, where each project member typically has their own subfolder ([your-name]/) for scripts, intermediate results and output.\nAlmost all the code in this guide assumes the registers are in parquet: if your project only has raw SAS (a statistics program) files, converting them to parquet is the first job. See Convert SAS files to Parquet.\n\nHow to name the scripts in R/ is covered in Good coding practice.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Your project folder and its file types"
     ]
   },
@@ -3258,7 +3258,7 @@
     "section": "Lazy or full loading: parquet is lazy, everything else is not",
     "text": "Lazy or full loading: parquet is lazy, everything else is not\nEvery file type below loads one of two ways.\nFull loading (readRDS, read_sas, read_csv, read_xlsx) reads the entire file into RAM straight away. Fine for your own intermediate results; it would crash your session on a whole register.\nLazy loading (parquet) opens a connection instead, and fetches rows only when you call collect(). That is what lets you work with registers of millions of rows.\nHow to write a query against a lazy connection is on Read a register.\n\n\n\n\n\n\nA full load of a large SAS file can cost you your session, and slows everyone else. On DST all users share the server’s RAM, and DST automatically closes processes (RStudio sessions, jobs) when RAM is close to full, so an oversized read_sas() can lose you your unsaved work. If you use a SAS file repeatedly, convert it to parquet once: see Convert SAS to parquet for the procedure and Mind your RAM in the shared environment for the practical habits. DST’s own advice is in Reducing RAM use in the shared environment (PDF, in Danish).",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Your project folder and its file types"
     ]
   },
@@ -3269,7 +3269,7 @@
     "section": "Which function opens which file type",
     "text": "Which function opens which file type\n\n\n\n\n\n\n\n\n\nFile type\nPackage\nFunction\nLoading\n\n\n\n\n.parquet / parquet folder\narrow, fastreg or duckplyr\nopen_dataset(\"path/\"), read_register(\"name\") or read_parquet_duckdb(\"path/\")\nLazy - nothing in RAM until collect()\n\n\n.rds\nbase R\nreadRDS(\"path/to/file.rds\")\nFull - entire file into RAM\n\n\n.sas7bdat\nhaven\nread_sas(\"path/to/file.sas7bdat\")\nFull - entire file into RAM\n\n\n.csv\nreadr\nread_csv(\"path/to/file.csv\")\nFull - entire file into RAM\n\n\n.xlsx\nreadxl\nread_xlsx(\"path/to/file.xlsx\")\nFull - entire file into RAM\n\n\n\n\nThree ways to open parquet\n\nopen_dataset() (arrow): you write the path to the parquet folder, e.g. open_dataset(\"path/to/bef/\"). It works on any parquet, on any project.\nread_register() (fastreg): you write only the register name, e.g. read_register(\"bef\"), because you have told fastreg once where the parquet lives (see Point fastreg at your registers; every read_register() example in this guide assumes that call has been made). It hands you a DuckDB-backed table, so more dplyr functions work without an extra to_duckdb() step. It requires that the registers were converted with fastreg.\nread_parquet_duckdb() (duckplyr): you write the path, like open_dataset(), but you get a DuckDB-backed table straight away, without the arrow-to-DuckDB step (to_duckdb()). Since fastreg 0.14.3, read_register() uses this same function underneath. It does not make it safe to filter a datetime column such as kont_starttidspunkt with a date: that rule applies whichever of the three you use (see pitfall 4). It needs an up-to-date duckplyr and duckdb: DST’s pre-installed versions are old and come back after every server reset, so reinstall them at the start of each session.\n\nWhichever you pick, the rest of your code is the same: filter(), select() and collect() are written the same way, and you do not need to rewrite existing scripts to use a different one.\nThe exact path depends on your project and server. Column names for each register are in Registers and variables.\n\n\n\n\n\n\nNoteWhen the years do not have the same columns - union_by_name\n\n\n\n\n\nA converted register folder holds one parquet file per year (see Reading a register that is split by year), and they are read as one table. That works as long as every year has the same columns. It stops working when a register changes structure partway through, for instance a column that appears in 2022 but not in 2021.\nWith read_parquet_duckdb() you handle that with an option:\nlibrary(duckplyr) # read_parquet_duckdb()\n\nbef &lt;- read_parquet_duckdb(\n  \"E:/workdata/[projectnumber]/[your-parquet-folder]/bef\",\n  options = list(union_by_name = TRUE)\n)\nunion_by_name = TRUE matches the files’ columns by name instead of by position, and fills in NA for the years where a column does not exist. Without it, DuckDB expects every file to have the same columns and stops with an error when they do not.\nDo not switch it on by default. Without it you get an error that tells you the register changed structure, which you want to know before you analyse it. With it you get a column that is silently NA for some years, and an NA you did not expect is much harder to spot than an error. Use it once you know what changed and have decided to read everything anyway.\nYou only need it for a folder of several files with differing columns. A single file, or a register whose years all match, does not need it.\nfastreg’s read_register() and read_parquet_dataset() already combine the years by column name (with arrow’s unify_schemas up to version 0.14.2, with union_by_name from 0.14.3), so with them you get the NA-filled columns, not the error.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Your project folder and its file types"
     ]
   },
@@ -3280,7 +3280,7 @@
     "section": "Reading a register that is split by year",
     "text": "Reading a register that is split by year\nDST delivers registers as SAS files, often one per year. Converting them to parquet is a job the project does once, and fastreg writes the result partitioned by year, as &lt;register&gt;/year=YYYY/part-XXX.parquet, so a converted register is a folder of yearly files. See Convert SAS files to Parquet.\nYou do not open those one at a time. Both open_dataset(\"path/to/bef/\") and read_register(\"bef\") read the whole folder, including the per-year subfolders, as a single combined dataset. So you pick years by filtering on the year column in the data:\nbef %&gt;% filter(year == 2015)\nThat column exists because of how the register was partitioned at conversion, not because DST supplies it, so its name can differ between projects. Check it in your own files.\n\n\n\n\n\n\nyear says which folder a row came from, nothing more. It is not a date and it is not a DST variable. Because the files are split by year, filtering on it means the other years are never opened, which keeps a query against a very large register fast. Use it to limit how much gets read.\nDo not use it to decide when something happened. year == 2020 in BEF (the population register) does not tell you which of the four quarterly snapshots you have, only which folder the row sat in. Whenever the timing matters to your research question, use the register’s own date column (hf_vfra in the education register, UDDA, d_inddto in lpr_adm, referencetid in BEF) and keep year for speed.\nThe two uses look identical in the code, which is why this is also listed in DST pitfalls.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Your project folder and its file types"
     ]
   },
@@ -3291,7 +3291,7 @@
     "section": "RDS: the format you write yourself",
     "text": "RDS: the format you write yourself\nRDS is R’s own format. It preserves types, factor levels and column names exactly. You save an intermediate result in one script and reload it in the next, so script 2 does not have to re-run script 1:\nsaveRDS(cohort, \"path/to/full_cohort.rds\") # save an R object to disk\ncohort &lt;- readRDS(\"path/to/full_cohort.rds\") # read it back in the next script\n\n\nRarer formats (Stata, SPSS, Feather, RData)\n\nYou rarely meet these in a DST cohort study:\n\n\n\nFile type\nPackage\nFunction\n\n\n\n\n.dta (Stata)\nhaven\nread_dta()\n\n\n.sav (SPSS)\nhaven\nread_sav()\n\n\n.feather\narrow\nread_feather()\n\n\n.rdata / .rda\nbase R\nload()\n\n\n\n.rdata/.rda differs from .rds in that it can save multiple objects at once - but .rds is preferred because you control what the object is called when you read it back in.\n\n\n\nWhen to use each format (Parquet, RDS, SAS, CSV)\n\nThe three formats you work with day to day:\n\n\n\n\n\n\n\nFile type\nUsed for\n\n\n\n\nParquet\nThe large registers (BEF, LPR, LMDB …). You load them lazily and filter before fetching data.\n\n\nRDS\nYour own intermediate results - datasets you save from one script and reload in the next.\n\n\nSAS\nFormat tables and raw register data not yet converted to parquet.\n\n\n\nSAS - for format tables and unconverted register data:\nlibrary(haven)\ndf &lt;- read_sas(\"E:/rawdata/[projectnumber]/lpr_adm2018.sas7bdat\")\nLoading a large SAS file is slow and takes the whole file into RAM, which is why projects convert their registers to parquet. Only use SAS for format tables and files without a parquet version.\nCSV - for exporting finished tables (e.g. at repatriation):\nlibrary(readr)\nwrite_csv(my_table, \"output/table1.csv\")\nNever save raw register data as CSV, only aggregated results. See Output control and export for the rules.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Your project folder and its file types"
     ]
   },
@@ -3302,7 +3302,7 @@
     "section": "Next step",
     "text": "Next step\nNext is Set up register reading: check that your registers are in parquet, point fastreg at them and test a read. After that, how to query a lazy connection and what collect() does is on Read a register.\n\n\n\n\n\n\nTipFurther reading\n\n\n\n\nImport and export in The Epidemiologist R Handbook.\nArrow in R for Data Science: reading parquet with open_dataset() and using dplyr directly on arrow data, the loading pattern this guide builds on.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Your project folder and its file types"
     ]
   },
@@ -3652,7 +3652,7 @@
     "href": "index.html",
     "title": "Register-based research at Statistics Denmark",
     "section": "",
-    "text": "This guide is for researchers who do register-based studies on the Statistics Denmark (DST) research servers and do the data work themselves in R.\nIt assumes that your project already has access to DST and that your registers have been delivered. It does not cover how to apply for data, and it does not teach statistical methods: the analysis pages show which R tools fit a register study and point to courses and books for the theory.\nOne assumption runs through almost all the code: your project’s registers are stored as parquet files, and you read them by name with the R package fastreg, as in read_register(\"bef\"). Set up register reading checks whether that holds for your project and says what to do if it does not.",
+    "text": "This guide is for researchers who do register-based studies on the Statistics Denmark (DST) research servers and do the data work themselves in R.\nIt assumes that your project already has access to DST and that your registers have been delivered. It does not cover how to apply for data, and it does not teach statistical methods: the analysis pages show which R tools fit a register study and point to courses and books for the theory.\nOne assumption runs through almost all the code: your project’s registers are stored as parquet files, and you read them by name with the R package fastreg, as in read_register(\"bef\"). Set up register reading checks whether that holds for your project and says what to do if it does not.\nReading SAS files today? Steps 4 to 6 under Start here are the ones that change your daily work.",
     "crumbs": [
       "Overview"
     ]
@@ -3671,8 +3671,8 @@
     "objectID": "index.html#start-here",
     "href": "index.html#start-here",
     "title": "Register-based research at Statistics Denmark",
-    "section": "New to register research on DST? Start here",
-    "text": "New to register research on DST? Start here\nYou do not need experience with registers. Do these seven steps in order:\n\nPlan your study\nR: the bare essentials (skip it if you know R)\nLog in to DST\nYour project folder and its file types\nSet up register reading (parquet and fastreg)\nRead a register: open, filter, select, collect, then inspect what you got back\nCheck what your project received\n\nKnow DST, but new on a project? Steps 5 and 7 are the ones to do again. No access to DST yet? The practice run on synthetic data does a complete extraction on your own computer.",
+    "section": "Start here: set up and read a register",
+    "text": "Start here: set up and read a register\nYou do not need experience with registers. Do these seven steps in order:\n\nPlan your study\nR: the bare essentials (skip it if you know R)\nLog in to DST\nYour project folder and its file types\nSet up register reading (parquet and fastreg)\nRead a register: open, filter, select, collect, then inspect what you got back\nCheck what your project received\n\nKnow DST, but new on a project? Steps 5 and 7 are the ones to do again. No access to DST yet? The practice run on synthetic data does a complete extraction on your own computer.",
     "crumbs": [
       "Overview"
     ]
@@ -4148,7 +4148,7 @@
     "section": "",
     "text": "Use this page before you write any code, ideally before you apply for data. It takes you through what to settle on paper: a precise research question, which registers cover your exposure, outcome and covariates, which covariates to adjust for (chosen with a causal diagram), and who your comparison group is. When you are done you have a one-page overview of the study and the start of an analysis plan. Nothing here needs R or access to Statistics Denmark (DST).",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Plan your study"
     ]
   },
@@ -4159,7 +4159,7 @@
     "section": "What type of study are you doing?",
     "text": "What type of study are you doing?\nAlmost all register-based research is observational: you observe what has already happened, without intervening. Registers record the past, so you cannot randomise anyone. The two classic analytical designs are case-control and cohort; Build your study population shows how to build a matched cohort study.\n\n\nCase-control or cohort: what is the difference?\n\nThe two designs differ in which end you start from:\n\n\n\n\n\n\n\n\n\nCohort\nCase-control\n\n\n\n\nStarting point\nExposure\nOutcome\n\n\nDirection\nFollows forward: exposed → outcome\nLooks back: case → prior exposure\n\n\nBest when\nExposure is rare; multiple outcomes\nOutcome is rare; single outcome\n\n\nEffect measure\nIncidence, relative risk (RR), hazard ratio\nOdds ratio (OR)\n\n\nIn registers\nDefine exposed group + comparator cohort, follow forward\nFind all cases, select controls, look back at exposure\n\n\n\nA cohort study follows people forward in time from the index date and measures how many develop the outcome, which is why you can compute incidence and risk. It is well suited when you have several outcomes (see the all_dx approach in Extract from LPR).\nA case-control study starts from those who already have the outcome and matches them with controls without it. That is efficient for rare outcomes, but cannot compute absolute risk.\nWith register data you can do both, because the entire population’s history is available. Build your study population shows a matched cohort study step by step, and Case-control the other design.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Plan your study"
     ]
   },
@@ -4170,7 +4170,7 @@
     "section": "Key concepts",
     "text": "Key concepts\nThese five terms are used throughout the guide.\n\nCohort\n\nA group of people followed over time because they share a particular characteristic at a particular point in time. Example: all patients who underwent bariatric surgery in the period 2010–2024.\n\nIndex date\n\nThe start date of follow-up, the point from which you begin counting. For operated patients this is typically the date of surgery. For matched comparators the same date as the matched operated patient is assigned. In a case-control study the index date is the case’s outcome date, and its controls get the same date.\n\nExposure\n\nThe factor whose effect you are investigating, e.g. a surgery, a medication, or a diagnosis.\n\nOutcome\n\nWhat you are measuring, e.g. onset of a disease, a hospitalisation, or death.\n\nCovariates\n\nVariables you include to account for confounding, that is, factors that affect both exposure and outcome. Examples: age, sex, comorbidity, socioeconomic status.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Plan your study"
     ]
   },
@@ -4181,7 +4181,7 @@
     "section": "1. What do I want to investigate?",
     "text": "1. What do I want to investigate?\nFormulate your research question precisely before looking at any data. The six questions below are the ones every later page assumes you have answered.\n\n\n\n\n\n\nExample study (illustration only). The examples on this page, and in many code examples across the guide, use one made-up study: does bariatric surgery change the risk of hip fracture? It is not a real project. The choices in it are there to show the method, not as recommendations for your study.\n\n\n\n\n\n\n\n\n\n\nQuestion\nExample\n\n\n\n\nWho is my population?\nAdults living in Denmark, 2010–2024\n\n\nWhat is my exposure?\nBariatric surgery\n\n\nWhat is my outcome?\nHip fracture (ICD-10 S72)\n\n\nWhen does follow-up start?\nDate of surgery (index date)\n\n\nWhen does it end?\nDiagnosis, death, emigration, or end of study period\n\n\nWhich confounders should be adjusted for?\nAge, sex, comorbidity, SES (socioeconomic status)\n\n\n\nMake sure follow-up starts at the same moment eligibility and exposure are decided. When those drift apart you get immortal time bias.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Plan your study"
     ]
   },
@@ -4192,7 +4192,7 @@
     "section": "2. Which registers cover what?",
     "text": "2. Which registers cover what?\nThese are the registers most cohort studies draw on, with the short names the guide uses for them.\n\n\n\n\n\n\n\nWhat do you need to find?\nRegister\n\n\n\n\nDemographics (age, sex, residence)\nBEF - Population Register\n\n\nHospital diagnoses and contacts\nLPR - National Patient Register (LPR2 + LPR3)\n\n\nDispensed prescriptions\nLMDB - Prescription Register\n\n\nDate of death (for censoring)\nDOD - Death Register\n\n\nEmigration (for censoring)\nVNDS - Migration Register\n\n\nEducation\nUDDA - Education Register\n\n\nIncome\nFAIK - Family Income Register\n\n\nEmployment\nAKM - Labour Classification Module\n\n\n\nColumn names and join keys for each register are in Registers and variables. To see which register answers which question, go to Which register answers my question?.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Plan your study"
     ]
   },
@@ -4203,7 +4203,7 @@
     "section": "3. Choose your covariates using a DAG",
     "text": "3. Choose your covariates using a DAG\nAdjusting for as many variables as possible is not the goal: adjusting for the wrong ones can introduce bias instead of removing it.\nA DAG (directed acyclic graph, a causal diagram) is a drawing of your assumptions about how exposure, outcome and other variables relate to each other. It makes your assumptions explicit and helps you choose the right set of covariates.\nRules of thumb:\n\nAdjust for confounders: variables that affect both exposure and outcome (e.g. age, comorbidity).\nDo NOT adjust for mediators: variables that lie on the causal pathway between exposure and outcome (this removes part of the effect you want to measure).\nDo NOT adjust for colliders: common effects of two variables (this opens a spurious association).\n\nYou do not have to work the rules out by hand. dagitty.net takes your drawing and returns the minimal adjustment set: the smallest group of variables that removes the confounding without opening a new bias through a collider.\n\n\nExample study (illustration only): a DAG for surgery and hip fracture, with a confounder, a mediator and a collider\n\nDoes bariatric surgery affect the risk of hip fracture?\n\n\n\n\n\n\nFigure 1: DAG of surgery → hip fracture with a confounder (age), a mediator (bone loss) and a collider (hospitalisation).\n\n\n\n\nAge is a confounder: it affects both the probability of surgery and of hip fracture. Adjust for it.\nBone loss (lower bone density after surgery) is a mediator: it lies on the path surgery → bone loss → hip fracture. Do not adjust, because that removes part of the effect you want to measure.\nHospitalisation is a collider: both surgery and hip fracture lead to hospitalisation. Do not adjust, because it opens a spurious association.\n\nYou can paste the model straight into dagitty.net and have the minimal adjustment set computed:\ndag {\n  Age            [pos=\"0,-1\"]\n  Surgery        [exposure, pos=\"-1.5,0\"]\n  BoneLoss       [pos=\"0,0\"]\n  HipFracture    [outcome,  pos=\"1.5,0\"]\n  Hospitalisation [pos=\"0,1\"]\n  Age      -&gt; Surgery\n  Age         -&gt; HipFracture\n  Surgery     -&gt; BoneLoss\n  BoneLoss    -&gt; HipFracture\n  Surgery     -&gt; Hospitalisation\n  HipFracture -&gt; Hospitalisation\n}\nFor this DAG the minimal adjustment set is {Age}: you only need to adjust for age.\n\n\n\n\n\n\n\nTipWhere to learn to draw a DAG\n\n\n\n\nCausal Diagrams: Draw Your Assumptions Before Your Conclusions: free HarvardX course by Miguel Hernán.\nHernán & Robins, Causal Inference: What If: the textbook (free PDF), also in Learning resources.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Plan your study"
     ]
   },
@@ -4214,7 +4214,7 @@
     "section": "4. Who do you compare with? The comparison cohort",
     "text": "4. Who do you compare with? The comparison cohort\nMany studies compare an exposed group with a comparison cohort (also called a comparator cohort). How you build it is a design decision to make on paper. At this stage you only need to settle four things:\n\nWho is an appropriate comparator? An active comparator (people with the same indication starting an alternative treatment, which reduces confounding by indication), or a matched sample of the background population.\nWhat decides the comparator’s index date, since the exposure does not give them one.\nWhich variables you match on, and at what ratio (e.g. age, sex and calendar year, 1:5).\nWhat happens if a comparator becomes exposed later.\n\nEach of these, plus eligibility at index, the shared exclusions and the immortal-time trap, is worked through in Build your study population and Comparison cohort.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Plan your study"
     ]
   },
@@ -4225,7 +4225,7 @@
     "section": "5. Write a one-page overview of the study",
     "text": "5. Write a one-page overview of the study\nBefore opening R, answer these questions in writing:\n\nWhich variables do I need? (patient information - age, sex, diagnoses etc. - and for which years)\nWhich registers contain this information? (LPR, BEF, LMDB, …)\nIn what order should data be assembled? (define population → extract outcome → extract covariates)\n\n\n\nExample study (illustration only): overview for the hip fracture study\n\nPopulation:   Adults who have undergone bariatric surgery, 2010–2024, identified by\n              SKS procedure codes in LPR: lpr_sksopr (LPR2, to early 2019) and\n              lpr_a_procregistrering (LPR3, from 2019)\n              Matched comparators from the Population Register (BEF)\n\nOutcome:      First hip fracture (LPR - ICD-10: S72)\n              Date: first contact with an S72 diagnosis after the surgery date\n\nCovariates:   Age and sex (BEF)\n              Comorbidity (LPR - 5-year lookback, i.e. diagnoses in the 5 years before index date)\n              Education (UDDA)\n              Income (FAIK via BEF familie_id)\n              Employment (AKM)\n\nCensoring:    Death (DOD)\n              Emigration (VNDS)\n              End of study period (31 Dec 2024)",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Plan your study"
     ]
   },
@@ -4236,7 +4236,7 @@
     "section": "6. Write an analysis plan",
     "text": "6. Write an analysis plan\nAn analysis plan is a document you write before looking at your data. It commits you to design, statistics and variables before results can colour your decisions.\n\nSkeleton: use the STROBE checklists (Strengthening the Reporting of Observational Studies in Epidemiology). For studies on routinely collected data, RECORD (REporting of studies Conducted using Observational Routinely-collected health Data) extends STROBE, and RECORD-PE covers pharmacoepidemiology.\nPre-registration: you can register the plan publicly before you start, for example on the Open Science Framework.\n\n\n\n\n\n\n\nPower and sample size. Even large registers have limited power (the ability to detect an effect that is really there) for rare outcomes or small subgroups. Already in the plan, consider the smallest effect you could meaningfully detect with your expected number of events. The pwr package does simple power and sample-size calculations; for survival and rate designs it is the number of events, more than the number of people, that drives your power.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Plan your study"
     ]
   },
@@ -4247,7 +4247,7 @@
     "section": "Next steps",
     "text": "Next steps\nOnce you have your overview in place:\n\nNew to R: R: the bare essentials\nReady for the DST server: Log in to DST",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "Plan your study"
     ]
   },
@@ -4258,7 +4258,7 @@
     "section": "",
     "text": "Read this page if you have never used R, before you log in to Statistics Denmark (DST). It covers the RStudio window, running a line of code, what an object, a function and a package are, and the six functions that appear in almost every extraction. It is the minimum for following the code on the pages that follow and does not replace an R course. Commands for looking at data come in Inspect and understand your data, once you have data to look at.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "R: the bare essentials"
     ]
   },
@@ -4269,7 +4269,7 @@
     "section": "Download R and RStudio",
     "text": "Download R and RStudio\nBoth are already installed on the DST server, so you do not have to do anything here. If you want to practise locally first, install R and then RStudio Desktop, both free. If you want to learn R properly alongside this guide, the courses and books are in Learning resources.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "R: the bare essentials"
     ]
   },
@@ -4280,7 +4280,7 @@
     "section": "RStudio for the first time",
     "text": "RStudio for the first time\nRStudio is divided into four panels:\n\n\n\nRStudio’s four panels\n\n\nSource: Wikipedia / RStudio, CC BY-SA 4.0\nTop left - Script editor\nThis is where you write and save your code. You can have multiple scripts open at once and switch between them using the tabs at the top of the panel. Remember to save changes regularly with Ctrl+S (Cmd+S on a Mac).\nTop right - Environment / History / Connections\n\nEnvironment: shows all objects you have created in the current R session - data frames, vectors, lists. Functions from packages (e.g. filter() from dplyr) are not shown here; only what you have created yourself. It also shows how much memory each object takes, which matters on a shared server - see Seeing your memory use from inside R.\nHistory: a log of all commands you have run in the console.\n\nBottom left - Console\nCode is executed here and output and error messages are shown here. You can type commands directly in the console - but they are not saved. All work you want to keep must be in a script.\nBottom right - Files / Plots / Packages / Help\n\nFiles: a file browser for your folders and files on the server.\nPlots: graphs you create are shown here - even before they are saved.\nPackages: list of all installed packages. A tick next to a package means it is loaded with library() and ready to use.\nHelp: help documentation, with description, arguments and examples for a function. Two ways in: type ?functionname in the console (e.g. ?filter), or place the cursor inside a function name in your script and press F1.\n\n\n\n\n\n\n\nIf a panel disappears: go to View → Panes → Show All Panes in the menu bar at the top. You can also click the icon with four squares in the menu bar.\n\n\n\nRun code: place the cursor on a line and press Ctrl+Enter (Cmd+Return on a Mac). On the DST server it is Ctrl+Enter also when you connect from a Mac, see the Mac keyboard step in Log in to DST.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "R: the bare essentials"
     ]
   },
@@ -4291,7 +4291,7 @@
     "section": "Open a script, write one line, run it",
     "text": "Open a script, write one line, run it\nFile → New File → R Script\nWrite these three lines and run them one at a time with Ctrl+Enter:\nx &lt;- 5 # assign the value 5 to the variable x\nx # type the variable name to see the contents\nx * 2 # use the variable in a calculation\n\nWhat is an object?\nx &lt;- 5 creates an object. The arrow &lt;- means “store what is on the right under the name on the left”. From now on x stands for the value 5 - until you overwrite it yourself. The pattern is always the same:\nname &lt;- something\nYou name something so you can reuse it later without writing it out again. Almost everything in R is an object: a single number, an entire table, a model. When you fetch (part of) a register with collect(), for example, you typically store it in an object so you can keep working with it:\nbef_data &lt;- bef %&gt;% filter(year == 2020) %&gt;% collect() # store the fetched rows in the object bef_data\nThe objects you create appear in the Environment panel in the top right of RStudio.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "R: the bare essentials"
     ]
   },
@@ -4302,7 +4302,7 @@
     "section": "What is a function? A package? What does library() do?",
     "text": "What is a function? A package? What does library() do?\nA function is a command that performs an action. filter(data, age &gt; 50) is a function. sum(c(1, 2, 3)) is a function. You recognise functions by their parentheses.\nWhat is inside the parentheses? The parentheses are always there - but they are not always filled. It depends on whether the function needs input to know what to do:\n\nfilter(age &gt; 50): requires the condition; otherwise it does not know what to filter on\nopen_dataset(\"E:/workdata/...\"): requires the path; otherwise it does not know what to open\ncollect(): requires nothing; it already knows what to fetch, because the pipe has sent data forward to it\n\nRule of thumb: in a pipe, empty parentheses usually mean the function acts on what has been passed forward via the pipe, without needing anything extra from you. Outside a pipe, empty parentheses just mean the function needs no input, e.g. getwd(), Sys.Date() or gc().\nA package is a collection of functions written by others that you can load. R comes with base functions, but most of what this guide uses is in packages such as dplyr and arrow.\nlibrary() loads a package so its functions are available in your session.\ninstall.packages(\"dplyr\") # install the package once (or after a server reset)\nlibrary(dplyr) # load the package at the start of each session\nYou will see library(dplyr) at the top of almost every script.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "R: the bare essentials"
     ]
   },
@@ -4313,7 +4313,7 @@
     "section": "Six functions and symbols you will meet throughout the guide",
     "text": "Six functions and symbols you will meet throughout the guide\nYou will see these in almost every extraction. You do not need to understand them in detail now, only recognise them.\nThe symbol %&gt;% (the pipe) is everywhere. It passes the result from one line forward as input to the next. df %&gt;% filter(age &gt; 50) means: “take df, and pass it to filter()”. This makes it possible to chain steps together and read code from top to bottom.\n\n\n\n\n\n\n\n\nFunction\nWhat it does\nExample\n\n\n\n\nfilter()\nKeep rows that meet a condition\ndf %&gt;% filter(age &gt; 50)\n\n\nselect()\nChoose which columns to keep\ndf %&gt;% select(pnr, age, sex)\n\n\ncollect()\nFetch parquet data into R’s memory\nregister %&gt;% filter(...) %&gt;% collect()\n\n\nmutate()\nCreate a new column or modify an existing one\ndf %&gt;% mutate(age_cat = age &gt; 65)\n\n\nleft_join()\nLink two datasets - keep all rows from the left\ncohort %&gt;% left_join(bef, by = \"pnr\")\n\n\n%&gt;%\nThe pipe - passes the result to the next function\ndf %&gt;% filter(age &gt; 50) %&gt;% select(pnr)\n\n\n\nThe pipe %&gt;% is explained in detail in Functions: overview, and collect() in Read a register: open, filter, select, collect.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "R: the bare essentials"
     ]
   },
@@ -4324,7 +4324,7 @@
     "section": "When you get stuck",
     "text": "When you get stuck\nAsk a colleague first, then search the error message, and treat AI as a last resort you have to check. What to do when you see a red message, what the common error messages mean, and how to ask a question without breaking DST’s rules are on Troubleshooting.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "R: the bare essentials"
     ]
   },
@@ -4335,7 +4335,7 @@
     "section": "Keyboard shortcuts in RStudio",
     "text": "Keyboard shortcuts in RStudio\nThe five you will use on day one. On the DST server RStudio runs on Windows, so the Windows column is the one that applies there, also when you connect from a Mac.\n\n\n\n\n\n\n\n\nMac\nWindows\nAction\n\n\n\n\nOption + -\nAlt + -\nInsert the assignment operator &lt;-\n\n\nCMD + SHIFT + M\nCTRL + SHIFT + M\nInsert pipe (%&gt;% or \\|&gt;)\n\n\nCMD + Return\nCTRL + Enter\nRun line/selection and move to next\n\n\nCMD + S\nCTRL + S\nSave\n\n\nF1\nF1\nOpen help for the function at the cursor\n\n\n\n\n\nMore shortcuts, once you are writing longer scripts\n\n\n\n\n\n\n\n\n\nMac\nWindows\nAction\n\n\n\n\nOption + Return\nAlt + Enter\nRun line/selection and stay on same line\n\n\nCMD + SHIFT + R\nCTRL + SHIFT + R\nInsert section heading in script\n\n\nCMD + Z\nCTRL + Z\nUndo\n\n\nCMD + SHIFT + Z\nCTRL + SHIFT + Z\nRedo\n\n\nCMD + A\nCTRL + A\nSelect all\n\n\nCMD + SHIFT + A\nCTRL + SHIFT + A\nReformat/re-indent code\n\n\nOption + ←/→\nCTRL + ←/→\nJump one word at a time\n\n\nOption + SHIFT + ←/→\nCTRL + SHIFT + ←/→\nSelect word by word\n\n\n\nSection headings are what build the script outline - see Find your way around a long script.\n\n\n\n\n\n\n\nPipe shortcut: choose which pipe is inserted. Tools → Global Options → Code → Use native pipe operator controls whether CTRL/CMD+SHIFT+M inserts |&gt; (native, newer R) or %&gt;% (magrittr, the dplyr convention).",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "R: the bare essentials"
     ]
   },
@@ -4346,7 +4346,7 @@
     "section": "Next steps",
     "text": "Next steps\nNext is getting onto the server: Log in to DST.",
     "crumbs": [
-      "New to DST? Start here",
+      "Start here: set up and read a register",
       "R: the bare essentials"
     ]
   },
