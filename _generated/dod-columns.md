@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/dod.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [DOD in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/DOD%20-%20D%C3%B8de%20i%20Danmark.html)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier |

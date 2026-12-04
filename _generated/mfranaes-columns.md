@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/mfranaes.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [MFRANAES in DST's variable list](https://www.dst.dk/extranet/forskningvariabellister/Bestillingsliste.xlsx)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`FK_MFR`** | character | join key |  |

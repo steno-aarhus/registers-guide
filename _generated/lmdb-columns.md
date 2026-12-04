@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/lmdb.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [LMDB in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/LMDB%20-%20L%C3%A6gemiddeldatabasen.html)
+
 | Column | Type | Role | Label | Years |
 | --- | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier | 1995-Q2 to 2025-Q2 |

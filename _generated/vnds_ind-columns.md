@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/vnds_ind.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [VNDS_IND in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/VNDS_IND%20-%20Indvandringer.html)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier |

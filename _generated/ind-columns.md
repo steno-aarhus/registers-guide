@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/ind.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [IND in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/IND%20-%20Indkomst.html)
+
 | Column | Type | Role | Label | Years |
 | --- | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier |  |

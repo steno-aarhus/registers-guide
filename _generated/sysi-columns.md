@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/sysi.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [SYSI in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/SYSI%20-%20Sygesikring%20%286-cifret%29.html)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier |

@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/t_psyk_afl.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [T_PSYK_AFL in DST's variable list](https://www.dst.dk/extranet/forskningvariabellister/Bestillingsliste.xlsx)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`recnum`** | character | join key | Contact identifier |

@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/ftforael.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [FTFORAEL in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/FTFORAEL%20-%20Fertilitet%20-%20for%C3%A6lder.html)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`PNR`** | character | join key | Personal identifier |

@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/sssy.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [SSSY in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/SSSY%20-%20Sygesikring%20%286-cifret%29.html)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier |

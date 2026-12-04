@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/vnds.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [VNDS in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/VNDS%20-%20Historiske%20vandringer.html)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier |

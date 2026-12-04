@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/ftnaevn.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [FTNAEVN in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/FTNAEVN%20-%20Fertilitet%20-%20N%C3%A6vner.html)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`PNR`** | character | join key | Personal identifier |

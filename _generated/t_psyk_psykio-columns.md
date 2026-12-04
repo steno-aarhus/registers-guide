@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/t_psyk_psykio.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [T_PSYK_PSYKIO in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/PSYK_PSYKIO%20-%20Landspatientregistret%20psykiatri%20-%20s%C3%A6rlige%20psykiatrisk%20oplysninger.html)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`recnum`** | character | join key | Contact identifier |

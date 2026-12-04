@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/t_psyk_pas.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [T_PSYK_PAS in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/Datasaetlister/PSYK_PAS%20-%20Landspatientregistret%20psykiatri%20-%20oplysninger%20om%20passiv%20ventetid.html)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`recnum`** | character | join key | Contact identifier |

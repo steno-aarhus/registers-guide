@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/lpr_a_sghophold.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [LPR_A_SGHOPHOLD in DST's variable list](https://www.dst.dk/extranet/forskningvariabellister/Bestillingsliste.xlsx)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`DW_EK_SYGEHUSOPHOLD`** | character | join key | Hospital stay identifier |

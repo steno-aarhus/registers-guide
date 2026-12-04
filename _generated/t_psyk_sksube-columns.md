@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/t_psyk_sksube.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [T_PSYK_SKSUBE in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/PSYK_SKSUBE%20-%20Landspatientregistret%20psykiatri%20-%20oplysninger%20om%20unders%C3%B8gelser.html)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`recnum`** | character | join key | Contact identifier |

@@ -308,7 +308,7 @@ so new.
 ## Another editorial field: what belongs on the overview page
 
 `hide_from_overview: true` on a register keeps it out of
-`register-overview.md` (the table on the "Overview of registers" page) without
+`register-overview.md` (the table on the "Registers and variables" page) without
 removing it from the schema. Every column of a hidden register is still built
 into `assets/variables.json`, so it is fully searchable on "Find a variable"
 and still gets its own `<register>-columns.md` page - hiding is about the
@@ -330,3 +330,21 @@ to know it exists, or would they only ever arrive at it already knowing its
 name? The overview page answers the first question; "Find a variable"
 (`assets/variables.json`) answers the second, for every register regardless
 of this flag.
+
+## Where the guide explains a register: `guide_section`
+
+`guide_section` on a register is the page and anchor of the guide's own section
+on it, for example `register-reference.qmd#bef`. The register's name links
+there, both in the overview table and on the cards on "Find a variable". The
+register's `source_url` is still shown, as the **Source** line above its column
+table and as a link on the card, but it is no longer the first place a click
+goes: the guide's section has the columns and their caveats, which DST's page
+does not.
+
+Several registers can share a section (`sysi`, `sssy`, `ssko` and `syst` all
+point to `#sysi-sssy`), and the section does not have to be on the register
+page: SMR points to `hospital-medication.qmd#what-smr-holds`. Leave it out for
+a register the guide has no section on; its name then links to `source_url` as
+before. `just check-guide links` fails if the page or the anchor does not
+exist, so give the heading an explicit `{#id}` rather than relying on the one
+Quarto derives from the heading text.

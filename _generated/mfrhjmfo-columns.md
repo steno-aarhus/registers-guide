@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/mfrhjmfo.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [MFRHJMFO in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/MFRHJMFO%20-%20Hjemmef%C3%B8dsler%20fra%20det%20medicinske%20f%C3%B8dselsregister.html)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`FK_MFR`** | character | join key |  |

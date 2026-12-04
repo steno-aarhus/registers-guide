@@ -1,5 +1,7 @@
 <!-- Generated from schema/registers/lpr_ulyk.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
+**Source:** [LPR_ULYK in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/Datasaetlister/LPR_ULYK%20-%20Landspatientregistret%20-%20ulykkeskoder.html)
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`recnum`** | character | join key | Contact identifier |
