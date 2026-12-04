@@ -1049,15 +1049,30 @@ ul.task-list li input[type="checkbox"] {
     //      When the name itself does not match at all, fall back to WHERE the
     //      match lives instead of treating every non-name hit as equal - see
     //      matchDepth() above.
-    //   2. `key` columns, which the schema marks as the handful a researcher
+    //   2. columns in a register that is still delivered, before closed ones.
+    //   3. `key` columns, which the schema marks as the handful a researcher
     //      actually reaches for.
-    //   3. names that mean different things in different registers, which is
+    //   4. names that mean different things in different registers, which is
     //      the finding this page was built to show. A name that is merely
     //      REPEATED (same type/role/code system everywhere, e.g. a join key)
     //      does not get this boost: appearing in 26 tables is not more
     //      relevant than appearing in one, when it is the same fact 26 times.
-    //   4. alphabetical, so the order is stable.
+    //   5. alphabetical, so the order is stable.
     var typed = q.value.trim().toLowerCase();
+    // Column names that a synonym group lists outright, such as doddato in the
+    // group for "død". The synonym list names a column on purpose, so it ranks
+    // as if the typed word were in its label. Without this, "dødsdato" put
+    // doddato tenth, behind every dodsaars column, because all of them only
+    // matched through "død".
+    // Only a group the typed word itself starts with counts here: "dødsdato"
+    // reaches "død", but "mor" must not reach "mortality" and pull doddato up.
+    var named = {};
+    Object.keys(EXPAND).forEach(function (s) {
+      var reached = terms.some(function (w) {
+        return w === s || (s.length >= 3 && w.indexOf(s) === 0 && w.length - s.length <= 6);
+      });
+      if (reached) EXPAND[s].forEach(function (x) { named[x] = true; });
+    });
     function rel(name) {
       var n = name.toLowerCase();
       if (n === typed || terms.indexOf(n) !== -1) return 0;              // exact
@@ -1065,6 +1080,7 @@ ul.task-list li input[type="checkbox"] {
       if (terms.some(function (t) { return n.indexOf(t) === 0; })) return 1;
       if (n.indexOf(typed) !== -1) return 2;                             // inside
       if (terms.some(function (t) { return n.indexOf(t) !== -1; })) return 2;
+      if (named[n]) return 3;                                            // named by a synonym
       var best = 3;
       groups[name].forEach(function (v) {
         var d = matchDepth(v, terms, expanded);
@@ -1075,9 +1091,17 @@ ul.task-list li input[type="checkbox"] {
     function anyKey(name) {
       return groups[name].some(function (v) { return v.key; });
     }
+    // A name found in at least one register that is still delivered. A closed
+    // register is not wrong to show, but it should not come first: "dødsdato"
+    // led with dodsaars, which ends in 2001.
+    function anyCurrent(name) {
+      return groups[name].some(function (v) { return !(REG[v.register] || {}).deprecated; });
+    }
     order.sort(function (a, b) {
       var r = rel(a) - rel(b);
       if (r !== 0) return r;
+      var c = (anyCurrent(b) ? 1 : 0) - (anyCurrent(a) ? 1 : 0);
+      if (c !== 0) return c;
       var k = (anyKey(b) ? 1 : 0) - (anyKey(a) ? 1 : 0);
       if (k !== 0) return k;
       var d = (divergent(b) ? groups[b].length : 0) - (divergent(a) ? groups[a].length : 0);
