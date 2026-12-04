@@ -51,7 +51,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-09f8af1e44e4ef4f394a74dca0ee9d58.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-3b7402b6e1ced712d968664c5a506a82.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -814,9 +814,13 @@ ul.task-list li input[type="checkbox"] {
   }
 
   // How central a match is, for a column whose NAME does not answer the
-  // query at all: 0 = its own label or register, 1 = a note/derivation or
-  // the register's prose description, 2 = only the value list of the code
-  // system it happens to use. Code system values are worth searching (see
+  // query at all: 0 = a typed word is in its own label, 1 = its label or
+  // register matches only through a synonym, 2 = a note/derivation or the
+  // register's prose description, 3 = only the value list of the code
+  // system it happens to use. 0 and 1 are apart because a synonym group can
+  // name a whole register: "gestational" is in the group with "mfr", and
+  // without the split every MFR column tied with gestationsalder_dage and
+  // the mother's age came first in alphabetical order. Code system values are worth searching (see
   // haystack() above - "ugift" should find civst), but a column that matches
   // only because its code system's value list contains the word should not
   // outrank one that is actually about it. "education" matches
@@ -824,14 +828,16 @@ ul.task-list li input[type="checkbox"] {
   // it should not outrank hfaudd, whose own label IS "Highest completed
   // education".
   function matchDepth(v, terms, expanded) {
+    var label = (v.label || "").toLowerCase();
+    if (terms.some(function (t) { return label.indexOf(t) !== -1; })) return 0;
     var own = (v.name + " " + (v.label || "") + " " + v.register + " " +
                (v.register_name || "")).toLowerCase();
-    if (fieldMatch(own, terms, expanded)) return 0;
+    if (fieldMatch(own, terms, expanded)) return 1;
     var r = REG[v.register] || {};
     var mid = ((v.note || "") + " " + (v.derivation || "") + " " +
                (r.description || "")).toLowerCase();
-    if (fieldMatch(mid, terms, expanded)) return 1;
-    return 2;
+    if (fieldMatch(mid, terms, expanded)) return 2;
+    return 3;
   }
 
   // "page.qmd#section" has to become "page.html#section", so the .qmd cannot be
@@ -1059,13 +1065,13 @@ ul.task-list li input[type="checkbox"] {
       if (terms.some(function (t) { return n.indexOf(t) === 0; })) return 1;
       if (n.indexOf(typed) !== -1) return 2;                             // inside
       if (terms.some(function (t) { return n.indexOf(t) !== -1; })) return 2;
-      var best = 2;
+      var best = 3;
       groups[name].forEach(function (v) {
         var d = matchDepth(v, terms, expanded);
         if (d < best) best = d;
       });
-      return 3 + best;                                    // 3 label/register,
-    }                                                      // 4 note/description, 5 code system only
+      return 3 + best;                    // 3 label, 4 label/register via a synonym,
+    }                                      // 5 note/description, 6 code system only
     function anyKey(name) {
       return groups[name].some(function (v) { return v.key; });
     }
@@ -1190,9 +1196,11 @@ ul.task-list li input[type="checkbox"] {
         el.addEventListener("input", render);
       });
       // A link can open the page with a search already filled in, so other
-      // pages can point at one column: find-a-variable.html?q=koen&register=bef
+      // pages can point at one column: find-a-variable.html?column=koen&register=bef
+      // Not ?q=: Quarto's own search uses that for highlighting and removes it
+      // from the address before this script runs.
       var params = new URLSearchParams(window.location.search);
-      if (params.get("q")) q.value = params.get("q");
+      if (params.get("column")) q.value = params.get("column");
       if (params.get("register") && REG[params.get("register")]) reg.value = params.get("register");
       render();
     })
