@@ -76,14 +76,6 @@ N_PEOPLE <- 2000
 FROM <- as.Date("1994-01-01")
 TO <- as.Date("2023-12-31")
 
-# Pages that are not run, and why. Keep this list short and honest: every
-# entry here is a page the about page should name as an exception.
-SKIP_PAGES <- c(
-  "darter-index.qmd" = "DARTER only: paths and registers of the DARTER project",
-  "darter-pitfalls.qmd" = "DARTER only: paths and registers of the DARTER project",
-  "darter-register-paths-datastores.qmd" = "DARTER only: paths and registers of the DARTER project"
-)
-
 # The codes the guide's examples look for. fiktive draws codes evenly from the
 # whole code list (all of SKS, all of ATC), so a given code almost never occurs
 # and an example that looks for hip fractures would find none. After
@@ -260,7 +252,6 @@ run_page <- function(page) {
     )
   }
 
-  if (page %in% names(SKIP_PAGES)) return(row("skipped", note = SKIP_PAGES[[page]]))
   if (!length(blocks)) {
     return(row("skipped", note = if (any(not_run)) "only DST-only or fragment blocks" else "no R blocks"))
   }
