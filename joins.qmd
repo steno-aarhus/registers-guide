@@ -18,8 +18,15 @@ the event variable. When you are done you have `analysis.rds`.
 
 **Before this page:** `path/to/full_cohort.rds` ([Comparison
 cohort](comparison-cohort.qmd)); `path/to/extract_hip_fracture.rds`
-([Outcomes](outcomes.qmd)); `path/to/extract_ses.rds` ([Socioeconomic
-variables](socioeconomic-variables.qmd)).
+([Outcomes](outcomes.qmd)); `path/to/extract_death.rds` and
+`path/to/extract_emigration.rds` ([Death and
+emigration](death-and-emigration.qmd)); `path/to/extract_ses.rds`
+([Socioeconomic variables](socioeconomic-variables.qmd)).
+
+Every extract has to be made from the same `full_cohort.rds` you join it onto.
+If you rebuild the cohort, run the extract pages again first: a person or an
+index date that is missing from an extract gets `NA` in the join, and `NA` reads
+as "no event", "alive" or "did not emigrate".
 
 *Paths and variable names in the examples are generic - replace them with your own.*
 
@@ -263,19 +270,15 @@ of death, age) to your cohort table.
 ## Attach date of death and emigration {#death-emigration}
 
 Death and emigration end follow-up, so the follow-up calculation below needs
-both dates on the cohort. `read_register()` requires fastreg set up with the path to your registers ([Point fastreg at your
-registers](parquet-and-fastreg.qmd#fastreg-paths)). If they are still SAS (a
-statistics program) files, convert them first ([Convert SAS files to
-Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)).
-
-**Date of death (DOD)**
+both dates on the cohort. The two files are made on [Death and
+emigration](death-and-emigration.qmd): `extract_death.rds` has one row per
+person who has died, and `extract_emigration.rds` has one row per person and
+index date with an emigration after that index date.
 
 ```r
-library(fastreg) # read_register()
-library(dplyr) # %>%, semi_join(), left_join(), collect()
-library(tibble) # tibble()
+library(dplyr) # %>%, select(), left_join()
 
-# Attach date of death (DOD) to the cohort -------------------------------------
+# Attach date of death and emigration to the cohort ----------------------------
 # The cohort file saved on Comparison cohort. Keep only the columns that
 # identify a row and the ones that page owns. The file also holds working columns from
 # the matching (death_date, first_outcome_date ...); attach those fresh here, so
@@ -284,50 +287,15 @@ cohort <- readRDS("path/to/full_cohort.rds") %>%
   select(pnr, index_date, exposed, sex, foed_dag,
          any_of(c("match_id", "crossover_date"))) # any_of(): kept if the column exists
 
-# Death dates from DOD:
-dod <- read_register("dod") %>% # without fastreg: open_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/dod/")
-  rename_with(tolower) %>%               # standardise column names
-  semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%   # only the cohort's pnr's
-  select(pnr, death_date = doddato) %>%   # rename doddato to death_date
-  collect()                              # fetch into R
+death      <- readRDS("path/to/extract_death.rds")      # pnr + death_date
+emigration <- readRDS("path/to/extract_emigration.rds") # pnr + index_date + emigration_date
 
-# Join: all cohort members retained; the living get death_date = NA
+# Join: all cohort members retained
+n_before <- nrow(cohort)
 cohort <- cohort %>%
-  left_join(dod, by = "pnr")       # attach death date - NA = still alive
-```
-
-**Emigration date (VNDS)**
-
-Emigration censors just like death - the person leaves the study on the day they emigrate.
-VNDS contains one row per migration event. Take the first exit **after the index
-date**, not simply the first ever: a person may have left and come back, and an
-exit *before* index censors nothing. Whether the person was resident at index at
-all is decided when you [define the source
-population](build-study-population.qmd#step-1).
-
-```r
-# Attach emigration date (VNDS) to the cohort ----------------------------------
-# Emigration dates from VNDS:
-vnds <- read_register("vnds") %>%              # without fastreg: open_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/vnds/")
-  rename_with(tolower) %>%                       # standardise column names
-  semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%   # only the cohort's pnr's
-  filter(indud_kode == "U") %>%                  # "U" = udvandring/emigration (VNDS holds both in- and out-migration)
-  select(pnr, haend_dato) %>%
-  collect()
-
-emigration <- cohort %>%                         # the cohort has pnr + index_date
-  distinct(pnr, index_date) %>%                  # one row per person and index date
-  left_join(vnds, by = "pnr", relationship = "many-to-many") %>% # several index dates x several exits per person is expected here
-  filter(haend_dato > index_date) %>%            # only exits AFTER index - those are the ones that censor
-  group_by(pnr, index_date) %>%                  # per person AND index date: the answer depends on the index date
-  arrange(haend_dato) %>%                        # oldest date first
-  slice(1) %>%                                   # first exit after that index date
-  ungroup() %>%                                  # release grouping
-  select(pnr, index_date, emigration_date = haend_dato) # rename haend_dato to emigration_date
-
-# Join: all cohort members retained; non-emigrants get emigration_date = NA
-cohort <- cohort %>%
-  left_join(emigration, by = c("pnr", "index_date")) # NA = no exit after index
+  left_join(death, by = "pnr") %>%                    # NA = still alive
+  left_join(emigration, by = c("pnr", "index_date"))  # NA = no exit after index
+stopifnot(nrow(cohort) == n_before)   # a join that multiplied rows stops here
 ```
 
 The date of death is one date per person, so `pnr` alone is the right key. The
@@ -450,8 +418,9 @@ exposed), leave the line out. The alternative to censoring is to let the person
 needs a dataset with several rows per person, see [Time-varying
 exposure](time-varying.qmd).
 
-**Zero or negative follow-up.** The outcome and emigration dates above are
-taken only *after* index, so they cannot give `time_days <= 0` as long as
+**Zero or negative follow-up.** The outcome and emigration dates are
+taken only *after* index when they are extracted, so they cannot give
+`time_days <= 0` as long as
 each `pnr` has one index date. If a `pnr` is in your cohort more than once
 (a comparison cohort matched with replacement), an outcome found after one of
 its index dates can lie before another, because the outcome is joined on
@@ -467,6 +436,20 @@ before index has no event after index in the extract, so they stay in the cohort
 as at risk, with no warning. Remove prevalent cases in [Build your study
 population](build-study-population.qmd), and check by counting the people in the
 cohort with an outcome code on or before index in LPR.
+
+[]{#death-as-outcome}**Death as the outcome?** If you study death from any
+cause, there is no outcome extract: the death date is the event date. Replace
+the two lines above that read and join `extract_hip_fracture.rds` with this one,
+and leave the rest of the block as it is:
+
+```r {.fragment}
+cohort <- cohort %>% mutate(event_date = death_date) # the event is the death itself
+```
+
+`outcome` is then 1 for a person who died during follow-up, and the three-value
+status below is not needed: death is no longer a competing event. The
+`filter()` also drops a person who dies on the index date itself, see [Death as
+the outcome](death-and-emigration.qmd#death-as-outcome).
 
 **Competing risks?** If a competing event (typically death) must be handled
 separately (see [Time-to-event](time-to-event.qmd#competing-risks)),
@@ -542,9 +525,7 @@ saveRDS(cohort_final, "path/to/analysis.rds") # save the final dataset
 
 ```r
 # Complete recipe: cohort -> analysis-ready dataset ----------------------------
-library(fastreg) # read_register()
-library(dplyr)   # left_join, semi_join, mutate, group_by, slice
-library(tibble)  # tibble()
+library(dplyr)   # select, distinct, left_join, mutate, case_when, filter
 
 # 0. Load your cohort ----------------------------------------------------------
 # One row per person and index date. Keep only the columns that identify a row
@@ -578,31 +559,17 @@ hip_fracture <- readRDS("path/to/extract_hip_fracture.rds") %>%   # pnr + event_
 cohort <- cohort %>% left_join(hip_fracture, by = "pnr")
 
 # 3. Link censoring: death date and emigration ---------------------------------
-deaths <- read_register("dod") %>%   # without fastreg: open_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/dod/")
-  rename_with(tolower) %>%
-  semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%
-  select(pnr, death_date = doddato) %>% collect()
-
-vnds_data <- read_register("vnds") %>%    # without fastreg: open_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/vnds/")
-  rename_with(tolower) %>%
-  semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%
-  filter(indud_kode == "U") %>%
-  select(pnr, haend_dato) %>% collect()
-
-# Emigration needs the first exit AFTER index, not the first ever: someone who
-# lived abroad as a child and moved back is not censored at that childhood exit.
-# So attach index_date first, filter, and only then take the earliest remaining,
-# per person AND index date.
-vnds_data <- cohort %>%
-  distinct(pnr, index_date) %>%
-  left_join(vnds_data, by = "pnr", relationship = "many-to-many") %>%   # several index dates x several exits per person is expected
-  filter(haend_dato > index_date) %>%
-  group_by(pnr, index_date) %>% arrange(haend_dato) %>% slice(1) %>% ungroup() %>%
-  select(pnr, index_date, emigration_date = haend_dato)
+# Both files are made on Death and emigration (death-and-emigration.qmd).
+# extract_death.rds: one row per person who has died. extract_emigration.rds: the
+# first exit AFTER index, not the first ever (someone who lived abroad as a
+# child and moved back is not censored at that childhood exit), so it has one
+# row per person AND index date.
+death      <- readRDS("path/to/extract_death.rds")      # pnr + death_date
+emigration <- readRDS("path/to/extract_emigration.rds") # pnr + index_date + emigration_date
 
 cohort <- cohort %>%
-  left_join(deaths,    by = "pnr") %>%
-  left_join(vnds_data, by = c("pnr", "index_date"))
+  left_join(death,      by = "pnr") %>%
+  left_join(emigration, by = c("pnr", "index_date"))
 
 stopifnot(nrow(cohort) == n_start)   # a join that multiplied rows stops here
 
