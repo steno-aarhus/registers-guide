@@ -41,4 +41,8 @@
 | [VNDS_IND](register-reference.qmd#vnds-ind) | `pnr` | 2005 to 2025 | [`haend_dato`](register-reference.qmd#vnds-ind), [`indv_land`](register-reference.qmd#vnds-ind), [`indvmd`](register-reference.qmd#vnds-ind) |
 | [VNDS_UD](register-reference.qmd#vnds-ud) | `pnr` | 2005 to 2025 | [`haend_dato`](register-reference.qmd#vnds-ud), [`udv_land`](register-reference.qmd#vnds-ud), [`udvmd`](register-reference.qmd#vnds-ud) |
 
-*60 further satellite/detail registers exist and are fully documented, but are not listed here to keep this table to what most projects actually need first. Look them up by name or by column on [Find a variable](find-a-variable.qmd) instead.*
+::: {#register-not-found .callout-tip title="Did not find your register?"}
+The table shows the registers most projects need first. 60 further satellite/detail registers are documented with every column, but have no row here. To see one, open [Find a variable](find-a-variable.qmd#varfind) and pick it in the **Register** list under the search box.
+
+Not there either? DST's [Oversigt over registre](https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html) lists every register DST holds, and [Where to look things up](#where-to-look-things-up) has the other sources.
+:::

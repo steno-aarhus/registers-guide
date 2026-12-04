@@ -349,12 +349,27 @@ build_overview <- function(schema = load_schema()) {
     "<!-- Generated from schema/registers/ by tools/build-schema-tables.R. Do not edit by hand. -->",
     "", md_table(do.call(rbind, rows)))
   if (length(hidden)) {
-    out <- c(out, "", paste0(
-      "*", length(hidden), " further satellite/detail register",
-      if (length(hidden) == 1) "" else "s",
-      " exist and are fully documented, but are not listed here to keep this ",
-      "table to what most projects actually need first. Look them up by name ",
-      "or by column on [Find a variable](find-a-variable.qmd) instead.*"))
+    # A callout, not a footnote: the reader who scanned the table and did not
+    # find their register has to see where the rest are. The id lets the line
+    # above the table in register-reference.qmd link down to it.
+    out <- c(out, "",
+      '::: {#register-not-found .callout-tip title="Did not find your register?"}',
+      paste0(
+        "The table shows the registers most projects need first. ",
+        length(hidden), " further satellite/detail register",
+        if (length(hidden) == 1) " is" else "s are",
+        " documented with every column, but ",
+        if (length(hidden) == 1) "has" else "have",
+        " no row here. To see one, open [Find a ",
+        "variable](find-a-variable.qmd#varfind) and pick it in the **Register** ",
+        "list under the search box."),
+      "",
+      paste0(
+        "Not there either? DST's [Oversigt over ",
+        "registre](https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html) ",
+        "lists every register DST holds, and [Where to look things ",
+        "up](#where-to-look-things-up) has the other sources."),
+      ":::")
   }
   path <- file.path(OUT, "register-overview.md")
   writeLines(out, path)
