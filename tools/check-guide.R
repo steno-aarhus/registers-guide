@@ -507,12 +507,28 @@ check_links <- function() {
     }
   }
 
-  for (f in qmd_files()) {
-    lines <- readLines(f, warn = FALSE)
+  # A file pasted into a page with {{< include >}} carries links too: the
+  # register overview links every "Often used" column to its note. So each
+  # page is checked together with the files it includes. Their links are
+  # written as seen from the page, so they resolve from the page's folder, and
+  # a same-page link in them means the page that includes them.
+  sources <- list()
+  for (page in qmd_files()) {
+    sources[[length(sources) + 1L]] <- list(file = page, page = page)
+    inc <- grep("^\\{\\{< include [^ ]+ >\\}\\}\\s*$", readLines(page, warn = FALSE), value = TRUE)
+    for (l in inc) {
+      incf <- file.path(dirname(page), sub("^\\{\\{< include ([^ ]+) >\\}\\}\\s*$", "\\1", l))
+      if (file.exists(incf)) sources[[length(sources) + 1L]] <- list(file = incf, page = page)
+    }
+  }
+
+  for (src in sources) {
+    f <- src$page
+    lines <- readLines(src$file, warn = FALSE)
     prose <- prose_lines(lines)   # code blocks do not count
     dir <- dirname(f)
     for (i in seq_along(prose)) {
-      where <- paste0(rel(f), ":", i)
+      where <- paste0(rel(src$file), ":", i)
 
       # links to another page, optionally with an anchor: ](page.qmd#anchor)
       hits <- gregexpr("\\]\\([^)[:space:]]+\\.qmd(#[^)[:space:]]*)?\\)", prose[i])[[1]]
