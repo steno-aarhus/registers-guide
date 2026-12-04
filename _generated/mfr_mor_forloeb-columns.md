@@ -6,6 +6,10 @@
 | --- | --- | --- | --- |
 | **[`DW_EK_Foedsel`](#var-mfr_mor_forloeb-dw_ek_foedsel)** | character | join key | Birth event key |
 
+**Worth knowing about the columns above:**
+
+- []{#var-mfr_mor_forloeb-dw_ek_foedsel}**`DW_EK_Foedsel`:** Filter mfr_nyfoedte to `Foedsel == 1` before joining this table onward if you want one row per birth: otherwise a twin birth's shared DW_EK_Foedsel matches twice, once per twin.
+
 <details>
 <summary>All other columns (29)</summary>
 
@@ -70,7 +74,3 @@ Where these values come from:
 - **`lprindberetningssystem`:** [No DST/Sundhedsdatastyrelsen kodeark for this column exists; the value set below is reconstructed from what was seen on one project delivery and is described elsewhere in this guide (this pitfalls page, and kont_type.yaml), not from a published code list.](https://registerguide.org/dst-pitfalls.html#lpr-a-not-pure-lpr3).
 
 </details>
-
-**Worth knowing:**
-
-- []{#var-mfr_mor_forloeb-dw_ek_foedsel}**`DW_EK_Foedsel`:** Filter mfr_nyfoedte to `Foedsel == 1` before joining this table onward if you want one row per birth: otherwise a twin birth's shared DW_EK_Foedsel matches twice, once per twin.

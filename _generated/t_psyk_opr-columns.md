@@ -7,6 +7,10 @@
 | **`recnum`** | character | join key | Contact identifier |
 | [`c_opr`](#var-t_psyk_opr-c_opr) | character | code | Operation code |
 
+**Worth knowing about the columns above:**
+
+- []{#var-t_psyk_opr-c_opr}**`c_opr`:** ICD8-era operation code, not comparable to t_psyk_sksopr.yaml's SKS codes without a crosswalk.
+
 <details>
 <summary>All other columns (3)</summary>
 
@@ -25,7 +29,3 @@
 **Joins to other registers:**
 
 - `recnum` joins to **T_PSYK_ADM** (many-to-one).
-
-**Worth knowing:**
-
-- []{#var-t_psyk_opr-c_opr}**`c_opr`:** ICD8-era operation code, not comparable to t_psyk_sksopr.yaml's SKS codes without a crosswalk.

@@ -7,6 +7,11 @@
 | **[`FK_MFR`](#var-mfrdfoed-fk_mfr)** | character | join key |  |
 | [`LEVENDE_ELLER_DOEDFOEDT`](#var-mfrdfoed-levende_eller_doedfoedt) | character | code |  |
 
+**Worth knowing about the columns above:**
+
+- []{#var-mfrdfoed-fk_mfr}**`FK_MFR`:** Foreign key back to mfr.yaml, same pattern as mfrhjmfo.yaml - not confirmed to match mfr's own cpr_barn specifically.
+- []{#var-mfrdfoed-levende_eller_doedfoedt}**`LEVENDE_ELLER_DOEDFOEDT`:** Present here too even though this register is specifically the stillbirth detail table - presumably always "stillbirth" for every row, but not confirmed as a constant by DST's documentation.
+
 <details>
 <summary>All other columns (17)</summary>
 
@@ -48,8 +53,3 @@
 
 - `FK_MFR` joins to **MFR** (one-to-one).
 - `CPR_MODER` joins to **BEF** (many-to-one).
-
-**Worth knowing:**
-
-- []{#var-mfrdfoed-fk_mfr}**`FK_MFR`:** Foreign key back to mfr.yaml, same pattern as mfrhjmfo.yaml - not confirmed to match mfr's own cpr_barn specifically.
-- []{#var-mfrdfoed-levende_eller_doedfoedt}**`LEVENDE_ELLER_DOEDFOEDT`:** Present here too even though this register is specifically the stillbirth detail table - presumably always "stillbirth" for every row, but not confirmed as a constant by DST's documentation.

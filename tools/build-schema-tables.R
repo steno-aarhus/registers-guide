@@ -144,8 +144,21 @@ build_register <- function(id, schema = load_schema()) {
   # and the rest fold away. Marking is editorial, so it lives in the YAML rather
   # than being guessed here.
   is_key <- vapply(reg$columns, function(x) isTRUE(x$key), logical(1))
+
+  # The notes on the columns in the visible table go directly under that table
+  # and are not folded: they are what a reader should know before using a
+  # column. At the end of the section they sat below two folded blocks, far
+  # from the table they belong to.
+  notes_on <- function(columns) {
+    noted <- Filter(has_note, columns)
+    if (!length(noted)) return(character(0))
+    c("**Worth knowing about the columns above:**", "",
+      vapply(noted, function(x) note_line(id, x), character(1)), "")
+  }
+
   if (any(is_key) && !all(is_key)) {
     out <- c(out, md_table(drop_empty_years(cols[is_key, , drop = FALSE])), "",
+             notes_on(reg$columns[is_key]),
              "<details>",
              paste0("<summary>All other columns (", sum(!is_key), ")</summary>"),
              "", md_table(drop_empty_years(cols[!is_key, , drop = FALSE])), "")
@@ -157,7 +170,7 @@ build_register <- function(id, schema = load_schema()) {
     if (length(rest_notes)) out <- c(out, unlist(rest_notes), "")
     out <- c(out, "</details>", "")
   } else {
-    out <- c(out, md_table(drop_empty_years(cols)), "")
+    out <- c(out, md_table(drop_empty_years(cols)), "", notes_on(reg$columns))
   }
 
   # Where DST publishes no labels, the English ones here are readings of the
@@ -262,15 +275,6 @@ build_register <- function(id, schema = load_schema()) {
       else paste0("- **`", x$name, "`** = ", d)
     }))
     out <- c(out, "**How it is computed:**", "", lines, "")
-  }
-
-  # Only the key columns: the folded ones already carry their notes inside the
-  # <details> block, and repeating them here would undo the folding.
-  shown <- if (any(is_key) && !all(is_key)) reg$columns[is_key] else reg$columns
-  noted <- Filter(has_note, shown)
-  if (length(noted)) {
-    lines <- vapply(noted, function(x) note_line(id, x), character(1))
-    out <- c(out, "**Worth knowing:**", "", lines, "")
   }
 
   # Drop trailing blank lines. end-of-file-fixer strips them on commit, so

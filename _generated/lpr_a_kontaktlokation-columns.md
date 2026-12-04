@@ -6,6 +6,10 @@
 | --- | --- | --- | --- |
 | [`KONT_LOK_ENH`](#var-lpr_a_kontaktlokation-kont_lok_enh) | character | code | Location SOR unit code |
 
+**Worth knowing about the columns above:**
+
+- []{#var-lpr_a_kontaktlokation-kont_lok_enh}**`KONT_LOK_ENH`:** The specific SOR (Sundhedsvaesenets Organisationsregister) unit the citizen physically stayed at. If only the RESPONSIBLE unit for the whole contact is needed rather than the physical location, use sorenhed_ans on lpr_a_kontakt/lpr_a_forloeb instead (LPR3_F guidance, section 3.2) - this table is not needed for that simpler question.
+
 <details>
 <summary>All other columns (10)</summary>
 
@@ -33,7 +37,3 @@
 **Joins to other registers:**
 
 - `DW_EK_KONTAKT` joins to **LPR_A_KONTAKT** (many-to-one).
-
-**Worth knowing:**
-
-- []{#var-lpr_a_kontaktlokation-kont_lok_enh}**`KONT_LOK_ENH`:** The specific SOR (Sundhedsvaesenets Organisationsregister) unit the citizen physically stayed at. If only the RESPONSIBLE unit for the whole contact is needed rather than the physical location, use sorenhed_ans on lpr_a_kontakt/lpr_a_forloeb instead (LPR3_F guidance, section 3.2) - this table is not needed for that simpler question.

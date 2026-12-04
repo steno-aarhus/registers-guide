@@ -7,6 +7,10 @@
 | **`DW_EK_Foedsel`** | character | join key | Birth event key |
 | [`ResultatType`](#var-mfr_mor_resultater-resultattype) | character | code | Result type |
 
+**Worth knowing about the columns above:**
+
+- []{#var-mfr_mor_resultater-resultattype}**`ResultatType`:** No `code_system` attached, same reasoning as mfr_barn_resultater.yaml's ResultatType.
+
 <details>
 <summary>All other columns (31)</summary>
 
@@ -75,7 +79,3 @@ Where these values come from:
 - **`icd10`:** [WHO ICD-10 browser](https://icd.who.int/browse10/).
 
 </details>
-
-**Worth knowing:**
-
-- []{#var-mfr_mor_resultater-resultattype}**`ResultatType`:** No `code_system` attached, same reasoning as mfr_barn_resultater.yaml's ResultatType.

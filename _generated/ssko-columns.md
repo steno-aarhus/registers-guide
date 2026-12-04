@@ -8,6 +8,11 @@
 | [`spec2`](#var-ssko-spec2) | character | code | Specialty, 2-digit |
 | [`kontaktagg`](#var-ssko-kontaktagg) | numeric | value | Contacts, aggregated |
 
+**Worth knowing about the columns above:**
+
+- []{#var-ssko-spec2}**`spec2`:** The kind of provider (general practice, specialist, dentist, psychologist and so on), the same code as spec2 in SSSY. General practice is spread over several codes, so take the list from DST's value set rather than picking a single code.
+- []{#var-ssko-kontaktagg}**`kontaktagg`:** The number of contacts summed per person and specialty. A contact is a direct meeting between patient and provider: a consultation (including phone and e-mail) or a home visit, with any examinations in the same contact counted once. For dentists only the first visit counts, and DST calls the count uncertain for chiropody, physiotherapy and riding physiotherapy. DST notes a small number of negative values in 2008-2010 from settlement corrections, and that the definition of a contact has changed over time. From 2021 only one service per person per treatment date can be a contact in radiology (05) and foot therapy (54, 55, 59, 60). Foot therapy had no agreement from June 2005 to June 2011 and most of the fee was settled outside the insurance system. DST was also told of small sign errors in corrections from Region Midtjylland for October to December 2013.
+
 <details>
 <summary>All other columns (5)</summary>
 
@@ -48,8 +53,3 @@ Where these values come from:
 - **`koen`:** [DST's classification KOEN_V1_1980](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/koen) ([the code list as CSV](https://www.dst.dk/klassifikationsbilag/e267e7c0-d998-4922-b2c4-6b44b15dd149csv_da)).
 
 </details>
-
-**Worth knowing:**
-
-- []{#var-ssko-spec2}**`spec2`:** The kind of provider (general practice, specialist, dentist, psychologist and so on), the same code as spec2 in SSSY. General practice is spread over several codes, so take the list from DST's value set rather than picking a single code.
-- []{#var-ssko-kontaktagg}**`kontaktagg`:** The number of contacts summed per person and specialty. A contact is a direct meeting between patient and provider: a consultation (including phone and e-mail) or a home visit, with any examinations in the same contact counted once. For dentists only the first visit counts, and DST calls the count uncertain for chiropody, physiotherapy and riding physiotherapy. DST notes a small number of negative values in 2008-2010 from settlement corrections, and that the definition of a contact has changed over time. From 2021 only one service per person per treatment date can be a contact in radiology (05) and foot therapy (54, 55, 59, 60). Foot therapy had no agreement from June 2005 to June 2011 and most of the fee was settled outside the insurance system. DST was also told of small sign errors in corrections from Region Midtjylland for October to December 2013.

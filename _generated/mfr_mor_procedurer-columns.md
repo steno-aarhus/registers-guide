@@ -8,6 +8,10 @@
 | [`ProcedureKode`](#var-mfr_mor_procedurer-procedurekode) | character | code | Procedure, add-on, or indication code |
 | `ProcedureType` | character | code | Procedure role |
 
+**Worth knowing about the columns above:**
+
+- []{#var-mfr_mor_procedurer-procedurekode}**`ProcedureKode`:** No `code_system` attached, same reasoning as mfr_barn_procedurer.yaml's ProcedureKode.
+
 <details>
 <summary>All other columns (34)</summary>
 
@@ -81,7 +85,3 @@ Where these values come from:
 - **`icd10`:** [WHO ICD-10 browser](https://icd.who.int/browse10/).
 
 </details>
-
-**Worth knowing:**
-
-- []{#var-mfr_mor_procedurer-procedurekode}**`ProcedureKode`:** No `code_system` attached, same reasoning as mfr_barn_procedurer.yaml's ProcedureKode.

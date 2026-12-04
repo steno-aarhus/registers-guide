@@ -6,6 +6,10 @@
 | --- | --- | --- | --- |
 | **[`recnum`](#var-lpr_foedsler-recnum)** | character | join key | Contact identifier |
 
+**Worth knowing about the columns above:**
+
+- []{#var-lpr_foedsler-recnum}**`recnum`:** Joins to the MOTHER's contact in lpr_adm - the newborn is not assumed to have its own recnum here.
+
 <details>
 <summary>All other columns (8)</summary>
 
@@ -30,7 +34,3 @@
 **Joins to other registers:**
 
 - `recnum` joins to **LPR_ADM** (many-to-one).
-
-**Worth knowing:**
-
-- []{#var-lpr_foedsler-recnum}**`recnum`:** Joins to the MOTHER's contact in lpr_adm - the newborn is not assumed to have its own recnum here.

@@ -8,6 +8,10 @@
 | [`ProcedureKode`](#var-mfr_barn_procedurer-procedurekode) | character | code | Procedure, add-on, or indication code |
 | `ProcedureType` | character | code | Procedure role |
 
+**Worth knowing about the columns above:**
+
+- []{#var-mfr_barn_procedurer-procedurekode}**`ProcedureKode`:** No `code_system` attached: the SKS procedure catalogue is an open space, the same reasoning as mfr_nyfoedte.yaml's Kejsersnit column and kont_type.yaml's own reader_note on the same issue.
+
 <details>
 <summary>All other columns (34)</summary>
 
@@ -84,7 +88,3 @@ Where these values come from:
 - **`lprindberetningssystem`:** [No DST/Sundhedsdatastyrelsen kodeark for this column exists; the value set below is reconstructed from what was seen on one project delivery and is described elsewhere in this guide (this pitfalls page, and kont_type.yaml), not from a published code list.](https://registerguide.org/dst-pitfalls.html#lpr-a-not-pure-lpr3).
 
 </details>
-
-**Worth knowing:**
-
-- []{#var-mfr_barn_procedurer-procedurekode}**`ProcedureKode`:** No `code_system` attached: the SKS procedure catalogue is an open space, the same reasoning as mfr_nyfoedte.yaml's Kejsersnit column and kont_type.yaml's own reader_note on the same issue.

@@ -10,6 +10,11 @@
 | `FOED_DAG` | date | date | Date of birth |
 | [`LEVENDE_ELLER_DOEDFOEDT`](#var-ftbarn-levende_eller_doedfoedt) | character | code | Live birth or stillbirth |
 
+**Worth knowing about the columns above:**
+
+- []{#var-ftbarn-pnr}**`PNR`:** The child's own personnummer.
+- []{#var-ftbarn-levende_eller_doedfoedt}**`LEVENDE_ELLER_DOEDFOEDT`:** Value codes not given by DST's page - see the register-level note on unconfirmed code values.
+
 <details>
 <summary>All other columns (31)</summary>
 
@@ -82,8 +87,3 @@ Where these values come from:
 - **`foed_adop`:** [DST TIMES documentation: MOR_FOED_ADOP (value set D101500.TXT_FER_FOED_ADOP)](https://www.dst.dk/da/Statistik/dokumentation/Times/fertilitetsdatabasen/mor-foed-adop).
 
 </details>
-
-**Worth knowing:**
-
-- []{#var-ftbarn-pnr}**`PNR`:** The child's own personnummer.
-- []{#var-ftbarn-levende_eller_doedfoedt}**`LEVENDE_ELLER_DOEDFOEDT`:** Value codes not given by DST's page - see the register-level note on unconfirmed code values.

@@ -11,6 +11,13 @@
 | [`c_diagtype`](#var-uaf_diag-c_diagtype) | character | code | Diagnosis type |
 | [`year`](#var-uaf_diag-year) | integer | date | Register year |
 
+**Worth knowing about the columns above:**
+
+- []{#var-uaf_diag-recnum}**`recnum`:** The key that links uaf_diag to uaf_adm. It identifies a contact, not a person. Sundhedsdatastyrelsen states that recnum is unique only within one update of the register. A contact can get a new recnum when the register is updated, and a recnum can be reused for a different contact. Join tables only within the same delivery and the same year, and do not use recnum to match an open contact to its closed version in lpr_adm.
+- []{#var-uaf_diag-c_diag}**`c_diag`:** See: [Understand LPR: ICD codes and the D-prefix](understand-lpr.qmd#icd-codes-and-the-d-prefix); [Understand LPR: before 1994 the codes are ICD-8](understand-lpr.qmd#icd8).
+- []{#var-uaf_diag-c_diagtype}**`c_diagtype`:** Which types exist depends on the year (see the code system). Type M, a provisional diagnosis for an open somatic outpatient contact, was in use from 1998 to 2013, and an A and B filter leaves it out. See: [Understand LPR: diagnosis types](understand-lpr.qmd#diagtype).
+- []{#var-uaf_diag-year}**`year`:** Not a DST variable. It is the yearly file a row came from. In the open-contact tables that is a year in which the contact was open, and a contact open for several years is in several of them, so rows from different years can be the same contact. Use d_inddto in uaf_adm to say when a contact started. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).
+
 <details>
 <summary>All other columns (3)</summary>
 
@@ -47,10 +54,3 @@ Where these values come from:
 - **`diagtype`:** [Kodeark for Landspatientregisteret](https://www.esundhed.dk/-/media/Files/Dokumentation/Landspatientregisteret/5_Kodeark_LPR---pdf.ashx), published on [www.esundhed.dk](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5).
 
 </details>
-
-**Worth knowing:**
-
-- []{#var-uaf_diag-recnum}**`recnum`:** The key that links uaf_diag to uaf_adm. It identifies a contact, not a person. Sundhedsdatastyrelsen states that recnum is unique only within one update of the register. A contact can get a new recnum when the register is updated, and a recnum can be reused for a different contact. Join tables only within the same delivery and the same year, and do not use recnum to match an open contact to its closed version in lpr_adm.
-- []{#var-uaf_diag-c_diag}**`c_diag`:** See: [Understand LPR: ICD codes and the D-prefix](understand-lpr.qmd#icd-codes-and-the-d-prefix); [Understand LPR: before 1994 the codes are ICD-8](understand-lpr.qmd#icd8).
-- []{#var-uaf_diag-c_diagtype}**`c_diagtype`:** Which types exist depends on the year (see the code system). Type M, a provisional diagnosis for an open somatic outpatient contact, was in use from 1998 to 2013, and an A and B filter leaves it out. See: [Understand LPR: diagnosis types](understand-lpr.qmd#diagtype).
-- []{#var-uaf_diag-year}**`year`:** Not a DST variable. It is the yearly file a row came from. In the open-contact tables that is a year in which the contact was open, and a contact open for several years is in several of them, so rows from different years can be the same contact. Use d_inddto in uaf_adm to say when a contact started. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).

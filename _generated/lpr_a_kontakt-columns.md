@@ -18,6 +18,17 @@
 | `kont_ans_hovedspec` | character | code | Responsible main specialty |
 | [`year`](#var-lpr_a_kontakt-year) | integer | date | Register year |
 
+**Worth knowing about the columns above:**
+
+- []{#var-lpr_a_kontakt-dw_ek_kontakt}**`dw_ek_kontakt`:** The key the diagnosis and procedure tables join on. Sundhedsdatastyrelsen's guide to its own LPR3 research model (Vejledning til LPR3_F, 2023, https://sundhedsdatastyrelsen.dk/media/16364/Vejledning%20til%20LPR3_F.pdf) says the dw_ek keys are made by Sundhedsdatastyrelsen and stay the same when a report is updated. They only change if the whole LPR3 base model is reloaded. That is the opposite of LPR2's recnum. DST does not document whether LPR_A carries the same keys, so treat this as likely, not confirmed.
+- []{#var-lpr_a_kontakt-dw_ek_forloeb}**`dw_ek_forloeb`:** One level above the contact: a course of treatment can span several contacts, so joining on this is not the same as joining on the contact. Procedures and results registered on the course rather than on a contact hang on dw_ek_forloeb, and this column is the way to reach them when the course table is not delivered (Vejledning til LPR3_F, sections 3.4 and 3.7).
+- []{#var-lpr_a_kontakt-kont_starttidspunkt}**`kont_starttidspunkt`:** A datetime, not a date. as.Date() it before comparing with an index date. See: [Understand LPR: patient type in LPR3 is derived from duration](understand-lpr.qmd#patient-type-in-lpr3-derived-from-duration).
+- []{#var-lpr_a_kontakt-kont_type}**`kont_type`:** See: [Understand LPR: inpatient, outpatient or emergency](understand-lpr.qmd#patienttype).
+- []{#var-lpr_a_kontakt-lprindberetningssystem}**`lprindberetningssystem`:** Filter to "LPR3". The table reaches back to 2017, and the outpatient contacts from before March 2019 are also in LPR2, so combining the two without this filter counts the same contact twice. This is a different thing from LPR_F vs LPR_A: those are two file formats, a choice made before you even open a file, not a value this column can hold. See the lprindberetningssystem code system for the full value set and its confidence levels. See: [Pitfall: the lpr_a tables are not pure LPR3](dst-pitfalls.qmd#lpr-a-not-pure-lpr3).
+- []{#var-lpr_a_kontakt-adiag}**`adiag`:** The contact's action diagnosis, repeated here so simple analyses need not join lpr_a_diagnose. Secondary diagnoses are only in the diagnosis table, so filtering on this column alone misses them.
+- []{#var-lpr_a_kontakt-prioritet}**`prioritet`:** The code ATA1 marks an acute contact. Together with the contact's duration this is how LPR3 substitutes for LPR2's c_pattype. See: [Understand LPR: inpatient, outpatient or emergency](understand-lpr.qmd#patienttype).
+- []{#var-lpr_a_kontakt-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).
+
 <details>
 <summary>All other columns (43)</summary>
 
@@ -111,14 +122,3 @@ Where these values come from:
 - **`kom`:** [DST's municipality classification](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/amt-kom) ([the code list as CSV](https://www.dst.dk/klassifikationsbilag/e6e3c1d3-df3b-4e69-bc2b-c5d3f343833ccsv_da)).
 
 </details>
-
-**Worth knowing:**
-
-- []{#var-lpr_a_kontakt-dw_ek_kontakt}**`dw_ek_kontakt`:** The key the diagnosis and procedure tables join on. Sundhedsdatastyrelsen's guide to its own LPR3 research model (Vejledning til LPR3_F, 2023, https://sundhedsdatastyrelsen.dk/media/16364/Vejledning%20til%20LPR3_F.pdf) says the dw_ek keys are made by Sundhedsdatastyrelsen and stay the same when a report is updated. They only change if the whole LPR3 base model is reloaded. That is the opposite of LPR2's recnum. DST does not document whether LPR_A carries the same keys, so treat this as likely, not confirmed.
-- []{#var-lpr_a_kontakt-dw_ek_forloeb}**`dw_ek_forloeb`:** One level above the contact: a course of treatment can span several contacts, so joining on this is not the same as joining on the contact. Procedures and results registered on the course rather than on a contact hang on dw_ek_forloeb, and this column is the way to reach them when the course table is not delivered (Vejledning til LPR3_F, sections 3.4 and 3.7).
-- []{#var-lpr_a_kontakt-kont_starttidspunkt}**`kont_starttidspunkt`:** A datetime, not a date. as.Date() it before comparing with an index date. See: [Understand LPR: patient type in LPR3 is derived from duration](understand-lpr.qmd#patient-type-in-lpr3-derived-from-duration).
-- []{#var-lpr_a_kontakt-kont_type}**`kont_type`:** See: [Understand LPR: inpatient, outpatient or emergency](understand-lpr.qmd#patienttype).
-- []{#var-lpr_a_kontakt-lprindberetningssystem}**`lprindberetningssystem`:** Filter to "LPR3". The table reaches back to 2017, and the outpatient contacts from before March 2019 are also in LPR2, so combining the two without this filter counts the same contact twice. This is a different thing from LPR_F vs LPR_A: those are two file formats, a choice made before you even open a file, not a value this column can hold. See the lprindberetningssystem code system for the full value set and its confidence levels. See: [Pitfall: the lpr_a tables are not pure LPR3](dst-pitfalls.qmd#lpr-a-not-pure-lpr3).
-- []{#var-lpr_a_kontakt-adiag}**`adiag`:** The contact's action diagnosis, repeated here so simple analyses need not join lpr_a_diagnose. Secondary diagnoses are only in the diagnosis table, so filtering on this column alone misses them.
-- []{#var-lpr_a_kontakt-prioritet}**`prioritet`:** The code ATA1 marks an acute contact. Together with the contact's duration this is how LPR3 substitutes for LPR2's c_pattype. See: [Understand LPR: inpatient, outpatient or emergency](understand-lpr.qmd#patienttype).
-- []{#var-lpr_a_kontakt-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).

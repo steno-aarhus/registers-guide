@@ -14,6 +14,16 @@
 | [`c_atc`](#var-smr-c_atc) | character | code | ATC code |
 | [`c_slettet`](#var-smr-c_slettet) | integer | code | Deleted |
 
+**Worth knowing about the columns above:**
+
+- []{#var-smr-k_adm_id}**`k_adm_id`:** Unique only together with `k_region_id`. Under reporting guide 2.0 it is a new synthetic key that "Er ikke kompatibel, med nøglen i version 1.x", so it cannot link rows from before and after a region's move to 2.0.
+- []{#var-smr-k_region_id}**`k_region_id`:** The region that gave or dispensed the medicine, not the patient's home region. The declaration says it holds the "regionsnummer" but publishes no code list, so check the values in your delivery before labelling them.
+- []{#var-smr-d_adm}**`d_adm`:** A datetime, not a date. For a continuous infusion some regions report the start and some the take-down time, and this changed over time; see the region tables in section 4.1.11.
+- []{#var-smr-v_cpr}**`v_cpr`:** The patient's CPR number or a replacement CPR number. Replacement numbers are not unique across regions, so SDS says to read this column together with `k_region_id`. Check the name in your delivery with `colnames()` before joining to `bef`.
+- []{#var-smr-v_adm_dosis}**`v_adm_dosis`:** The dose given, or the total amount dispensed. Before reporting guide 2.0 several regions also reported dose 0 for administrations that were planned but not given, and the components of a mixture may carry no dose. Read it with `v_adm_dosis_enhed`.
+- []{#var-smr-c_atc}**`c_atc`:** The ATC code valid at the time of administration, at level 5 where possible. WHO revises ATC every year, so a drug can change code during your study period: filter on the old and the new code. Some rows from Midtjylland and Syddanmark have "ÅÅ" instead of an ATC code.
+- []{#var-smr-c_slettet}**`c_slettet`:** 1 for a row that was reported and later deleted in the hospital system. Deleted rows stay in the register, so drop them before counting.
+
 <details>
 <summary>All other columns (26)</summary>
 
@@ -90,13 +100,3 @@ Where these values come from:
 - **`atc`:** [WHO ATC/DDD Index](https://atcddd.fhi.no/atc/structure_and_principles/).
 
 </details>
-
-**Worth knowing:**
-
-- []{#var-smr-k_adm_id}**`k_adm_id`:** Unique only together with `k_region_id`. Under reporting guide 2.0 it is a new synthetic key that "Er ikke kompatibel, med nøglen i version 1.x", so it cannot link rows from before and after a region's move to 2.0.
-- []{#var-smr-k_region_id}**`k_region_id`:** The region that gave or dispensed the medicine, not the patient's home region. The declaration says it holds the "regionsnummer" but publishes no code list, so check the values in your delivery before labelling them.
-- []{#var-smr-d_adm}**`d_adm`:** A datetime, not a date. For a continuous infusion some regions report the start and some the take-down time, and this changed over time; see the region tables in section 4.1.11.
-- []{#var-smr-v_cpr}**`v_cpr`:** The patient's CPR number or a replacement CPR number. Replacement numbers are not unique across regions, so SDS says to read this column together with `k_region_id`. Check the name in your delivery with `colnames()` before joining to `bef`.
-- []{#var-smr-v_adm_dosis}**`v_adm_dosis`:** The dose given, or the total amount dispensed. Before reporting guide 2.0 several regions also reported dose 0 for administrations that were planned but not given, and the components of a mixture may carry no dose. Read it with `v_adm_dosis_enhed`.
-- []{#var-smr-c_atc}**`c_atc`:** The ATC code valid at the time of administration, at level 5 where possible. WHO revises ATC every year, so a drug can change code during your study period: filter on the old and the new code. Some rows from Midtjylland and Syddanmark have "ÅÅ" instead of an ATC code.
-- []{#var-smr-c_slettet}**`c_slettet`:** 1 for a row that was reported and later deleted in the hospital system. Deleted rows stay in the register, so drop them before counting.

@@ -9,6 +9,10 @@
 | **`pnr`** | character | join key | Personal identifier |
 | [`doddato`](#var-dod-doddato) | date | date | Date of death |
 
+**Worth knowing about the columns above:**
+
+- []{#var-dod-doddato}**`doddato`:** This is the column to censor on. Not `d_dodsdto`, which belongs to DODSAARS and stops in 2001. See: [Outcomes: death and emigration dates for censoring](outcomes.qmd#censoring-dates).
+
 <details>
 <summary>All other columns (3)</summary>
 
@@ -27,7 +31,3 @@
 **Joins to other registers:**
 
 - `pnr` joins to **BEF** (many-to-one).
-
-**Worth knowing:**
-
-- []{#var-dod-doddato}**`doddato`:** This is the column to censor on. Not `d_dodsdto`, which belongs to DODSAARS and stops in 2001. See: [Outcomes: death and emigration dates for censoring](outcomes.qmd#censoring-dates).

@@ -14,6 +14,15 @@
 | [`sikgrup`](#var-sysi-sikgrup) | character | code | Insurance group |
 | [`year`](#var-sysi-year) | integer | date | Register year |
 
+**Worth knowing about the columns above:**
+
+- []{#var-sysi-ydernr}**`ydernr`:** A provider number, not a person. DST's variable list does not say what unit it identifies or whether it is stable when a practice changes hands, so do not use it to follow an individual clinician over time without checking that first.
+- []{#var-sysi-speciale}**`speciale`:** Two codes in one. The first two digits are the provider's specialty (general practice, dentist and so on); the last four are the type of service. DST publishes no value set for the full code: the service codes come from the collective agreements, and DST points to the historical fee schedules on okportalen.dk. Because the agreements change often, the same service can change code over time, so check a code's history before comparing years. The same wording, for example "Konsultation", appears under many specialties, so read a six-digit code together with its first two digits (DST, SPECIALE).
+- []{#var-sysi-ydlant}**`ydlant`:** One row can cover several services, so counting rows undercounts activity. Sum this column instead.
+- []{#var-sysi-afrper}**`afrper`:** DST labels this "Afregningsperiode", a settlement period rather than a treatment date. Nothing in the variable list says how far settlement can lag the contact, so check the distribution against honuge before using it as a date.
+- []{#var-sysi-sikgrup}**`sikgrup`:** Group 1 patients need a referral from their GP to see a specialist, physiotherapist, chiropodist or psychologist, and pay nothing. Group 2 patients may go directly to any GP or specialist, but pay the difference between the fee and the regional subsidy themselves. The two groups therefore leave different traces for the same clinical need, so group membership is a confounder in any analysis of specialist use. Source: borger.dk, "Sygesikring og sikringsgrupper".
+- []{#var-sysi-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).
+
 <details>
 <summary>All other columns (15)</summary>
 
@@ -63,12 +72,3 @@ Where these values come from:
 - **`kom`:** [DST's municipality classification](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/amt-kom) ([the code list as CSV](https://www.dst.dk/klassifikationsbilag/e6e3c1d3-df3b-4e69-bc2b-c5d3f343833ccsv_da)).
 
 </details>
-
-**Worth knowing:**
-
-- []{#var-sysi-ydernr}**`ydernr`:** A provider number, not a person. DST's variable list does not say what unit it identifies or whether it is stable when a practice changes hands, so do not use it to follow an individual clinician over time without checking that first.
-- []{#var-sysi-speciale}**`speciale`:** Two codes in one. The first two digits are the provider's specialty (general practice, dentist and so on); the last four are the type of service. DST publishes no value set for the full code: the service codes come from the collective agreements, and DST points to the historical fee schedules on okportalen.dk. Because the agreements change often, the same service can change code over time, so check a code's history before comparing years. The same wording, for example "Konsultation", appears under many specialties, so read a six-digit code together with its first two digits (DST, SPECIALE).
-- []{#var-sysi-ydlant}**`ydlant`:** One row can cover several services, so counting rows undercounts activity. Sum this column instead.
-- []{#var-sysi-afrper}**`afrper`:** DST labels this "Afregningsperiode", a settlement period rather than a treatment date. Nothing in the variable list says how far settlement can lag the contact, so check the distribution against honuge before using it as a date.
-- []{#var-sysi-sikgrup}**`sikgrup`:** Group 1 patients need a referral from their GP to see a specialist, physiotherapist, chiropodist or psychologist, and pay nothing. Group 2 patients may go directly to any GP or specialist, but pay the difference between the fee and the regional subsidy themselves. The two groups therefore leave different traces for the same clinical need, so group membership is a confounder in any analysis of specialist use. Source: borger.dk, "Sygesikring og sikringsgrupper".
-- []{#var-sysi-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).

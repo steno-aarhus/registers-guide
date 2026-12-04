@@ -7,6 +7,10 @@
 | **`PNR`** | character | join key | Personal identifier |
 | [`AAR`](#var-ftnaevn-aar) | numeric | date | Register or census year |
 
+**Worth knowing about the columns above:**
+
+- []{#var-ftnaevn-aar}**`AAR`:** Together with PNR this is the row's key: one row per person per year.
+
 <details>
 <summary>All other columns (13)</summary>
 
@@ -43,7 +47,3 @@
 **Joins to other registers:**
 
 - `PNR` joins to **BEF** (many-to-one).
-
-**Worth knowing:**
-
-- []{#var-ftnaevn-aar}**`AAR`:** Together with PNR this is the row's key: one row per person per year.

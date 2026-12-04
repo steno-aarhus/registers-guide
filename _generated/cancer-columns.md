@@ -12,6 +12,15 @@
 | [`k_tumornr`](#var-cancer-k_tumornr) | character | code | Tumor løbenr. |  |
 | [`v_diagnosealder`](#var-cancer-v_diagnosealder) | numeric | value | Patientens alder |  |
 
+**Worth knowing about the columns above:**
+
+- []{#var-cancer-c_icd10}**`c_icd10`:** The modern diagnosis code. Older years also carry ICD-7 in c_idc7, so a series running back before ICD-10 has to use both.
+- []{#var-cancer-c_morfo03}**`c_morfo03`:** Histology and morphology, ICD-O-3. Together with c_topo3 (site) this is what distinguishes tumour types; the ICD-10 code alone does not. M9999X is not an ordinary missing value: the cancer logic sets it as a temporary placeholder when it cannot match a tumour to a confirmed morphology from the Danish Pathology Register, or not within the expected time window of the diagnosis date. It is cleared later by manual review once the real morphology is found. Filtering out only blank/NA values will not catch it.
+- []{#var-cancer-d_diagnosedato}**`d_diagnosedato`:** The diagnosis date, which is the incidence date for this register.
+- []{#var-cancer-k_cprnr}**`k_cprnr`:** The person key. Named k_cprnr rather than pnr, so rename before joining to a DST register.
+- []{#var-cancer-k_tumornr}**`k_tumornr`:** One person can appear several times: the register counts incident tumours, not people. Deduplicating on the person alone collapses second primaries.
+- []{#var-cancer-v_diagnosealder}**`v_diagnosealder`:** Age at diagnosis, precomputed. Recompute from d_fdsdato if your index date differs.
+
 <details>
 <summary>All other columns (28)</summary>
 
@@ -78,12 +87,3 @@ Where these values come from:
 - **`reg`:** [DST's classification of regions, landsdele and municipalities](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/nuts) ([the code list as CSV](https://www.dst.dk/klassifikationsbilag/5d18d1e0-400b-4505-92ad-6782915980a3csv_da)).
 
 </details>
-
-**Worth knowing:**
-
-- []{#var-cancer-c_icd10}**`c_icd10`:** The modern diagnosis code. Older years also carry ICD-7 in c_idc7, so a series running back before ICD-10 has to use both.
-- []{#var-cancer-c_morfo03}**`c_morfo03`:** Histology and morphology, ICD-O-3. Together with c_topo3 (site) this is what distinguishes tumour types; the ICD-10 code alone does not. M9999X is not an ordinary missing value: the cancer logic sets it as a temporary placeholder when it cannot match a tumour to a confirmed morphology from the Danish Pathology Register, or not within the expected time window of the diagnosis date. It is cleared later by manual review once the real morphology is found. Filtering out only blank/NA values will not catch it.
-- []{#var-cancer-d_diagnosedato}**`d_diagnosedato`:** The diagnosis date, which is the incidence date for this register.
-- []{#var-cancer-k_cprnr}**`k_cprnr`:** The person key. Named k_cprnr rather than pnr, so rename before joining to a DST register.
-- []{#var-cancer-k_tumornr}**`k_tumornr`:** One person can appear several times: the register counts incident tumours, not people. Deduplicating on the person alone collapses second primaries.
-- []{#var-cancer-v_diagnosealder}**`v_diagnosealder`:** Age at diagnosis, precomputed. Recompute from d_fdsdato if your index date differs.

@@ -7,6 +7,10 @@
 | **[`DW_EK_Foedsel`](#var-mfr_mor_kontakter-dw_ek_foedsel)** | character | join key | Birth event key |
 | `StartDato_Kontakt` | date | date | Contact start date |
 
+**Worth knowing about the columns above:**
+
+- []{#var-mfr_mor_kontakter-dw_ek_foedsel}**`DW_EK_Foedsel`:** Filter mfr_nyfoedte to `Foedsel == 1` before joining onward for multiples, same as mfr_mor_forloeb.yaml.
+
 <details>
 <summary>All other columns (33)</summary>
 
@@ -79,7 +83,3 @@ Where these values come from:
 - **`lprindberetningssystem`:** [No DST/Sundhedsdatastyrelsen kodeark for this column exists; the value set below is reconstructed from what was seen on one project delivery and is described elsewhere in this guide (this pitfalls page, and kont_type.yaml), not from a published code list.](https://registerguide.org/dst-pitfalls.html#lpr-a-not-pure-lpr3).
 
 </details>
-
-**Worth knowing:**
-
-- []{#var-mfr_mor_kontakter-dw_ek_foedsel}**`DW_EK_Foedsel`:** Filter mfr_nyfoedte to `Foedsel == 1` before joining onward for multiples, same as mfr_mor_forloeb.yaml.

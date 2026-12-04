@@ -13,6 +13,13 @@
 | `socio_gl` | integer | code | Socioeconomic classification, 1976-1990 version | 1976 to 1990 |
 | [`year`](#var-akm-year) | integer | date | Register year |  |
 
+**Worth knowing about the columns above:**
+
+- []{#var-akm-socio13}**`socio13`:** This is the version to use. It runs from 1991, so it reaches back further than its name suggests and covers the periods of the three older versions as well. See: [Socioeconomic variables: employment](socioeconomic-variables.qmd#employment); [Format tables: employment status](formatting-tables.qmd#socio13-labels).
+- []{#var-akm-socio02}**`socio02`:** Uses socio13's lookup, but the two do not fully agree. Checked 2026-09-09 against DST's own value tables (https://www.dst.dk/da/TilSalg/ data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/ Personers-tilknytning-til-arbejdsmarkedet-set-over-hele-aaret--AKM-/SOCIO02): code 111 here is "10 or more employees", the same boundary socio13 uses, so socio02 and socio13 read together safely. `socio` (the 1994-2001 predecessor) is the one that disagrees: see its own reader_note.
+- []{#var-akm-socio}**`socio`:** Uses socio13's lookup, but the two do not agree on code 111. Checked 2026-09-09 against DST's own value tables (https://www.dst.dk/da/TilSalg/ data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/ Personers-tilknytning-til-arbejdsmarkedet-set-over-hele-aaret--AKM-/SOCIO): here, 111 is "selvstaendig med 50 eller flere ansatte" (self-employed, 50+ employees). In socio02 and socio13, the same code 111 is "10 eller flere ansatte" (10+ employees). The size boundary moved and the code did not change, so a self-employed person with, say, 20 employees is 111 in one era and a different code in the other, with nothing in the data to flag the switch.
+- []{#var-akm-year}**`year`:** Not a DST variable. It comes from fastreg's parquet conversion, which concatenates the yearly deliveries, so it exists in the data you read but not in DST's own documentation of this register. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).
+
 <details>
 <summary>All other columns (41)</summary>
 
@@ -130,10 +137,3 @@ Where these values come from:
 - **`omfang`:** [DST high-quality variable documentation: OMFANG](https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/personindkomster/omfang).
 
 </details>
-
-**Worth knowing:**
-
-- []{#var-akm-socio13}**`socio13`:** This is the version to use. It runs from 1991, so it reaches back further than its name suggests and covers the periods of the three older versions as well. See: [Socioeconomic variables: employment](socioeconomic-variables.qmd#employment); [Format tables: employment status](formatting-tables.qmd#socio13-labels).
-- []{#var-akm-socio02}**`socio02`:** Uses socio13's lookup, but the two do not fully agree. Checked 2026-09-09 against DST's own value tables (https://www.dst.dk/da/TilSalg/ data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/ Personers-tilknytning-til-arbejdsmarkedet-set-over-hele-aaret--AKM-/SOCIO02): code 111 here is "10 or more employees", the same boundary socio13 uses, so socio02 and socio13 read together safely. `socio` (the 1994-2001 predecessor) is the one that disagrees: see its own reader_note.
-- []{#var-akm-socio}**`socio`:** Uses socio13's lookup, but the two do not agree on code 111. Checked 2026-09-09 against DST's own value tables (https://www.dst.dk/da/TilSalg/ data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/ Personers-tilknytning-til-arbejdsmarkedet-set-over-hele-aaret--AKM-/SOCIO): here, 111 is "selvstaendig med 50 eller flere ansatte" (self-employed, 50+ employees). In socio02 and socio13, the same code 111 is "10 eller flere ansatte" (10+ employees). The size boundary moved and the code did not change, so a self-employed person with, say, 20 employees is 111 in one era and a different code in the other, with nothing in the data to flag the switch.
-- []{#var-akm-year}**`year`:** Not a DST variable. It comes from fastreg's parquet conversion, which concatenates the yearly deliveries, so it exists in the data you read but not in DST's own documentation of this register. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).

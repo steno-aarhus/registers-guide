@@ -7,6 +7,10 @@
 | **`DW_EK_Nyfoedt`** | character | join key | Newborn key |
 | [`ResultatType`](#var-mfr_barn_resultater-resultattype) | character | code | Result type |
 
+**Worth knowing about the columns above:**
+
+- []{#var-mfr_barn_resultater-resultattype}**`ResultatType`:** No `code_system` attached: this is an open SKS result-type catalogue, not a small enumerated set, the same reasoning as ProcedureKode. Each RDAnn value determines both what ResultatVaerdi means and what data type it holds - see that column's reader_note.
+
 <details>
 <summary>All other columns (32)</summary>
 
@@ -76,7 +80,3 @@ Where these values come from:
 - **`icd10`:** [WHO ICD-10 browser](https://icd.who.int/browse10/).
 
 </details>
-
-**Worth knowing:**
-
-- []{#var-mfr_barn_resultater-resultattype}**`ResultatType`:** No `code_system` attached: this is an open SKS result-type catalogue, not a small enumerated set, the same reasoning as ProcedureKode. Each RDAnn value determines both what ResultatVaerdi means and what data type it holds - see that column's reader_note.
