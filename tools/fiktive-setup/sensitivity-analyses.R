@@ -1,4 +1,4 @@
-# sensitivity-analyses.qmd: df is the analysis-ready dataset (Phase 12), with a
+# sensitivity-analyses.qmd: df is the analysis-ready dataset (joins.qmd), with a
 # negative-control outcome built "exactly like time_days and outcome".
 library(dplyr)
 set.seed(1)

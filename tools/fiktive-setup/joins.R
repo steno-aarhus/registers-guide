@@ -1,5 +1,6 @@
-# joins.qmd starts from your cohort and extracts (Phases 10 and 11), and its
-# first examples use tables the reader already has open.
+# joins.qmd starts from your cohort (build-study-population.qmd) and your
+# extracts (the pages under extract-variables.qmd), and its first examples use
+# tables the reader already has open.
 library(fastreg)
 library(dplyr)
 cohort <- readRDS("path/to/full_cohort.rds")
