@@ -330,6 +330,9 @@ build_overview <- function(schema = load_schema()) {
     nm <- if (!is.null(r$guide_section)) paste0("[", toupper(id), "](", r$guide_section, ")")
           else if (!is.null(r$source_url)) paste0("[", toupper(id), "](", r$source_url, ")")
           else toupper(id)
+    # On a phone assets/custom.scss shows each row as a card and labels the
+    # cells by position (.register-overview), so a new or moved column here
+    # needs the labels there changed too.
     data.frame(
       Register = nm,
       `Join key` = paste0("`", paste(unlist(r$join_keys), collapse = "`, `"), "`"),
