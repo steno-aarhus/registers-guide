@@ -370,6 +370,16 @@ register or column: one that merely mentions the name in passing is noise.
 `provenance.guide_page` is a different thing, where a fact was taken from, and
 is not shown to readers. `just check-guide links` checks every `link:`.
 
+## What a register is for, in one line: `holds`
+
+`holds` on a register is one short line in plain words on what a study finds
+there, for example `holds: "Date of death"` on `dod`. It is the **Holds** column
+of the overview table, and it is there for the reader who knows what they are
+looking for but not what the register is called. `description` cannot do that
+job: it says how the rows are shaped, not what they are for. Every register on
+the overview page needs one, and the build stops if it is missing. A register
+with `hide_from_overview: true` does not need it.
+
 ## Which columns the overview shows: `often_used`
 
 The **Often used** column on the overview page shows a register's first three
