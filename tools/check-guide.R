@@ -328,7 +328,7 @@ check_functions <- function() {
 
 # 3. style - the house rules from CLAUDE.md ------------------------------------
 check_style <- function() {
-  header("3. House rules (em dash, %>%, colon after labels, formatter damage)")
+  header("3. House rules (em dash, %>%, colon after labels, formatter damage, retired wording)")
 
   n <- 0L
   for (f in qmd_files()) {
@@ -387,6 +387,33 @@ check_style <- function() {
     }
   }
 
+  # Retired wording (.config/retired-wording.txt): old page titles and menu
+  # names that must not survive in running text. Each file is searched as one
+  # long line, so words that are split over a line break are found too; an
+  # ordinary line-by-line search misses those. The menu and the generated
+  # register tables are searched as well, because readers see them.
+  retired_file <- file.path(ROOT, ".config", "retired-wording.txt")
+  if (file.exists(retired_file)) {
+    retired <- readLines(retired_file, warn = FALSE)
+    retired <- retired[nzchar(trimws(retired)) & !grepl("^#", retired)]
+    shown <- c(
+      qmd_files(),
+      file.path(ROOT, "_quarto.yml"),
+      list.files(file.path(ROOT, "_generated"), pattern = "\\.md$", full.names = TRUE)
+    )
+    for (f in shown) {
+      text <- gsub("\\s+", " ", paste(readLines(f, warn = FALSE), collapse = " "))
+      for (p in retired) {
+        # Up to 30 characters on each side, so the place is easy to find.
+        hit <- regmatches(text, regexpr(paste0(".{0,30}(", p, ").{0,30}"), text))
+        if (length(hit)) {
+          n <- n + 1L
+          fail(rel(f), " - retired wording (", p, "): ...", hit, "...")
+        }
+      }
+    }
+  }
+
   cat(n, " style violations found.\n", sep = "")
 }
 
@@ -410,7 +437,10 @@ check_style <- function() {
 heading_id <- function(txt) {
   x <- sub("\\{[^}]*\\}\\s*$", "", txt)                  # explicit attributes
   x <- gsub("\\[([^]]*)\\]\\([^)]*\\)", "\\1", x)        # [text](url) -> text
-  x <- gsub("[*_`]", "", x)                              # bold, italic, code
+  # Bold, italic and code marks. The underscore stays: pandoc keeps it in an
+  # id, and in the guide's headings it is part of a name (left_join), not
+  # emphasis.
+  x <- gsub("[*`]", "", x)
   x <- gsub("[^[:alnum:] _.-]", "", x)
   x <- gsub("[[:space:]]+", "-", trimws(x))
   x <- tolower(x)
@@ -431,8 +461,10 @@ page_ids <- function(lines) {
   ))
   explicit <- sub("^#", "", explicit)
 
-  # raw HTML counts too: <details id="..."> and <div id="...">
-  html <- unlist(regmatches(prose, gregexpr("id=\"[^\"]+\"", prose)))
+  # Raw HTML counts too: <details id="..."> and <div id="...">. These are
+  # read from every line, because the search boxes sit inside ```{=html}
+  # blocks, which prose_lines() leaves out as code.
+  html <- unlist(regmatches(lines, gregexpr("id=\"[^\"]+\"", lines)))
   html <- gsub("^id=\"|\"$", "", html)
   explicit <- c(explicit, html)
 
@@ -583,10 +615,38 @@ check_links <- function() {
     }
   }
 
-  # the sidebar and navbar in _quarto.yml also point at files
+  # A link written from the repository root, page.qmd or page.qmd#anchor: the
+  # page must exist, and so must the anchor on it.
+  check_root_link <- function(link, where) {
+    target <- sub("#.*$", "", link)
+    anchor <- if (grepl("#", link)) sub("^[^#]*#", "", link) else ""
+    check_target(target, file.path(ROOT, target), where)
+    if (file.exists(file.path(ROOT, target))) {
+      check_anchor(file.path(ROOT, target), anchor, where, link)
+    }
+  }
+
+  # The sidebar and the top bar in _quarto.yml point at pages too, and the top
+  # bar at anchors on them (register-reference.qmd#overview). A heading that
+  # is reworded would otherwise break a link that sits on every page.
   yml <- readLines(file.path(ROOT, "_quarto.yml"), warn = FALSE)
-  hits <- regmatches(yml, regexpr("[[:alnum:]._/-]+\\.qmd", yml))
-  for (h in hits) check_target(h, file.path(ROOT, h), "_quarto.yml")
+  hits <- regmatches(yml, regexpr("[[:alnum:]._/-]+\\.qmd(#[[:alnum:]_.-]+)?", yml))
+  for (h in hits) check_root_link(h, "_quarto.yml")
+
+  # The test set for "Search by meaning" names the place each query should
+  # find. When a page is renamed or a heading gets a new id, the test would
+  # go on measuring against a place that no longer exists, and the score would
+  # drop for no real reason.
+  queries_file <- file.path(ROOT, "tools", "search-queries.csv")
+  if (file.exists(queries_file)) {
+    ql <- readLines(queries_file, warn = FALSE)
+    for (i in seq_along(ql)) {
+      # Comments, blank lines and the header line name no place.
+      if (grepl("^#", ql[i]) || !grepl(",", ql[i]) || ql[i] == "query,expected") next
+      places <- strsplit(sub("^[^,]*,", "", ql[i]), " | ", fixed = TRUE)[[1]]
+      for (p in trimws(places)) check_root_link(p, paste0("tools/search-queries.csv:", i))
+    }
+  }
 
   cat("Checked ", n_checked, " internal links and ", n_anchors, " anchors, ", n_bad, " dead.\n", sep = "")
 }

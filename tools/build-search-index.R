@@ -71,8 +71,8 @@ json_string <- function(x) {
 # Not handled: _emphasis_ written with underscores (no heading uses it; write
 # *emphasis* instead), and a heading with no letters at all.
 #
-# tools/check-guide.R has its own heading_id() for the link check. It still
-# drops underscores, so the two functions disagree on headings that have one.
+# tools/check-guide.R has its own, shorter heading_id() for the link check.
+# It keeps underscores too, so the two agree on the headings the guide has.
 # The proof that this one is right is the rendered site: every anchor in the
 # index must exist as an id in the HTML that `quarto render` writes.
 anchor_for <- function(heading) {
