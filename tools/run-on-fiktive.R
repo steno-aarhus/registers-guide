@@ -276,12 +276,16 @@ run_page <- function(page) {
 # Pages that save a file another page reads, in the order they have to run.
 # They run first. The menu is ordered for the reader, so it cannot be relied
 # on to put the page that saves a file before the pages that read it: Extract
-# from LPR comes before Comparison cohort in the guide, but its examples start
-# from the cohort that page saves.
+# from LPR comes before Comparison cohort in the guide, but its examples need
+# a cohort to exist. Two pages save path/to/full_cohort.rds: File types saves
+# a small example cohort to show saveRDS(), and Comparison cohort saves the
+# real one. File types must run first, or its example would replace the real
+# cohort for every page after it.
 RUN_FIRST <- c(
+  "file-formats.qmd",            # an example cohort, saved as full_cohort.rds
   "first-extraction.qmd",        # synth_data/bef and lpr_adm
-  "comparison-cohort.qmd",       # full_cohort.rds, read by most pages
   "extract-from-lpr.qmd",        # all_dx.rds, extract_hip_fracture.rds
+  "comparison-cohort.qmd",       # the real full_cohort.rds, read by most pages
   "outcomes.qmd",                # extract_hip_fracture.rds
   "socioeconomic-variables.qmd", # extract_ses.rds
   "joins.qmd"                    # analysis.rds, read by the analysis pages
