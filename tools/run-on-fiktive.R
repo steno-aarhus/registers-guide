@@ -9,10 +9,11 @@
 #      and write them as parquet in the layout fastreg::read_register() reads
 #      (<register>/year=YYYY/part-0.parquet).
 #   2. Run every page's ```r blocks in order, top to bottom, the way a reader
-#      would paste them into a script. Pages run in the order of the sidebar
-#      (_quarto.yml), each in a fresh R session but all in one shared working
-#      folder, so a file one page saves (saveRDS(x, "path/to/x.rds")) is there
-#      when a later page reads it, as on a real project.
+#      would paste them into a script. Pages run in the order of the menu
+#      (_quarto.yml), after the few pages listed in RUN_FIRST below, each in a
+#      fresh R session but all in one shared working folder, so a file one
+#      page saves (saveRDS(x, "path/to/x.rds")) is there when a later page
+#      reads it, as on a real project.
 #   3. Report per page: ran, failed (first failing block and its error) or
 #      skipped (with the reason).
 #
@@ -21,8 +22,9 @@
 #
 # The data are generated once into _ignore/fiktive-registers/ (gitignored) and
 # reused; --regenerate makes them again (needed after a schema or fiktive
-# change). The shared working folder is _ignore/fiktive-work/ and is kept, so
-# after one full run a single page can be run again on its own. Needs fiktive,
+# change). The shared working folder is _ignore/fiktive-work/. A full run
+# empties it first; a run of single pages keeps it, so after one full run a
+# single page can be run again on its own. Needs fiktive,
 # fastreg, arrow and callr, plus the packages the pages themselves load.
 #
 # Setup files: many pages start from something the reader already has ("births
@@ -280,13 +282,31 @@ run_page <- function(page) {
   row(res$status, n_ran = res$n_ran, line = res$line, note = substr(err, 1, 160))
 }
 
-# The sidebar order in _quarto.yml, so pages that save a file come before the
-# pages that read it. Pages not in the sidebar (about.qmd) go last.
+# Pages that save a file another page reads, in the order they have to run.
+# They run first. The menu is ordered for the reader, so it cannot be relied
+# on to put the page that saves a file before the pages that read it: Extract
+# from LPR comes before Comparison cohort in the guide, but its examples start
+# from the cohort that page saves.
+RUN_FIRST <- c(
+  "first-extraction.qmd",        # synth_data/bef and lpr_adm
+  "comparison-cohort.qmd",       # full_cohort.rds, read by most pages
+  "extract-from-lpr.qmd",        # all_dx.rds, extract_hip_fracture.rds
+  "outcomes.qmd",                # extract_hip_fracture.rds
+  "socioeconomic-variables.qmd", # extract_ses.rds
+  "joins.qmd"                    # analysis.rds, read by the analysis pages
+)
+
+# RUN_FIRST, then every other page in the order of the menu in _quarto.yml.
+# Pages not in the menu (about.qmd) go last.
 pages_in_order <- function() {
   yml <- readLines(file.path(ROOT, "_quarto.yml"), warn = FALSE)
-  in_sidebar <- unique(regmatches(yml, regexpr("[a-z0-9-]+\\.qmd", yml)))
+  # Only the menu counts. The top bar above it names three look-up pages, and
+  # reading the whole file would put those first.
+  yml <- yml[grep("^  sidebar:", yml):grep("^  page-footer:", yml)]
+  in_menu <- unique(unlist(regmatches(yml, gregexpr("[a-z0-9-]+\\.qmd", yml))))
   all_pages <- setdiff(basename(list.files(ROOT, pattern = "\\.qmd$")), c("README.qmd", "404.qmd"))
-  c(intersect(in_sidebar, all_pages), setdiff(all_pages, in_sidebar))
+  ordered <- c(intersect(in_menu, all_pages), setdiff(all_pages, in_menu))
+  c(RUN_FIRST, setdiff(ordered, RUN_FIRST))
 }
 
 # 3. Run -----------------------------------------------------------------------
@@ -294,7 +314,13 @@ pages_in_order <- function() {
 args <- commandArgs(trailingOnly = TRUE)
 regenerate <- "--regenerate" %in% args
 pages <- setdiff(args, "--regenerate")
-if (!length(pages)) pages <- pages_in_order()
+# A full run starts from an empty working folder, so no page can pass only
+# because of a file an earlier run left behind. A run of single pages keeps
+# the folder: those pages need what the full run saved.
+if (!length(pages)) {
+  unlink(WORK_DIR, recursive = TRUE)
+  pages <- pages_in_order()
+}
 
 if (regenerate || !file.exists(file.path(DATA_DIR, "_made.txt"))) generate_data()
 
