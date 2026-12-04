@@ -7,6 +7,10 @@
 | **`recnum`** | character | join key | Contact identifier |
 | [`c_indvilk`](#var-t_psyk_psykio-c_indvilk) | character | code | Admission condition/legal basis code |
 
+**Worth knowing about the columns above:**
+
+- []{#var-t_psyk_psykio-c_indvilk}**`c_indvilk`:** ind vilkaar = admission condition/terms, by the variable name - plausibly the voluntary-vs-involuntary (frivillig/tvang) admission basis central to Danish psychiatric law, but this is not confirmed by any DST label or documentation found. Verify against real data and, if needed, the Psychiatric Act (Psykiatriloven) before using this column for anything involuntary-commitment related.
+
 <details>
 <summary>All other columns (2)</summary>
 
@@ -27,7 +31,3 @@
 **Joins to other registers:**
 
 - `recnum` joins to **T_PSYK_ADM** (many-to-one).
-
-**Worth knowing:**
-
-- []{#var-t_psyk_psykio-c_indvilk}**`c_indvilk`:** ind vilkaar = admission condition/terms, by the variable name - plausibly the voluntary-vs-involuntary (frivillig/tvang) admission basis central to Danish psychiatric law, but this is not confirmed by any DST label or documentation found. Verify against real data and, if needed, the Psychiatric Act (Psykiatriloven) before using this column for anything involuntary-commitment related.

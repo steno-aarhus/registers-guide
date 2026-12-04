@@ -6,6 +6,10 @@
 | --- | --- | --- | --- |
 | **[`FK_MFR`](#var-mfrnvlan-fk_mfr)** | character | join key |  |
 
+**Worth knowing about the columns above:**
+
+- []{#var-mfrnvlan-fk_mfr}**`FK_MFR`:** Foreign key back to mfr.yaml, same pattern as mfrhjmfo.yaml - not confirmed to match mfr's own cpr_barn specifically.
+
 <details>
 <summary>All other columns (5)</summary>
 
@@ -31,7 +35,3 @@
 **Joins to other registers:**
 
 - `FK_MFR` joins to **MFR** (many-to-one).
-
-**Worth knowing:**
-
-- []{#var-mfrnvlan-fk_mfr}**`FK_MFR`:** Foreign key back to mfr.yaml, same pattern as mfrhjmfo.yaml - not confirmed to match mfr's own cpr_barn specifically.

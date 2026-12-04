@@ -7,6 +7,10 @@
 | **`recnum`** | character | join key | Contact identifier |
 | [`c_opr`](#var-lpr_opr-c_opr) | character | code | Operation code |
 
+**Worth knowing about the columns above:**
+
+- []{#var-lpr_opr-c_opr}**`c_opr`:** ICD8-era operation code, not comparable to lpr_sksopr.yaml's SKS codes without a crosswalk - the two schemes are not simply renamed versions of each other.
+
 <details>
 <summary>All other columns (3)</summary>
 
@@ -25,7 +29,3 @@
 **Joins to other registers:**
 
 - `recnum` joins to **LPR_ADM** (many-to-one).
-
-**Worth knowing:**
-
-- []{#var-lpr_opr-c_opr}**`c_opr`:** ICD8-era operation code, not comparable to lpr_sksopr.yaml's SKS codes without a crosswalk - the two schemes are not simply renamed versions of each other.

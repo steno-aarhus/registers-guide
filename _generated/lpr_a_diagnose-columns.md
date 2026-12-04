@@ -13,6 +13,15 @@
 | [`diag_kode_tekst`](#var-lpr_a_diagnose-diag_kode_tekst) | character | value | Diagnosis code, text |
 | [`year`](#var-lpr_a_diagnose-year) | integer | date | Register year |
 
+**Worth knowing about the columns above:**
+
+- []{#var-lpr_a_diagnose-dw_ek_kontakt}**`dw_ek_kontakt`:** Diagnoses have no key of their own: each row hangs on the contact it was registered on (Vejledning til LPR3_F, section 3.3).
+- []{#var-lpr_a_diagnose-diag_kode}**`diag_kode`:** See: [Understand LPR: ICD codes and the D-prefix](understand-lpr.qmd#icd-codes-and-the-d-prefix).
+- []{#var-lpr_a_diagnose-diag_kode_type}**`diag_kode_type`:** Add-on codes have their own row in this table. diag_parent_kode and diag_parent_kode_type show which diagnosis an add-on belongs to. Filter on the type before counting diagnoses, or add-on rows are counted as diagnoses (Vejledning til LPR3_F, section 3.3). See: [Understand LPR: diagnosis types](understand-lpr.qmd#diagtype); [Pitfall: the "a" in lpr_a_diagnose does not mean A-type diagnoses](dst-pitfalls.qmd#lpr-a-not-a-diagnoses).
+- []{#var-lpr_a_diagnose-senere_afkraeftet}**`senere_afkraeftet`:** A diagnosis that was subsequently withdrawn. Keeping these counts conditions the patient turned out not to have. See: [Understand LPR: retracted diagnoses in LPR3](understand-lpr.qmd#retracted-diagnoses).
+- []{#var-lpr_a_diagnose-diag_kode_tekst}**`diag_kode_tekst`:** The code spelled out. Convenient for reading, but do not group on it: the text can change between years while the code stays the same.
+- []{#var-lpr_a_diagnose-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).
+
 <details>
 <summary>All other columns (6)</summary>
 
@@ -57,12 +66,3 @@ Where these values come from:
 - **`lprindberetningssystem`:** [No DST/Sundhedsdatastyrelsen kodeark for this column exists; the value set below is reconstructed from what was seen on one project delivery and is described elsewhere in this guide (this pitfalls page, and kont_type.yaml), not from a published code list.](https://registerguide.org/dst-pitfalls.html#lpr-a-not-pure-lpr3).
 
 </details>
-
-**Worth knowing:**
-
-- []{#var-lpr_a_diagnose-dw_ek_kontakt}**`dw_ek_kontakt`:** Diagnoses have no key of their own: each row hangs on the contact it was registered on (Vejledning til LPR3_F, section 3.3).
-- []{#var-lpr_a_diagnose-diag_kode}**`diag_kode`:** See: [Understand LPR: ICD codes and the D-prefix](understand-lpr.qmd#icd-codes-and-the-d-prefix).
-- []{#var-lpr_a_diagnose-diag_kode_type}**`diag_kode_type`:** Add-on codes have their own row in this table. diag_parent_kode and diag_parent_kode_type show which diagnosis an add-on belongs to. Filter on the type before counting diagnoses, or add-on rows are counted as diagnoses (Vejledning til LPR3_F, section 3.3). See: [Understand LPR: diagnosis types](understand-lpr.qmd#diagtype); [Pitfall: the "a" in lpr_a_diagnose does not mean A-type diagnoses](dst-pitfalls.qmd#lpr-a-not-a-diagnoses).
-- []{#var-lpr_a_diagnose-senere_afkraeftet}**`senere_afkraeftet`:** A diagnosis that was subsequently withdrawn. Keeping these counts conditions the patient turned out not to have. See: [Understand LPR: retracted diagnoses in LPR3](understand-lpr.qmd#retracted-diagnoses).
-- []{#var-lpr_a_diagnose-diag_kode_tekst}**`diag_kode_tekst`:** The code spelled out. Convenient for reading, but do not group on it: the text can change between years while the code stays the same.
-- []{#var-lpr_a_diagnose-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).

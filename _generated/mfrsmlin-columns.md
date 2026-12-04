@@ -6,6 +6,10 @@
 | --- | --- | --- | --- |
 | **[`FK_MFR`](#var-mfrsmlin-fk_mfr)** | character | join key |  |
 
+**Worth knowing about the columns above:**
+
+- []{#var-mfrsmlin-fk_mfr}**`FK_MFR`:** By its name, a foreign key back to mfr.yaml, the same pattern as mfrhjmfo.yaml's own FK_MFR - not confirmed to match the same column on mfr's side (assumed cpr_barn).
+
 <details>
 <summary>All other columns (1)</summary>
 
@@ -24,7 +28,3 @@
 **Joins to other registers:**
 
 - `FK_MFR` joins to **MFR** (many-to-one).
-
-**Worth knowing:**
-
-- []{#var-mfrsmlin-fk_mfr}**`FK_MFR`:** By its name, a foreign key back to mfr.yaml, the same pattern as mfrhjmfo.yaml's own FK_MFR - not confirmed to match the same column on mfr's side (assumed cpr_barn).

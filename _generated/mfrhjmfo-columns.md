@@ -6,6 +6,10 @@
 | --- | --- | --- | --- |
 | **[`FK_MFR`](#var-mfrhjmfo-fk_mfr)** | character | join key |  |
 
+**Worth knowing about the columns above:**
+
+- []{#var-mfrhjmfo-fk_mfr}**`FK_MFR`:** By its name, a foreign key back to mfr.yaml's own row for this birth. The exact column it matches on mfr.yaml's side (assumed here to be cpr_barn, mfr.yaml's own join_keys) is not confirmed by either variable list, since neither page documents the join.
+
 <details>
 <summary>All other columns (31)</summary>
 
@@ -69,7 +73,3 @@
 
 - `FK_MFR` joins to **MFR** (one-to-one).
 - `CPR_MODER` joins to **BEF** (many-to-one).
-
-**Worth knowing:**
-
-- []{#var-mfrhjmfo-fk_mfr}**`FK_MFR`:** By its name, a foreign key back to mfr.yaml's own row for this birth. The exact column it matches on mfr.yaml's side (assumed here to be cpr_barn, mfr.yaml's own join_keys) is not confirmed by either variable list, since neither page documents the join.

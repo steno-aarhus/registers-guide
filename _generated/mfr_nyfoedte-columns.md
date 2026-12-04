@@ -14,6 +14,14 @@
 | **[`CPRnummer_Barn`](#var-mfr_nyfoedte-cprnummer_barn)** | character | join key | Child's CPR-number |
 | `FoedselsDato_Barn` | date | date | Child's date of birth |
 
+**Worth knowing about the columns above:**
+
+- []{#var-mfr_nyfoedte-dw_ek_nyfoedt}**`DW_EK_Nyfoedt`:** One row per newborn, not per birth: a twin birth produces two rows sharing one DW_EK_Foedsel but each with its own DW_EK_Nyfoedt. Use DW_EK_Nyfoedt to join Barn_* satellite tables, DW_EK_Foedsel to join Mor_* satellite tables.
+- []{#var-mfr_nyfoedte-gestationsalder}**`Gestationsalder`:** See: [Pregnancy and birth: gestational age and preterm birth](pregnancy-and-birth.qmd#gestational-age).
+- []{#var-mfr_nyfoedte-vaegt_barn}**`Vaegt_Barn`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
+- []{#var-mfr_nyfoedte-paritet}**`Paritet`:** -1 means not stated. Also note the substitution rule above: this column is not always a direct report, it can be a computed fallback that only sees MFR's own 2005+ history, undercounting a mother's true parity if she had earlier children before 2005 or outside Denmark. See: [Pregnancy and birth: what the parity variable means](pregnancy-and-birth.qmd#parity-definition).
+- []{#var-mfr_nyfoedte-cprnummer_barn}**`CPRnummer_Barn`:** A stillborn child may never receive a real CPR-number. Check ErCPRnummerGyldigt_Barn before joining this onward to bef or any other CPR-keyed register.
+
 <details>
 <summary>All other columns (64)</summary>
 
@@ -159,11 +167,3 @@ Where these values come from:
 - **`mfr_kilde_forael`:** [Sundhedsdatastyrelsen: Dokumentation af Fødselsregisteret 2019 og frem, sheet Kolonner](https://sundhedsdatastyrelsen.dk/Media/638650989728109987/Dokumentation_Foedselsregisteret_2019_og_frem.xlsx).
 
 </details>
-
-**Worth knowing:**
-
-- []{#var-mfr_nyfoedte-dw_ek_nyfoedt}**`DW_EK_Nyfoedt`:** One row per newborn, not per birth: a twin birth produces two rows sharing one DW_EK_Foedsel but each with its own DW_EK_Nyfoedt. Use DW_EK_Nyfoedt to join Barn_* satellite tables, DW_EK_Foedsel to join Mor_* satellite tables.
-- []{#var-mfr_nyfoedte-gestationsalder}**`Gestationsalder`:** See: [Pregnancy and birth: gestational age and preterm birth](pregnancy-and-birth.qmd#gestational-age).
-- []{#var-mfr_nyfoedte-vaegt_barn}**`Vaegt_Barn`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
-- []{#var-mfr_nyfoedte-paritet}**`Paritet`:** -1 means not stated. Also note the substitution rule above: this column is not always a direct report, it can be a computed fallback that only sees MFR's own 2005+ history, undercounting a mother's true parity if she had earlier children before 2005 or outside Denmark. See: [Pregnancy and birth: what the parity variable means](pregnancy-and-birth.qmd#parity-definition).
-- []{#var-mfr_nyfoedte-cprnummer_barn}**`CPRnummer_Barn`:** A stillborn child may never receive a real CPR-number. Check ErCPRnummerGyldigt_Barn before joining this onward to bef or any other CPR-keyed register.

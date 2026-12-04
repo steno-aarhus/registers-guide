@@ -10,6 +10,12 @@
 | **[`FORAELDER_PNR`](#var-ftforael-foraelder_pnr)** | character | join key | Parent's personal identifier |
 | [`MOR_FAR`](#var-ftforael-mor_far) | character | code | Whether the parent is the mother or the father |
 
+**Worth knowing about the columns above:**
+
+- []{#var-ftforael-pnr}**`PNR`:** The child's own personnummer, joining back to ftbarn.PNR - not the parent's.
+- []{#var-ftforael-foraelder_pnr}**`FORAELDER_PNR`:** The parent's personnummer, joining to bef.pnr. Which parent (mother or father) is given by MOR_FAR.
+- []{#var-ftforael-mor_far}**`MOR_FAR`:** Value codes not given by DST's page (likely something like Mor/Far, not confirmed). Group by PNR and count rows before assuming every child has exactly two: a child with an unknown or unregistered parent has only one row here, for the parent that is known.
+
 <details>
 <summary>All other columns (17)</summary>
 
@@ -47,9 +53,3 @@
 
 - `PNR` joins to **FTBARN** (many-to-one).
 - `FORAELDER_PNR` joins to **BEF** (many-to-one).
-
-**Worth knowing:**
-
-- []{#var-ftforael-pnr}**`PNR`:** The child's own personnummer, joining back to ftbarn.PNR - not the parent's.
-- []{#var-ftforael-foraelder_pnr}**`FORAELDER_PNR`:** The parent's personnummer, joining to bef.pnr. Which parent (mother or father) is given by MOR_FAR.
-- []{#var-ftforael-mor_far}**`MOR_FAR`:** Value codes not given by DST's page (likely something like Mor/Far, not confirmed). Group by PNR and count rows before assuming every child has exactly two: a child with an unknown or unregistered parent has only one row here, for the parent that is known.

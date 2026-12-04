@@ -16,6 +16,16 @@
 | [`flag_proc_uden_kont`](#var-lpr_a_procregistrering-flag_proc_uden_kont) | character | code | Procedure without a contact |
 | [`lprindberetningssystem`](#var-lpr_a_procregistrering-lprindberetningssystem) | character | code | Reporting system |
 
+**Worth knowing about the columns above:**
+
+- []{#var-lpr_a_procregistrering-dw_ek_kontakt}**`dw_ek_kontakt`:** The key to lpr_a_kontakt, which is where pnr lives. This table carries no person identifier of its own. Empty by design for course procedures, which are done without the patient present (conferences, statements, analyses, assessments). Those carry dw_ek_forloeb instead. Sundhedsdatastyrelsen expects relatively few of them among the surgical procedures (Vejledning til LPR3_F, section 3.4).
+- []{#var-lpr_a_procregistrering-proc_starttidspunkt}**`proc_starttidspunkt`:** A datetime, not a date. as.Date() it before comparing with an index date.
+- []{#var-lpr_a_procregistrering-proc_kode_type}**`proc_kode_type`:** "P" marks a procedure, "+" an add-on code. An add-on code modifies the procedure above it and is not a procedure in its own right, so counting all rows overcounts. LPR3 also has a third type, "I" for indication: the overall aim of the treatment or the specific indication for a procedure. Reporting it is voluntary, it is not a procedure, and the data do not say which of the other procedures on the contact or course it refers to. In Sundhedsdatastyrelsen's LPR3_F model the "I" rows sit only with the non-surgical procedures. Check whether your LPR_A table has them before counting (Vejledning til LPR3_F, sections 3.4-3.5).
+- []{#var-lpr_a_procregistrering-proc_parent_kode}**`proc_parent_kode`:** LPR3 nests procedures the same way it nests diagnoses: an add-on code points at the procedure it belongs to.
+- []{#var-lpr_a_procregistrering-dw_ek_forloeb}**`dw_ek_forloeb`:** One level above the contact. Where dw_ek_kontakt is empty, this is the only route back to a person, and it reaches a whole course of treatment rather than a single contact.
+- []{#var-lpr_a_procregistrering-flag_proc_uden_kont}**`flag_proc_uden_kont`:** Flags a procedure with no contact attached. Those rows cannot be joined to lpr_a_kontakt at all, so a plain inner join drops them silently.
+- []{#var-lpr_a_procregistrering-lprindberetningssystem}**`lprindberetningssystem`:** Filter to "LPR3" when combining with LPR2, or contacts reported under both systems are counted twice. See: [Pitfall: the lpr_a tables are not pure LPR3](dst-pitfalls.qmd#lpr-a-not-pure-lpr3).
+
 <details>
 <summary>All other columns (11)</summary>
 
@@ -65,13 +75,3 @@ Where these values come from:
 - **`lprindberetningssystem`:** [No DST/Sundhedsdatastyrelsen kodeark for this column exists; the value set below is reconstructed from what was seen on one project delivery and is described elsewhere in this guide (this pitfalls page, and kont_type.yaml), not from a published code list.](https://registerguide.org/dst-pitfalls.html#lpr-a-not-pure-lpr3).
 
 </details>
-
-**Worth knowing:**
-
-- []{#var-lpr_a_procregistrering-dw_ek_kontakt}**`dw_ek_kontakt`:** The key to lpr_a_kontakt, which is where pnr lives. This table carries no person identifier of its own. Empty by design for course procedures, which are done without the patient present (conferences, statements, analyses, assessments). Those carry dw_ek_forloeb instead. Sundhedsdatastyrelsen expects relatively few of them among the surgical procedures (Vejledning til LPR3_F, section 3.4).
-- []{#var-lpr_a_procregistrering-proc_starttidspunkt}**`proc_starttidspunkt`:** A datetime, not a date. as.Date() it before comparing with an index date.
-- []{#var-lpr_a_procregistrering-proc_kode_type}**`proc_kode_type`:** "P" marks a procedure, "+" an add-on code. An add-on code modifies the procedure above it and is not a procedure in its own right, so counting all rows overcounts. LPR3 also has a third type, "I" for indication: the overall aim of the treatment or the specific indication for a procedure. Reporting it is voluntary, it is not a procedure, and the data do not say which of the other procedures on the contact or course it refers to. In Sundhedsdatastyrelsen's LPR3_F model the "I" rows sit only with the non-surgical procedures. Check whether your LPR_A table has them before counting (Vejledning til LPR3_F, sections 3.4-3.5).
-- []{#var-lpr_a_procregistrering-proc_parent_kode}**`proc_parent_kode`:** LPR3 nests procedures the same way it nests diagnoses: an add-on code points at the procedure it belongs to.
-- []{#var-lpr_a_procregistrering-dw_ek_forloeb}**`dw_ek_forloeb`:** One level above the contact. Where dw_ek_kontakt is empty, this is the only route back to a person, and it reaches a whole course of treatment rather than a single contact.
-- []{#var-lpr_a_procregistrering-flag_proc_uden_kont}**`flag_proc_uden_kont`:** Flags a procedure with no contact attached. Those rows cannot be joined to lpr_a_kontakt at all, so a plain inner join drops them silently.
-- []{#var-lpr_a_procregistrering-lprindberetningssystem}**`lprindberetningssystem`:** Filter to "LPR3" when combining with LPR2, or contacts reported under both systems are counted twice. See: [Pitfall: the lpr_a tables are not pure LPR3](dst-pitfalls.qmd#lpr-a-not-pure-lpr3).

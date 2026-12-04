@@ -13,6 +13,14 @@
 | [`c_dodsmaade`](#var-dodsaasg-c_dodsmaade) | character | code | Manner of death |
 | [`aar`](#var-dodsaasg-aar) | integer | date | Year |
 
+**Worth knowing about the columns above:**
+
+- []{#var-dodsaasg-d_dodsdato}**`d_dodsdato`:** Note the spelling: d_dodsdato here, d_dodsdto in DODSAARS. The two registers do not use the same column names.
+- []{#var-dodsaasg-c_dodtilgrundl_acme}**`c_dodtilgrundl_acme`:** The underlying cause, selected by the ACME algorithm. This is usually the one an analysis wants, rather than the individual certificate lines. The 2002-2004 certificates were coded at the Danish Cancer Society with less follow-up of missing certificates and no forensic reports, so drug deaths and poisonings are under- represented in those years. Since 2013 the ACME tables behind IRIS are used.
+- []{#var-dodsaasg-c_dod_1a}**`c_dod_1a`:** Coding rules are updated regularly and some specific codes have breaks, for example accidents during surgical and medical treatment (group B-097) from 2007 and other accidents (B-098) from 2000.
+- []{#var-dodsaasg-c_dodsmaade}**`c_dodsmaade`:** When Sundhedsdatastyrelsen did not receive page 2 of the certificate, this is set to 5 and the underlying cause to R990.
+- []{#var-dodsaasg-aar}**`aar`:** A real DST variable in this register, unlike the `year` column the parquet conversion adds to most others. If you have seen `aar` referred to as the partition column elsewhere, this is where the name comes from.
+
 <details>
 <summary>All other columns (35)</summary>
 
@@ -106,11 +114,3 @@ Where these values come from:
 - **`c_dodssted`:** [Kodeark for Doedsaarsagsregisteret](https://www.esundhed.dk/-/media/Files/Dokumentation/Doedsaarsagsregisteret/17_Kodeark_DAR---pdf.ashx), published on [www.esundhed.dk](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=17).
 
 </details>
-
-**Worth knowing:**
-
-- []{#var-dodsaasg-d_dodsdato}**`d_dodsdato`:** Note the spelling: d_dodsdato here, d_dodsdto in DODSAARS. The two registers do not use the same column names.
-- []{#var-dodsaasg-c_dodtilgrundl_acme}**`c_dodtilgrundl_acme`:** The underlying cause, selected by the ACME algorithm. This is usually the one an analysis wants, rather than the individual certificate lines. The 2002-2004 certificates were coded at the Danish Cancer Society with less follow-up of missing certificates and no forensic reports, so drug deaths and poisonings are under- represented in those years. Since 2013 the ACME tables behind IRIS are used.
-- []{#var-dodsaasg-c_dod_1a}**`c_dod_1a`:** Coding rules are updated regularly and some specific codes have breaks, for example accidents during surgical and medical treatment (group B-097) from 2007 and other accidents (B-098) from 2000.
-- []{#var-dodsaasg-c_dodsmaade}**`c_dodsmaade`:** When Sundhedsdatastyrelsen did not receive page 2 of the certificate, this is set to 5 and the underlying cause to R990.
-- []{#var-dodsaasg-aar}**`aar`:** A real DST variable in this register, unlike the `year` column the parquet conversion adds to most others. If you have seen `aar` referred to as the partition column elsewhere, this is where the name comes from.

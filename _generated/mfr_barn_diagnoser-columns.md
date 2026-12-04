@@ -8,6 +8,10 @@
 | [`DiagnoseKode`](#var-mfr_barn_diagnoser-diagnosekode) | character | code | Diagnosis, contact-reason, or add-on code |
 | `DiagnoseType` | character | code | Diagnosis role |
 
+**Worth knowing about the columns above:**
+
+- []{#var-mfr_barn_diagnoser-diagnosekode}**`DiagnoseKode`:** `code_system: icd10` fits the diagnosis case only: this column also holds non-ICD-10 SKS add-on and contact-reason codes (see DiagnoseType), which will not resolve against the ICD-10 lookup. Check DiagnoseType before assuming a value here is a diagnosis.
+
 <details>
 <summary>All other columns (18)</summary>
 
@@ -64,7 +68,3 @@ Where these values come from:
 - **`mfr_diagnose_type`:** [Sundhedsdatastyrelsen: Dokumentation af Fødselsregisteret 2019 og frem, sheet Kolonner](https://sundhedsdatastyrelsen.dk/Media/638650989728109987/Dokumentation_Foedselsregisteret_2019_og_frem.xlsx).
 
 </details>
-
-**Worth knowing:**
-
-- []{#var-mfr_barn_diagnoser-diagnosekode}**`DiagnoseKode`:** `code_system: icd10` fits the diagnosis case only: this column also holds non-ICD-10 SKS add-on and contact-reason codes (see DiagnoseType), which will not resolve against the ICD-10 lookup. Check DiagnoseType before assuming a value here is a diagnosis.

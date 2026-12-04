@@ -15,6 +15,12 @@
 | `c_dod4` | character | code | Contributing cause of death 4 |
 | [`year`](#var-dodsaars-year) | integer | date | Register year |
 
+**Worth knowing about the columns above:**
+
+- []{#var-dodsaars-d_dodsdto}**`d_dodsdto`:** A date of death exists here, but the register stops in 2001. Censor on DOD instead, which covers the whole period.
+- []{#var-dodsaars-c_dod1}**`c_dod1`:** The underlying cause. Coded in the ICD revision in force at the time of death, so the code system changes inside the register's own lifetime.
+- []{#var-dodsaars-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).
+
 <details>
 <summary>All other columns (27)</summary>
 
@@ -96,9 +102,3 @@ Where these values come from:
 - **`icd8`:** [Retired classification, no current DST page](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer).
 
 </details>
-
-**Worth knowing:**
-
-- []{#var-dodsaars-d_dodsdto}**`d_dodsdto`:** A date of death exists here, but the register stops in 2001. Censor on DOD instead, which covers the whole period.
-- []{#var-dodsaars-c_dod1}**`c_dod1`:** The underlying cause. Coded in the ICD revision in force at the time of death, so the code system changes inside the register's own lifetime.
-- []{#var-dodsaars-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).

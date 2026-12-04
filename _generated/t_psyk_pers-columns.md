@@ -8,6 +8,10 @@
 | `c_psykyd` | character | code | Outpatient psychiatric service |
 | [`d_ambdto`](#var-t_psyk_pers-d_ambdto) | date | date | Date of outpatient visit |
 
+**Worth knowing about the columns above:**
+
+- []{#var-t_psyk_pers-d_ambdto}**`d_ambdto`:** Sundhedsdatastyrelsen's LPR documentation notes several visits can share the same date for the same patient - do not deduplicate by date alone when counting visits.
+
 <details>
 <summary>All other columns (4)</summary>
 
@@ -28,7 +32,3 @@
 **Joins to other registers:**
 
 - `recnum` joins to **T_PSYK_ADM** (many-to-one).
-
-**Worth knowing:**
-
-- []{#var-t_psyk_pers-d_ambdto}**`d_ambdto`:** Sundhedsdatastyrelsen's LPR documentation notes several visits can share the same date for the same patient - do not deduplicate by date alone when counting visits.

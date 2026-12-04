@@ -15,6 +15,14 @@
 | `c_afd` | character | code | Department |
 | [`year`](#var-uaf_adm-year) | integer | date | Register year |
 
+**Worth knowing about the columns above:**
+
+- []{#var-uaf_adm-recnum}**`recnum`:** The key that links uaf_adm to uaf_diag and the other open-contact tables. It identifies a contact, not a person. Sundhedsdatastyrelsen states that recnum is unique only within one update of the register. A contact can get a new recnum when the register is updated, and a recnum can be reused for a different contact. Join tables only within the same delivery and the same year, and do not use recnum to match an open contact to its closed version in lpr_adm.
+- []{#var-uaf_adm-d_inddto}**`d_inddto`:** The contact's start date. The open-contact tables are filed by its year: a contact is in the table for the year it started and in each later year while it is still open.
+- []{#var-uaf_adm-d_uddto}**`d_uddto`:** Empty while the contact is open: Sundhedsdatastyrelsen's extraction guide describes open contacts as contacts without a discharge date.
+- []{#var-uaf_adm-c_pattype}**`c_pattype`:** Day patient (1) was discontinued in 2002, and hospitals then recorded those patients differently (some as outpatients, some as inpatients). Emergency room patient (3) was discontinued in 2014 and replaced by outpatient (2) with acute admission (c_indm = 1). See: [Understand LPR: patient type in LPR2](understand-lpr.qmd#patienttype-lpr2).
+- []{#var-uaf_adm-year}**`year`:** Not a DST variable. It is the yearly file a row came from. In the open-contact tables that is a year in which the contact was open, and a contact open for several years is in several of them, so rows from different years can be the same contact. Use d_inddto in uaf_adm to say when a contact started. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).
+
 <details>
 <summary>All other columns (38)</summary>
 
@@ -125,11 +133,3 @@ Where these values come from:
 - **`sex_lpr`:** [Kodeark for Landspatientregisteret](https://www.esundhed.dk/-/media/Files/Dokumentation/Landspatientregisteret/5_Kodeark_LPR---pdf.ashx), published on [www.esundhed.dk](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5).
 
 </details>
-
-**Worth knowing:**
-
-- []{#var-uaf_adm-recnum}**`recnum`:** The key that links uaf_adm to uaf_diag and the other open-contact tables. It identifies a contact, not a person. Sundhedsdatastyrelsen states that recnum is unique only within one update of the register. A contact can get a new recnum when the register is updated, and a recnum can be reused for a different contact. Join tables only within the same delivery and the same year, and do not use recnum to match an open contact to its closed version in lpr_adm.
-- []{#var-uaf_adm-d_inddto}**`d_inddto`:** The contact's start date. The open-contact tables are filed by its year: a contact is in the table for the year it started and in each later year while it is still open.
-- []{#var-uaf_adm-d_uddto}**`d_uddto`:** Empty while the contact is open: Sundhedsdatastyrelsen's extraction guide describes open contacts as contacts without a discharge date.
-- []{#var-uaf_adm-c_pattype}**`c_pattype`:** Day patient (1) was discontinued in 2002, and hospitals then recorded those patients differently (some as outpatients, some as inpatients). Emergency room patient (3) was discontinued in 2014 and replaced by outpatient (2) with acute admission (c_indm = 1). See: [Understand LPR: patient type in LPR2](understand-lpr.qmd#patienttype-lpr2).
-- []{#var-uaf_adm-year}**`year`:** Not a DST variable. It is the yearly file a row came from. In the open-contact tables that is a year in which the contact was open, and a contact open for several years is in several of them, so rows from different years can be the same contact. Use d_inddto in uaf_adm to say when a contact started. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).

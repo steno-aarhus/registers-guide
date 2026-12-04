@@ -11,6 +11,12 @@
 | [`c_diagtype`](#var-t_psyk_diag-c_diagtype) | character | code | Diagnosis type |
 | `c_tildiag` | character | code | Supplementary diagnosis |
 
+**Worth knowing about the columns above:**
+
+- []{#var-t_psyk_diag-recnum}**`recnum`:** DST's variable list calls this column RECNUM. Some deliveries rename it, and not consistently: this table can arrive as `v_recnum` while the contact table gets `k_recnum`. One key, three names. Check and rename to recnum.
+- []{#var-t_psyk_diag-c_diag}**`c_diag`:** See: [Understand LPR: ICD codes and the D-prefix](understand-lpr.qmd#icd-codes-and-the-d-prefix); [Understand LPR: before 1994 the codes are ICD-8](understand-lpr.qmd#icd8).
+- []{#var-t_psyk_diag-c_diagtype}**`c_diagtype`:** See: [Understand LPR: diagnosis types](understand-lpr.qmd#diagtype).
+
 <details>
 <summary>All other columns (2)</summary>
 
@@ -46,9 +52,3 @@ Where these values come from:
 - **`diagtype`:** [Kodeark for Landspatientregisteret](https://www.esundhed.dk/-/media/Files/Dokumentation/Landspatientregisteret/5_Kodeark_LPR---pdf.ashx), published on [www.esundhed.dk](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5).
 
 </details>
-
-**Worth knowing:**
-
-- []{#var-t_psyk_diag-recnum}**`recnum`:** DST's variable list calls this column RECNUM. Some deliveries rename it, and not consistently: this table can arrive as `v_recnum` while the contact table gets `k_recnum`. One key, three names. Check and rename to recnum.
-- []{#var-t_psyk_diag-c_diag}**`c_diag`:** See: [Understand LPR: ICD codes and the D-prefix](understand-lpr.qmd#icd-codes-and-the-d-prefix); [Understand LPR: before 1994 the codes are ICD-8](understand-lpr.qmd#icd8).
-- []{#var-t_psyk_diag-c_diagtype}**`c_diagtype`:** See: [Understand LPR: diagnosis types](understand-lpr.qmd#diagtype).

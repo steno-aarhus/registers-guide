@@ -7,6 +7,11 @@
 | **[`DW_EK_FORLOEB`](#var-lpr_a_forloebsmarkoer-dw_ek_forloeb)** | character | join key | Course identifier |
 | [`MARKOER`](#var-lpr_a_forloebsmarkoer-markoer) | character | code | Marker code |
 
+**Worth knowing about the columns above:**
+
+- []{#var-lpr_a_forloebsmarkoer-dw_ek_forloeb}**`DW_EK_FORLOEB`:** No unique key exists for this table (Sundhedsdatastyrelsen's LPR3_F guidance, section 3.9): every row hangs off the course it was registered on.
+- []{#var-lpr_a_forloebsmarkoer-markoer}**`MARKOER`:** Three logical kinds share this one column, distinguished only by which code fires: a single-event marker (e.g. informed consent given), a period-start marker (e.g. referred for workup), or a period-end marker (e.g. cancer pathway ended). Not every period has both a start and an end marker: some periods hand off to the next with only a start.
+
 <details>
 <summary>All other columns (7)</summary>
 
@@ -50,8 +55,3 @@ Where these values come from:
 - **`lprindberetningssystem`:** [No DST/Sundhedsdatastyrelsen kodeark for this column exists; the value set below is reconstructed from what was seen on one project delivery and is described elsewhere in this guide (this pitfalls page, and kont_type.yaml), not from a published code list.](https://registerguide.org/dst-pitfalls.html#lpr-a-not-pure-lpr3).
 
 </details>
-
-**Worth knowing:**
-
-- []{#var-lpr_a_forloebsmarkoer-dw_ek_forloeb}**`DW_EK_FORLOEB`:** No unique key exists for this table (Sundhedsdatastyrelsen's LPR3_F guidance, section 3.9): every row hangs off the course it was registered on.
-- []{#var-lpr_a_forloebsmarkoer-markoer}**`MARKOER`:** Three logical kinds share this one column, distinguished only by which code fires: a single-event marker (e.g. informed consent given), a period-start marker (e.g. referred for workup), or a period-end marker (e.g. cancer pathway ended). Not every period has both a start and an end marker: some periods hand off to the next with only a start.

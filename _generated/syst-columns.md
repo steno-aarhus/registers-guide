@@ -9,6 +9,11 @@
 | `sumydl` | numeric | value | Sum of number of services |
 | [`sumbru`](#var-syst-sumbru) | numeric | value | Sum of gross fees |
 
+**Worth knowing about the columns above:**
+
+- []{#var-syst-spec4}**`spec4`:** DST documents neither the structure nor a value set for this code, and it is not the same code as the 6-digit speciale in SYSI and SSSY. Do not assume the first two digits are spec2 without checking.
+- []{#var-syst-sumbru}**`sumbru`:** DST documents no unit for this column. bruhon in SYSI is in øre until 2004 and in kroner from 2005, so check which unit this sum is in before comparing it with anything.
+
 <details>
 <summary>All other columns (4)</summary>
 
@@ -46,8 +51,3 @@ Where these values come from:
 - **`kom`:** [DST's municipality classification](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/amt-kom) ([the code list as CSV](https://www.dst.dk/klassifikationsbilag/e6e3c1d3-df3b-4e69-bc2b-c5d3f343833ccsv_da)).
 
 </details>
-
-**Worth knowing:**
-
-- []{#var-syst-spec4}**`spec4`:** DST documents neither the structure nor a value set for this code, and it is not the same code as the 6-digit speciale in SYSI and SSSY. Do not assume the first two digits are spec2 without checking.
-- []{#var-syst-sumbru}**`sumbru`:** DST documents no unit for this column. bruhon in SYSI is in øre until 2004 and in kroner from 2005, so check which unit this sum is in before comparing it with anything.
