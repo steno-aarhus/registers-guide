@@ -73,7 +73,7 @@ matching](#without-matching-an-unmatched-comparison-group) after the four steps.
 
 In a risk-set design a future-exposed person is allowed to be a comparison person until their own exposure date. So do not exclude everyone who ever becomes exposed: that conditions on the future and can overestimate the effect (immortal-time or selection bias). Instead store a `crossover_date` = the date the person themselves becomes exposed, and decide how to handle it: censor at crossover, or let the person switch group.
 
-Crossover is explained briefly here; the censoring itself is done when follow-up time is calculated, in [Link your extracts](joins.qmd#follow-up-time).
+Crossover is explained briefly here; the censoring itself is done when follow-up time is calculated, in [Join extracts and define follow-up](joins.qmd#follow-up-time).
 
 </details>
 
@@ -167,7 +167,8 @@ mutate(age_at_index = as.numeric(index_date - foed_dag) / 365.25)
 
 The same applies to other derived measures, e.g. `mutate(bmi = weight_kg /
 (height_m^2))`. Compute it once and reuse it, so the matching age and Table 1
-always agree - see [Link your extracts](joins.qmd#derived-variables-create-new-columns).
+always agree - see [Join extracts and define
+follow-up](joins.qmd#derived-variables-create-new-columns).
 
 `read_register()` requires fastreg set up with the path to your registers ([Point fastreg at your
 registers](parquet-and-fastreg.qmd#fastreg-paths)). If they are still SAS (a
@@ -213,7 +214,7 @@ vnds_ev <- read_register("vnds") %>%
   collect()
 
 # Residence at index: the latest event BEFORE the index date decides it.
-# See Phase 10 (defining the source population) for the rule and its pitfalls.
+# See Build your study population (defining the source population) for the rule and its pitfalls.
 residence <- exposed %>%
   select(pnr, index_date) %>%
   left_join(vnds_ev, by = "pnr", relationship = "many-to-many") %>%
@@ -224,7 +225,7 @@ residence <- exposed %>%
   select(pnr, index_date, last_code = indud_kode, last_date = haend_dato)
 
 # 1.3 Attach demographics to the exposed ---------------------------------------
-# (from Phase 10: identified + prevalent cases excluded)
+# (from Build your study population: identified + prevalent cases excluded)
 exposed <- exposed %>%
   left_join(demographics, by = "pnr") %>%       # add sex, birth date, birth year
   left_join(residence, by = c("pnr", "index_date")) %>%   # add latest migration event
@@ -270,7 +271,8 @@ living abroad 2006-2012 and moving home in 2013, has an earliest BEF year of 200
 and would satisfy a 5-year requirement at index in 2015 - even though they have
 really only lived here for two years. A BEF-based lookback is also always bounded
 by `YEAR_FROM` and can therefore never look further back than your study window.
-The residence period from VNDS (the migration register) has neither problem. See [Phase 10 - the source
+The residence period from VNDS (the migration register) has neither problem. See
+[Build your study population - the source
 population](build-study-population.qmd#step-1) for the rule and the six things
 to check before trusting it.
 
@@ -324,28 +326,28 @@ introduces bias.
 
 Each date table ends up as one row per person (just the date eligibility depends on), so the pool join below keys on `pnr`.
 
-`diagnoses` and `exposure_raw` come from [Phase 10](build-study-population.qmd). `diagnoses` is the table you built there in Step 3 with `get_lpr_diagnoses()`: every contact with an outcome code, for everyone in BEF and not only the exposed, with the columns `pnr`, `date_contact` and `icd3`. It is not a raw register: the diagnosis registers (`lpr_diag`, `lpr_a_diagnose`) have neither `pnr` nor a date, which is why [Extract from LPR](extract-from-lpr.qmd) joins and combines them first. `exposure_raw` is built in 2.2 below from the procedure tables of Phase 10, Example A.
+`diagnoses` and `exposure_raw` come from [Build your study population](build-study-population.qmd). `diagnoses` is the table you built there in Step 3 with `get_lpr_diagnoses()`: every contact with an outcome code, for everyone in BEF and not only the exposed, with the columns `pnr`, `date_contact` and `icd3`. It is not a raw register: the diagnosis registers (`lpr_diag`, `lpr_a_diagnose`) have neither `pnr` nor a date, which is why [Extract from LPR](extract-from-lpr.qmd) joins and combines them first. `exposure_raw` is built in 2.2 below from the procedure tables in Example A on that page.
 
 ```r
 # Extract eligibility dates for the WHOLE population ---------------------------
 library(fastreg); library(arrow); library(dplyr)  # read_register (arrow/open_dataset as fallback)
 
 # 2.1 First outcome date for EVERYONE ------------------------------------------
-# 'diagnoses' is the table from Phase 10, Step 3 (see the note above): outcome contacts for everyone in BEF.
+# 'diagnoses' is the table from Build your study population, Step 3 (see the note above): outcome contacts for everyone in BEF.
 # Filter on the outcome codes -> all persons with the diagnosis, regardless of exposure.
-# (On Phase 10 we joined to the exposed; here we aggregate for everyone.)
+# (In Build your study population we joined to the exposed; here we aggregate for everyone.)
 outcome <- diagnoses %>%
   filter(icd3 %in% OUTCOME_CODES) %>%                # the same outcome codes you used to exclude prevalent cases
   group_by(pnr) %>%
   arrange(date_contact) %>%
   slice(1) %>%                                       # earliest outcome contact per person
   ungroup() %>%
-  select(pnr, first_outcome_date = date_contact)     # same idiom as Phase 9 (arrange + slice)
+  select(pnr, first_outcome_date = date_contact)     # same idiom as in Extract from LPR (arrange + slice)
 
 # 2.2 First exposure date for EVERYONE -----------------------------------------
-# Same source you used to DEFINE exposure on Phase 10, but without restricting to the exposed -
+# Same source you used to DEFINE exposure in Build your study population, but without restricting to the exposed -
 # future-exposed people (crossover) also need a date.
-# exp_lpr2 and exp_lpr3 are the procedure tables from Phase 10, Example A, BEFORE one row
+# exp_lpr2 and exp_lpr3 are the procedure tables from Build your study population, Example A, BEFORE one row
 # per person was taken and before prevalent cases were excluded. With another exposure
 # (e.g. Example B), use the table you had at that same point.
 exposure_raw <- bind_rows(exp_lpr2, exp_lpr3) %>%     # every exposure event, LPR2 and LPR3
@@ -360,7 +362,7 @@ exp_dt <- exposure_raw %>%                            # one row per exposure eve
 
 # 2.3 Date of death (DOD) for EVERYONE -----------------------------------------
 # Migration events are pulled in Step 1.
-# Same patterns as in Phase 12 - note: NO semi_join against the exposed (pnr).
+# Same patterns as in Join extracts and define follow-up - note: NO semi_join against the exposed (pnr).
 death <- read_register("dod") %>% # without fastreg: open_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/dod/")
   rename_with(tolower) %>%
   select(pnr, death_date = doddato) %>%            # exact date of death
@@ -547,8 +549,8 @@ they meet the 5-year residence requirement after their return (from 2015), which
 is the same rule Step 1 and Route B apply on each index date. Each row also ends
 at death, so nobody can be drawn for an index date after they died or emigrated,
 including people who become exposed later. The residence rule itself is the one
-from Step 1, with the limits described in [Phase 10 - the source
-population](build-study-population.qmd#step-1).
+from Step 1, with the limits described in [Build your study population - the
+source population](build-study-population.qmd#step-1).
 :::
 
 **What can `exposureMatch()` handle itself?** A great deal: it matches exactly
@@ -580,8 +582,8 @@ cursor in the function name and press `F1` in RStudio. For CRAN (the Comprehensi
 with vignettes. `heaven` is on GitHub
 ([tagteam/heaven](https://github.com/tagteam/heaven)) - confirm availability and
 arguments on your own project (argument names have varied between versions). The
-design choice behind matching is in [Phase
-1](plan-your-study.qmd#comparator-cohort).
+design choice behind matching is in [Plan your study - the comparison
+cohort](plan-your-study.qmd#comparator-cohort).
 
 ### Route B: manual risk-set loop {#route-b}
 
@@ -613,7 +615,7 @@ for (i in seq_len(nrow(exp_sorted))) {                   # loop one exposed pers
 
   # Residence ON this index date: the latest migration event before idx. It has to
   # be looked up here inside the loop, not once for everyone, precisely because the
-  # answer depends on idx (a person can have left and come back). See Phase 10, source population.
+  # answer depends on idx (a person can have left and come back). See Build your study population, source population.
   status_idx <- vnds_ev %>%
     filter(haend_dato <= idx) %>%
     group_by(pnr) %>%
@@ -702,7 +704,7 @@ cohort %>% filter(exposed == 0) %>% count(match_id, pnr) %>% filter(n > 1)
 
 # Info (not an error): a person can appear in several matched sets (replacement) or
 # both as a comparison person and later as exposed (crossover). Expected in a risk-set
-# design, but requires clustered standard errors in the analysis (Phase 13).
+# design, but requires clustered standard errors in the analysis (see Analysis).
 cohort %>% count(pnr) %>% filter(n > 1) %>% nrow()
 table(cohort$exposed) # group sizes
 
@@ -726,9 +728,9 @@ mix values across that person's different index dates: no error, no `NA`,
 just a value from the wrong window attached to the wrong row.
 
 The fix: give `cohort` a stable row id before you extract anything else,
-and use it (or `pnr` + `index_date` together, as the complete recipe in [Link
-your extracts](joins.qmd) does) as the join key from here on, instead of `pnr`
-alone:
+and use it (or `pnr` + `index_date` together, as the complete recipe in [Join
+extracts and define follow-up](joins.qmd) does) as the join key from here on,
+instead of `pnr` alone:
 
 ```r
 cohort <- cohort %>%
@@ -748,8 +750,8 @@ throughout the rest of the guide, and you can ignore this callout entirely.
 :::
 
 `bind_rows()` here, and the `left_join()` you use next to attach outcomes and
-covariates, are explained in [Link your
-extracts](joins.qmd#joins-link-two-tables).
+covariates, are explained in [Join extracts and define
+follow-up](joins.qmd#joins-link-two-tables).
 
 ::: {.callout-note}
 **Keep the matched-set id** (`match_id` in the manual loop; `exposureMatch()`
@@ -758,7 +760,7 @@ exposed person. This matters when the analysis must respect the matching:
 stratified or conditional analysis (e.g. stratified Cox by matched set, or
 conditional logistic regression in [case-control](case-control.qmd)), or at
 least clustered standard errors. Without `match_id` you cannot run a correct
-matched analysis. See [Phase 13](analysis.qmd).
+matched analysis. See [Analysis](analysis.qmd).
 :::
 
 ## Without matching: an unmatched comparison group
@@ -786,7 +788,7 @@ If you "just" want a comparison group that is not matched on anything:
    from the exposed persons' distribution).
 4. **Adjust in the analysis** for the variables you would otherwise have matched
    on (sex, age, calendar year, SES ...) - either as covariates in a regression
-   model or with weighting (IPTW). See [Phase 13](analysis.qmd).
+   model or with weighting (IPTW). See [Analysis](analysis.qmd).
 
 Neither matching nor adjustment removes confounding from variables you have not
 measured. Choose based on your study: matching balances strong confounders at
@@ -825,13 +827,13 @@ cohort_pnrs <- unique(cohort$pnr) # vector with all pnr's - both exposed and com
 persons, not just the exposed. Extraction of outcomes and covariates must
 cover the entire study population.
 
-  | Extraction                                      | Phase                                                                          |
+  | Extraction                                      | Page                                                                           |
   | ----------------------------------------------- | ------------------------------------------------------------------------------ |
   | Outcomes (diagnoses, date of death, emigration) | [Extract from LPR](extract-from-lpr.qmd), [Outcomes](outcomes.qmd) |
-  | Covariates from BEF (age, sex)                  | [Phase 6](first-extraction.qmd)                                             |
+  | Covariates from BEF (age, sex)                  | [Practice run on synthetic data](first-extraction.qmd)                     |
   | Socioeconomic variables                         | [Socioeconomic variables](socioeconomic-variables.qmd)                     |
   | Comorbidity                                     | [Comorbidity](comorbidity.qmd)                                             |
-  | Assemble into one analysis dataset              | [Phase 12](data-manipulation.qmd)                                           |
+  | Assemble into one analysis dataset              | [Assemble and prepare the dataset](data-manipulation.qmd)                  |
 
 ## See also
 
@@ -839,13 +841,13 @@ cover the entire study population.
   exposed and exclude prevalent cases
 - [Case-control](case-control.qmd): same risk-set mechanic, but the "event"
   is the outcome
-- [Phase 1 - Plan your study](plan-your-study.qmd): design choices behind
-  cohort and matching
+- [Plan your study](plan-your-study.qmd): design choices behind cohort and
+  matching
 - [Outcomes](outcomes.qmd): outcome dates and censoring
-- [Link your extracts](joins.qmd#follow-up-time): follow-up time, with
-  censoring at crossover
-- [Phase 12 - Assemble and prepare the dataset](data-manipulation.qmd):
-  assemble all extracts into one dataset
+- [Join extracts and define follow-up](joins.qmd#follow-up-time): follow-up
+  time, with censoring at crossover
+- [Assemble and prepare the dataset](data-manipulation.qmd): assemble all
+  extracts into one dataset
 - [Heide-Jørgensen et al. 2018](https://doi.org/10.2147/CLEP.S164456), *Clinical Epidemiology*
   10:1325-1337: sampling strategies
   for comparison cohorts (ratio, with/without replacement, chronological vs.
