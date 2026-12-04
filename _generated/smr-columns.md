@@ -2,6 +2,8 @@
 
 **Source:** [SMR in Sundhedsdatastyrelsen's documentation](https://cdn1.gopublic.dk/sundhedsdatastyrelsen/Media/639178923683784980/datadeklaration-smr-v2-juni-2026.pdf)
 
+**More in this guide:** [Hospital medication: completeness by region and drug](hospital-medication.qmd#completeness).
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | [`k_adm_id`](#var-smr-k_adm_id) | character | identifier | Administration identifier |

@@ -2,6 +2,8 @@
 
 **Source:** [SYSI in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/SYSI%20-%20Sygesikring%20%286-cifret%29.html)
 
+**More in this guide:** [Healthcare costs: where costs come from](healthcare-costs.qmd#sources).
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier |
@@ -69,4 +71,4 @@ Where these values come from:
 - []{#var-sysi-ydlant}**`ydlant`:** One row can cover several services, so counting rows undercounts activity. Sum this column instead.
 - []{#var-sysi-afrper}**`afrper`:** DST labels this "Afregningsperiode", a settlement period rather than a treatment date. Nothing in the variable list says how far settlement can lag the contact, so check the distribution against honuge before using it as a date.
 - []{#var-sysi-sikgrup}**`sikgrup`:** Group 1 patients need a referral from their GP to see a specialist, physiotherapist, chiropodist or psychologist, and pay nothing. Group 2 patients may go directly to any GP or specialist, but pay the difference between the fee and the regional subsidy themselves. The two groups therefore leave different traces for the same clinical need, so group membership is a confounder in any analysis of specialist use. Source: borger.dk, "Sygesikring og sikringsgrupper".
-- []{#var-sysi-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column.
+- []{#var-sysi-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).

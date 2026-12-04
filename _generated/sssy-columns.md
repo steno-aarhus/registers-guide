@@ -2,6 +2,8 @@
 
 **Source:** [SSSY in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/SSSY%20-%20Sygesikring%20%286-cifret%29.html)
 
+**More in this guide:** [Healthcare costs: where costs come from](healthcare-costs.qmd#sources).
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier |
@@ -78,5 +80,5 @@ Where these values come from:
 - []{#var-sssy-ydlant}**`ydlant`:** One row can cover several services, so counting rows undercounts activity. Sum this column instead. A wrong report is corrected by a new report with a negative number of services that cancels the earlier one (Sundhedsdatastyrelsen, SSR documentation), so keep the negative rows when you sum. DST reports 393,474 records with negative contacts in 2025, 0.4 per cent (DST, statistical documentation of Lægebesøg).
 - []{#var-sssy-afrper}**`afrper`:** DST labels this "Afregningsperiode", a settlement period rather than a treatment date. Nothing in the variable list says how far settlement can lag the contact, so check the distribution against honuge before using it as a date.
 - []{#var-sssy-sikgrup}**`sikgrup`:** Group 1 patients need a referral from their GP to see a specialist, physiotherapist, chiropodist or psychologist, and pay nothing. Group 2 patients may go directly to any GP or specialist, but pay the difference between the fee and the regional subsidy themselves. The two groups therefore leave different traces for the same clinical need, so group membership is a confounder in any analysis of specialist use. Source: borger.dk, "Sygesikring og sikringsgrupper".
-- []{#var-sssy-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column.
+- []{#var-sssy-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).
 - []{#var-sssy-spec2}**`spec2`:** The first two digits of speciale: the kind of provider (general practice, ear-nose-throat specialist, dentist, psychologist, laboratory and so on). This is the column to filter on when you want only general practice and practising specialists, because the register also covers dentists, physiotherapists, chiropractors and others. General practice is spread over several codes (daytime, evening and phone consultations have codes of their own), so take the codes from the spec2 code system rather than picking a single code.

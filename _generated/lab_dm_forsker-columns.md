@@ -2,6 +2,8 @@
 
 **Source:** [LAB_DM_FORSKER in Sundhedsdatastyrelsen's documentation](https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/laboratoriedatabasen)
 
+**More in this guide:** [Laboratory results: extract results for your cohort](laboratory-results.qmd#the-pattern).
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **[`patient_cpr`](#var-lab_dm_forsker-patient_cpr)** | character | join key | Personal identifier |
@@ -46,5 +48,5 @@
 - []{#var-lab_dm_forsker-patient_cpr}**`patient_cpr`:** Results carrying only a replacement CPR number are filtered out before the research table is built, so every row here has a real personal identifier. The narrower `laboratorieproevesvar` table calls this column `cprnummer`.
 - []{#var-lab_dm_forsker-samplingdate}**`samplingdate`:** When the sample was taken, not when the result was reported. This guide previously called the column `samplingdato`, which does not exist.
 - []{#var-lab_dm_forsker-analysiscode}**`analysiscode`:** Which analysis was done, coded in NPU or the Danish DNK terminology. This is the column the guide used to call `npu`, which does not exist. Only NPU- and DNK-coded results reach the research table, about 95 per cent of all results: anything coded with a laboratory's own local code is absent.
-- []{#var-lab_dm_forsker-value}**`value`:** Text, not a number. Alongside numeric results the table holds a fixed set of words: POSITIV, NEGATIV, NORMAL, IKKE PAAVIST, PAAVIST, INGEN VAEKST, FORHOEJET and the blood-type codes. as.numeric() turns every one of those into NA without warning, which drops exactly the samples where something was found. The narrower `laboratorieproevesvar` table calls this column `samplevalue`.
+- []{#var-lab_dm_forsker-value}**`value`:** Text, not a number. Alongside numeric results the table holds a fixed set of words: POSITIV, NEGATIV, NORMAL, IKKE PAAVIST, PAAVIST, INGEN VAEKST, FORHOEJET and the blood-type codes. as.numeric() turns every one of those into NA without warning, which drops exactly the samples where something was found. The narrower `laboratorieproevesvar` table calls this column `samplevalue`. See: [Laboratory results: value is text, convert with care](laboratory-results.qmd#value-is-text).
 - []{#var-lab_dm_forsker-unit}**`unit`:** Never compare values across laboratories without checking this. Different equipment and sample material mean the same analyte code can need different interpretation, within one laboratory over time as well.

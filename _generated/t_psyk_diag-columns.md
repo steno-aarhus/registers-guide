@@ -2,11 +2,13 @@
 
 **Source:** [T_PSYK_DIAG in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/PSYK_DIAG%20-%20Landspatientregistret%20psykiatri%20-%20diagnoser.html)
 
+**More in this guide:** [Understand LPR: psychiatry, separate in LPR2, combined in LPR3](understand-lpr.qmd#psychiatry); [Extract from LPR: LPR2 psychiatric](extract-from-lpr.qmd#step-3-lpr2-psychiatric).
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **[`recnum`](#var-t_psyk_diag-recnum)** | character | join key | Contact identifier |
-| `c_diag` | character | code | Diagnosis code |
-| `c_diagtype` | character | code | Diagnosis type |
+| [`c_diag`](#var-t_psyk_diag-c_diag) | character | code | Diagnosis code |
+| [`c_diagtype`](#var-t_psyk_diag-c_diagtype) | character | code | Diagnosis type |
 | `c_tildiag` | character | code | Supplementary diagnosis |
 
 <details>
@@ -48,3 +50,5 @@ Where these values come from:
 **Worth knowing:**
 
 - []{#var-t_psyk_diag-recnum}**`recnum`:** DST's variable list calls this column RECNUM. Some deliveries rename it, and not consistently: this table can arrive as `v_recnum` while the contact table gets `k_recnum`. One key, three names. Check and rename to recnum.
+- []{#var-t_psyk_diag-c_diag}**`c_diag`:** See: [Understand LPR: ICD codes and the D-prefix](understand-lpr.qmd#icd-codes-and-the-d-prefix); [Understand LPR: before 1994 the codes are ICD-8](understand-lpr.qmd#icd8).
+- []{#var-t_psyk_diag-c_diagtype}**`c_diagtype`:** See: [Understand LPR: diagnosis types](understand-lpr.qmd#diagtype).

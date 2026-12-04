@@ -348,3 +348,24 @@ a register the guide has no section on; its name then links to `source_url` as
 before. `just check-guide links` fails if the page or the anchor does not
 exist, so give the heading an explicit `{#id}` rather than relying on the one
 Quarto derives from the heading text.
+
+## What else the guide says about it: `see_also`
+
+`see_also` on a register or a column is a short list of the guide's sections
+that explain it, each with the text the link shows:
+
+```yaml
+see_also:
+  - link: dst-pitfalls.qmd#year-is-not-a-date
+    text: "Pitfall: year is a folder name, not a date"
+```
+
+On a register it becomes a "More in this guide" line above its column table.
+On a column it is added to the column's note under the table, which also gets
+an anchor (`#var-bef-year`) and makes the column name in the table a link. Both
+also show on the cards on "Find a variable".
+
+The links are chosen by hand, and only to a section that actually treats the
+register or column: one that merely mentions the name in passing is noise.
+`provenance.guide_page` is a different thing, where a fact was taken from, and
+is not shown to readers. `just check-guide links` checks every `link:`.

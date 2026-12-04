@@ -2,6 +2,8 @@
 
 **Source:** [VNDS_IND in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/VNDS_IND%20-%20Indvandringer.html)
 
+**More in this guide:** [Immigrants and descendants: migration type and arrival](immigrants-and-descendants.qmd#migration).
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier |

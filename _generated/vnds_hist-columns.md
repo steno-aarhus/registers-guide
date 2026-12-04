@@ -2,6 +2,8 @@
 
 **Source:** [VNDS_HIST in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/VNDS_HIST%20-%20Historiske%20vandringer%20fra%201973%20til%202004.html)
 
+**More in this guide:** [Immigrants and descendants: migration type and arrival](immigrants-and-descendants.qmd#migration).
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier |
