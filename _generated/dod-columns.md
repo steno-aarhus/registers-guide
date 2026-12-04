@@ -2,7 +2,7 @@
 
 **Source:** [DOD in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/DOD%20-%20D%C3%B8de%20i%20Danmark.html)
 
-**More in this guide:** [Outcomes: death and emigration dates for censoring](outcomes.qmd#censoring-dates); [Pitfall: four death registers, and dodsaars stops in 2001](dst-pitfalls.qmd#death-registers).
+**More in this guide:** [Death and emigration: date of death](death-and-emigration.qmd#date-of-death); [Pitfall: four death registers, and dodsaars stops in 2001](dst-pitfalls.qmd#death-registers).
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
@@ -11,7 +11,7 @@
 
 **Worth knowing about the columns above:**
 
-- []{#var-dod-doddato}**`doddato`:** This is the column to censor on. Not `d_dodsdto`, which belongs to DODSAARS and stops in 2001. See: [Outcomes: death and emigration dates for censoring](outcomes.qmd#censoring-dates).
+- []{#var-dod-doddato}**`doddato`:** This is the column to censor on. Not `d_dodsdto`, which belongs to DODSAARS and stops in 2001. See: [Death and emigration: date of death](death-and-emigration.qmd#date-of-death).
 
 <details>
 <summary>All other columns (3)</summary>
