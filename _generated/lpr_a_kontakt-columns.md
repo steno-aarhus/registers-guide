@@ -2,6 +2,8 @@
 
 **Source:** [LPR_A_KONTAKT in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/LPR_A_KONTAKT%20-%20Landspatientregistret%20%28LPR3%29%20-Kontaktoplysninger%20omkring%20de%20enkelte%20kontakter.html)
 
+**More in this guide:** [Understand LPR: LPR3 is delivered in the LPR_A files](understand-lpr.qmd#lpr-a-files); [Extract from LPR: LPR3](extract-from-lpr.qmd#step-2-lpr3); [Pitfall: the lpr_a tables are not pure LPR3](dst-pitfalls.qmd#lpr-a-not-pure-lpr3); [Understand LPR: diagnosis counts jump around 2019-2020](understand-lpr.qmd#lpr3-spike).
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **[`dw_ek_kontakt`](#var-lpr_a_kontakt-dw_ek_kontakt)** | character | join key | Contact identifier |
@@ -9,7 +11,7 @@
 | `pnr` | character | identifier | Personal identifier |
 | [`kont_starttidspunkt`](#var-lpr_a_kontakt-kont_starttidspunkt) | datetime | date | Contact start |
 | `kont_sluttidspunkt` | datetime | date | Contact end |
-| `kont_type` | character | code | Contact type |
+| [`kont_type`](#var-lpr_a_kontakt-kont_type) | character | code | Contact type |
 | [`lprindberetningssystem`](#var-lpr_a_kontakt-lprindberetningssystem) | character | code | Reporting system |
 | [`adiag`](#var-lpr_a_kontakt-adiag) | character | code | Primary diagnosis |
 | [`prioritet`](#var-lpr_a_kontakt-prioritet) | character | code | Priority |
@@ -114,8 +116,9 @@ Where these values come from:
 
 - []{#var-lpr_a_kontakt-dw_ek_kontakt}**`dw_ek_kontakt`:** The key the diagnosis and procedure tables join on. Sundhedsdatastyrelsen's guide to its own LPR3 research model (Vejledning til LPR3_F, 2023, https://sundhedsdatastyrelsen.dk/media/16364/Vejledning%20til%20LPR3_F.pdf) says the dw_ek keys are made by Sundhedsdatastyrelsen and stay the same when a report is updated. They only change if the whole LPR3 base model is reloaded. That is the opposite of LPR2's recnum. DST does not document whether LPR_A carries the same keys, so treat this as likely, not confirmed.
 - []{#var-lpr_a_kontakt-dw_ek_forloeb}**`dw_ek_forloeb`:** One level above the contact: a course of treatment can span several contacts, so joining on this is not the same as joining on the contact. Procedures and results registered on the course rather than on a contact hang on dw_ek_forloeb, and this column is the way to reach them when the course table is not delivered (Vejledning til LPR3_F, sections 3.4 and 3.7).
-- []{#var-lpr_a_kontakt-kont_starttidspunkt}**`kont_starttidspunkt`:** A datetime, not a date. as.Date() it before comparing with an index date.
-- []{#var-lpr_a_kontakt-lprindberetningssystem}**`lprindberetningssystem`:** Filter to "LPR3". The table reaches back to 2017, and the outpatient contacts from before March 2019 are also in LPR2, so combining the two without this filter counts the same contact twice. This is a different thing from LPR_F vs LPR_A: those are two file formats, a choice made before you even open a file, not a value this column can hold. See the lprindberetningssystem code system for the full value set and its confidence levels.
+- []{#var-lpr_a_kontakt-kont_starttidspunkt}**`kont_starttidspunkt`:** A datetime, not a date. as.Date() it before comparing with an index date. See: [Understand LPR: patient type in LPR3 is derived from duration](understand-lpr.qmd#patient-type-in-lpr3-derived-from-duration).
+- []{#var-lpr_a_kontakt-kont_type}**`kont_type`:** See: [Understand LPR: inpatient, outpatient or emergency](understand-lpr.qmd#patienttype).
+- []{#var-lpr_a_kontakt-lprindberetningssystem}**`lprindberetningssystem`:** Filter to "LPR3". The table reaches back to 2017, and the outpatient contacts from before March 2019 are also in LPR2, so combining the two without this filter counts the same contact twice. This is a different thing from LPR_F vs LPR_A: those are two file formats, a choice made before you even open a file, not a value this column can hold. See the lprindberetningssystem code system for the full value set and its confidence levels. See: [Pitfall: the lpr_a tables are not pure LPR3](dst-pitfalls.qmd#lpr-a-not-pure-lpr3).
 - []{#var-lpr_a_kontakt-adiag}**`adiag`:** The contact's action diagnosis, repeated here so simple analyses need not join lpr_a_diagnose. Secondary diagnoses are only in the diagnosis table, so filtering on this column alone misses them.
-- []{#var-lpr_a_kontakt-prioritet}**`prioritet`:** The code ATA1 marks an acute contact. Together with the contact's duration this is how LPR3 substitutes for LPR2's c_pattype.
-- []{#var-lpr_a_kontakt-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column.
+- []{#var-lpr_a_kontakt-prioritet}**`prioritet`:** The code ATA1 marks an acute contact. Together with the contact's duration this is how LPR3 substitutes for LPR2's c_pattype. See: [Understand LPR: inpatient, outpatient or emergency](understand-lpr.qmd#patienttype).
+- []{#var-lpr_a_kontakt-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).

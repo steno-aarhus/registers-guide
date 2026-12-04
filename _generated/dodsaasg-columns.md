@@ -2,6 +2,8 @@
 
 **Source:** [DODSAASG in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/DODSAASG%20-%20D%C3%B8ds%C3%A5rsagsregister.html)
 
+**More in this guide:** [Pitfall: four death registers, and dodsaars stops in 2001](dst-pitfalls.qmd#death-registers).
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier |

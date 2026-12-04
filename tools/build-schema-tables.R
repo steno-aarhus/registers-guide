@@ -35,7 +35,7 @@ md_table <- function(df, align = NULL) {
 # reader_note links to it, so a link in the table means "read this first".
 col_name <- function(x, reg_id = NULL) {
   nm <- paste0("`", x$name, "`")
-  if (!is.null(reg_id) && !is.null(x$reader_note))
+  if (!is.null(reg_id) && has_note(x))
     nm <- paste0("[", nm, "](#", note_id(reg_id, x$name), ")")
   if (identical(x$role, "join_key")) paste0("**", nm, "**") else nm
 }
@@ -79,9 +79,22 @@ source_line <- function(reg) {
 # columns in capitals).
 note_id <- function(reg_id, col) tolower(paste0("var-", reg_id, "-", col))
 
+# see_also is a list of {link, text}: the guide's sections that treat this
+# register or column, chosen by hand so a link always means "this explains it".
+see_also_links <- function(sa) {
+  paste(vapply(sa, function(x) paste0("[", x$text, "](", x$link, ")"), character(1)),
+        collapse = "; ")
+}
+
+# A note for a column that has a reader_note, a see_also, or both.
+has_note <- function(x) !is.null(x$reader_note) || length(x$see_also) > 0
+
 note_line <- function(reg_id, x) {
-  paste0("- []{#", note_id(reg_id, x$name), "}**`", x$name, "`:** ",
-         gsub("\\s+", " ", x$reader_note))
+  txt <- if (!is.null(x$reader_note)) gsub("\\s+", " ", x$reader_note) else ""
+  if (length(x$see_also)) {
+    txt <- paste0(txt, if (nzchar(txt)) " " else "", "See: ", see_also_links(x$see_also), ".")
+  }
+  paste0("- []{#", note_id(reg_id, x$name), "}**`", x$name, "`:** ", txt)
 }
 
 # Build one register -----------------------------------------------------------
@@ -92,7 +105,9 @@ build_register <- function(id, schema = load_schema()) {
     paste0("<!-- Generated from schema/registers/", id,
            ".yaml by tools/build-schema-tables.R. Do not edit by hand. -->"),
     "",
-    source_line(reg)
+    source_line(reg),
+    if (length(reg$see_also))
+      c(paste0("**More in this guide:** ", see_also_links(reg$see_also), "."), "")
   )
 
   # 1. the columns
@@ -136,7 +151,7 @@ build_register <- function(id, schema = load_schema()) {
              "", md_table(drop_empty_years(cols[!is_key, , drop = FALSE])), "")
     # Caveats on the folded columns belong with them, not on the main page.
     rest_notes <- Filter(Negate(is.null), lapply(reg$columns[!is_key], function(x) {
-      if (is.null(x$reader_note)) return(NULL)
+      if (!has_note(x)) return(NULL)
       note_line(id, x)
     }))
     if (length(rest_notes)) out <- c(out, unlist(rest_notes), "")
@@ -252,7 +267,7 @@ build_register <- function(id, schema = load_schema()) {
   # Only the key columns: the folded ones already carry their notes inside the
   # <details> block, and repeating them here would undo the folding.
   shown <- if (any(is_key) && !all(is_key)) reg$columns[is_key] else reg$columns
-  noted <- Filter(function(x) !is.null(x$reader_note), shown)
+  noted <- Filter(has_note, shown)
   if (length(noted)) {
     lines <- vapply(noted, function(x) note_line(id, x), character(1))
     out <- c(out, "**Worth knowing:**", "", lines, "")
@@ -293,7 +308,7 @@ build_overview <- function(schema = load_schema()) {
     # Each one links to what the guide says about it: its reader_note if it has
     # one, otherwise the register's section.
     keys <- vapply(head(key_cols, 3), function(x) {
-      target <- if (!is.null(x$reader_note) && !is.null(r$guide_section) &&
+      target <- if (has_note(x) && !is.null(r$guide_section) &&
                     startsWith(r$guide_section, "register-reference.qmd"))
         paste0("register-reference.qmd#", note_id(id, x$name))
       else r$guide_section
@@ -345,6 +360,13 @@ json_string <- function(x) {
   paste0('"', x, '"')
 }
 
+see_also_json <- function(sa) {
+  if (!length(sa)) return("null")
+  paste0("[", paste(vapply(sa, function(x)
+    paste0('{"link":', json_string(x$link), ',"text":', json_string(x$text), "}"),
+    character(1)), collapse = ","), "]")
+}
+
 build_variable_index <- function(schema = load_schema()) {
   rows <- character()
   for (id in sort(names(schema$registers))) {
@@ -386,7 +408,7 @@ build_variable_index <- function(schema = load_schema()) {
           paste0('"prev_code_until":',
                  json_string(if (is.null(cl$previous_code_system$until)) NULL
                              else as.character(cl$previous_code_system$until))),
-          paste0('"guide_page":', json_string(cl$provenance$guide_page)),
+          paste0('"see_also":', see_also_json(cl$see_also)),
           # Where this column's facts come from, so a reader can judge them
           # rather than take them on faith.
           paste0('"src_type":', json_string(cl$provenance$source_type)),
@@ -473,7 +495,8 @@ build_variable_index <- function(schema = load_schema()) {
                  if (!is.null(x$cardinality)) paste0(" (", gsub("_", "-", x$cardinality), ")") else ""),
           character(1)), collapse = "; "))),
       paste0('"source_url":', json_string(r$source_url)),
-      paste0('"guide_section":', json_string(r$guide_section))
+      paste0('"guide_section":', json_string(r$guide_section)),
+      paste0('"see_also":', see_also_json(r$see_also))
     ), collapse = ","), "}"))
   }
 

@@ -2,6 +2,8 @@
 
 **Source:** [FTBARN in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/FTBARN%20-%20Fertilitet%20-%20b%C3%B8rn.html)
 
+**More in this guide:** [Family links: check for adoption with FTBARN](family-links.qmd#adoption).
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **[`PNR`](#var-ftbarn-pnr)** | character | join key | Personal identifier |
@@ -52,9 +54,9 @@
 - []{#var-ftbarn-cprtjek}**`CPRTJEK`:** Likely a CPR-number validity check, by name analogy to mfr_er_cprnummer_gyldigt - not confirmed to share that code system's values, since DST's page for this register defines neither.
 - []{#var-ftbarn-mor1}**`MOR1`:** The earliest mother registered for this child. MOR1 and MOR2 can differ: CRS parental links are sometimes corrected or reassigned after the fact (e.g. following a legal dispute or a data error), and this register keeps both the original and the current answer rather than silently overwriting one with the other.
 - []{#var-ftbarn-mor2}**`MOR2`:** The current/most recently registered mother. See MOR1's reader_note.
-- []{#var-ftbarn-mor_foed_adop}**`MOR_FOED_ADOP`:** Whether the registers point to an adoptive or other non-biological relation between mor1 and the child. Codes 21-23 are a presumed biological relation. It is presumed, and the variable cannot be used to count adoptions. Code 14 is not an adoption: it marks a parent of the other sex than the column. Unknown (99) for children born 2019-2023 in version 2, and other values by mistake in version 1, so check `version`.
+- []{#var-ftbarn-mor_foed_adop}**`MOR_FOED_ADOP`:** Whether the registers point to an adoptive or other non-biological relation between mor1 and the child. Codes 21-23 are a presumed biological relation. It is presumed, and the variable cannot be used to count adoptions. Code 14 is not an adoption: it marks a parent of the other sex than the column. Unknown (99) for children born 2019-2023 in version 2, and other values by mistake in version 1, so check `version`. See: [Family links: check for adoption with FTBARN](family-links.qmd#adoption).
 - []{#var-ftbarn-far1}**`FAR1`:** The earliest father registered for this child. See MOR1's reader_note - same pattern, paternal side.
-- []{#var-ftbarn-far_foed_adop}**`FAR_FOED_ADOP`:** Whether the registers point to an adoptive or other non-biological relation between far1 and the child. Codes 21-23 are a presumed biological relation. It is presumed, and the variable cannot be used to count adoptions. Code 14 is not an adoption: it marks a parent of the other sex than the column. Unknown (99) for children born 2019-2023 in version 2, and other values by mistake in version 1, so check `version`.
+- []{#var-ftbarn-far_foed_adop}**`FAR_FOED_ADOP`:** Whether the registers point to an adoptive or other non-biological relation between far1 and the child. Codes 21-23 are a presumed biological relation. It is presumed, and the variable cannot be used to count adoptions. Code 14 is not an adoption: it marks a parent of the other sex than the column. Unknown (99) for children born 2019-2023 in version 2, and other values by mistake in version 1, so check `version`. See: [Family links: check for adoption with FTBARN](family-links.qmd#adoption).
 
 </details>
 

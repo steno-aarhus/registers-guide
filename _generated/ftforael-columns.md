@@ -2,6 +2,8 @@
 
 **Source:** [FTFORAEL in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/FTFORAEL%20-%20Fertilitet%20-%20for%C3%A6lder.html)
 
+**More in this guide:** [Family links: check for adoption with FTBARN](family-links.qmd#adoption).
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **[`PNR`](#var-ftforael-pnr)** | character | join key | Personal identifier |

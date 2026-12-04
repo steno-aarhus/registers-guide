@@ -221,18 +221,22 @@ leaves a silent hole in the middle of a series.
   }
 
   // "page.qmd#section" has to become "page.html#section", so the .qmd cannot be
-  // matched at the end of the string. A column that names a section gets a link
-  // straight to it, because landing at the top of a long page and hunting for
-  // the paragraph is the same as having no link.
-  function guideLink(gp) {
-    if (!gp) return "";
-    var hash = gp.indexOf("#");
-    var page = hash === -1 ? gp : gp.slice(0, hash);
-    var frag = hash === -1 ? "" : gp.slice(hash);
-    var href = page.replace(/\.qmd$/, ".html") + frag;
-    var label = page.replace(/\.qmd$/, "") + (frag ? " " + frag.slice(1).replace(/-/g, " ") : "");
-    return '<p class="vf-note">Explained in <a href="' + esc(href) + '">' +
-           esc(label) + "</a>.</p>";
+  // matched at the end of the string.
+  function toHtml(link) {
+    return link.replace(/\.qmd(#|$)/, ".html$1");
+  }
+
+  // The sections of the guide that explain this column or register, chosen by
+  // hand in the schema (see_also), each with a label that says what it covers.
+  function linkList(sa) {
+    return sa.map(function (x) {
+      return '<a href="' + esc(toHtml(x.link)) + '">' + esc(x.text) + "</a>";
+    }).join("; ");
+  }
+
+  function seeAlso(sa, lead) {
+    if (!sa || !sa.length) return "";
+    return '<p class="vf-note">' + lead + " " + linkList(sa) + ".</p>";
   }
 
   // A column that held a different classification earlier. This is a warning,
@@ -323,7 +327,7 @@ leaves a silent hole in the middle of a series.
   // back to its documentation at DST or Sundhedsdatastyrelsen.
   function regHref(v) {
     var gs = (REG[v.register] || {}).guide_section;
-    return gs ? gs.replace(/\.qmd(#|$)/, ".html$1") : v.source_url;
+    return gs ? toHtml(gs) : v.source_url;
   }
 
   function regDesc(id) {
@@ -334,6 +338,9 @@ leaves a silent hole in the middle of a series.
     if (r.joins) bits.push("Joins to other registers: " + esc(r.joins) + ".");
     if (r.guide_section && r.source_url) {
       bits.push('<a href="' + esc(r.source_url) + '">Register documentation at the source</a>.');
+    }
+    if (r.see_also && r.see_also.length) {
+      bits.push("More on " + esc(id) + ": " + linkList(r.see_also) + ".");
     }
     return bits.length ? '<p class="vf-regdesc">' + bits.join(" ") + "</p>" : "";
   }
@@ -488,7 +495,7 @@ leaves a silent hole in the middle of a series.
            esc(v.derivation) + "</code>" +
            (v.derivation_source ? ' <a href="' + esc(v.derivation_source) + '">source</a>' : "") +
            "</p>" : "") +
-        guideLink(v.guide_page) +
+        seeAlso(v.see_also, "Explained in") +
         prevCodeWarning(v) +
         codeBlock(v.code_system) +
         regDesc(v.register) +

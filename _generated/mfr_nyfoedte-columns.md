@@ -2,6 +2,8 @@
 
 **Source:** [MFR_NYFOEDTE in Sundhedsdatastyrelsen's documentation](https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/foedselsregisteret)
 
+**More in this guide:** [Pregnancy and birth: which table holds what](pregnancy-and-birth.qmd#tables).
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **[`DW_EK_Nyfoedt`](#var-mfr_nyfoedte-dw_ek_nyfoedt)** | character | join key | Newborn key |

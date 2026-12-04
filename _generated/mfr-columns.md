@@ -2,13 +2,15 @@
 
 **Source:** [MFR in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/MFR%20-%20Levendef%C3%B8dte%20fra%20det%20medicinske%20f%C3%B8dselsregister.html)
 
+**More in this guide:** [Pregnancy and birth: which table holds what](pregnancy-and-birth.qmd#tables); [Family links: the mother at birth from the Medical Birth Register](family-links.qmd#mfr).
+
 | Column | Type | Role | Label | Years |
 | --- | --- | --- | --- | --- |
 | `alder_moder` | numeric | value | Mother's age |  |
 | [`bmi_moder`](#var-mfr-bmi_moder) | numeric | value | Mother's BMI | 2003 to 2018 |
 | **[`cpr_barn`](#var-mfr-cpr_barn)** | character | join key | Child's CPR number |  |
 | **[`cpr_moder`](#var-mfr-cpr_moder)** | character | join key | Mother's CPR number |  |
-| `flerfoldsfoedsel_beregnet` | character | code | Child's order in a multiple birth (derived) |  |
+| [`flerfoldsfoedsel_beregnet`](#var-mfr-flerfoldsfoedsel_beregnet) | character | code | Child's order in a multiple birth (derived) |  |
 | [`gestationsalder_dage`](#var-mfr-gestationsalder_dage) | numeric | value | Gestational age in days |  |
 | `hoejde_moder` | numeric | value | Mother's height (cm) | 2003 to 2018 |
 | `laengde_barn` | character | code | Child's length (cm) |  |
@@ -160,8 +162,9 @@ Where these values come from:
 
 - []{#var-mfr-bmi_moder}**`bmi_moder`:** Only from 2003, unlike most of the register, which starts in 1997.
 - []{#var-mfr-cpr_barn}**`cpr_barn`:** The child's CPR number, which is how the register joins to every other register about the child.
-- []{#var-mfr-cpr_moder}**`cpr_moder`:** The mother's CPR number. There is a row per child, so a mother of three appears three times.
-- []{#var-mfr-gestationsalder_dage}**`gestationsalder_dage`:** Gestational age in days, not weeks. Divide by 7 for the usual clinical scale.
-- []{#var-mfr-paritet}**`paritet`:** Parity. Counts previous births, so it is not the same as the number of children currently alive.
+- []{#var-mfr-cpr_moder}**`cpr_moder`:** The mother's CPR number. There is a row per child, so a mother of three appears three times. See: [Family links: the mother at birth from the Medical Birth Register](family-links.qmd#mfr).
+- []{#var-mfr-flerfoldsfoedsel_beregnet}**`flerfoldsfoedsel_beregnet`:** See: [Pregnancy and birth: how multiple births appear](pregnancy-and-birth.qmd#multiples-records).
+- []{#var-mfr-gestationsalder_dage}**`gestationsalder_dage`:** Gestational age in days, not weeks. Divide by 7 for the usual clinical scale. See: [Pregnancy and birth: gestational age and preterm birth](pregnancy-and-birth.qmd#gestational-age).
+- []{#var-mfr-paritet}**`paritet`:** Parity. Counts previous births, so it is not the same as the number of children currently alive. See: [Pregnancy and birth: what the parity variable means](pregnancy-and-birth.qmd#parity-definition).
 - []{#var-mfr-rygerstatus_moder}**`rygerstatus_moder`:** A two-digit code (00, 10, 11, 20-23, 29, 99) without the DUT or RGAB prefix the same categories carry elsewhere, plus empty strings for nothing recorded. Convert those with na_if(rygerstatus_moder, "") before anything else: is.na("") is FALSE. This table starts in 1997, the year the nine categories were introduced. In 1991-1996 the Medical Birth Register recorded smoking only as smoker or non-smoker (Lindbo et al. 2022, doi:10.2147/CLEP.S368826), and those years are not in this table.
 - []{#var-mfr-vaegt_moder}**`vaegt_moder`:** Sundhedsdatastyrelsen's documentation of the birth register for 1997-2018 (Dokumentation_Foedselsregisteret_1997_2018.xlsx) gives the unit as grams, but for an adult's weight that may be an error in the documentation; check the range in your data before converting.

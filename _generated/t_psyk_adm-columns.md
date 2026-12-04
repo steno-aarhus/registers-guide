@@ -2,6 +2,8 @@
 
 **Source:** [T_PSYK_ADM in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/PSYK_ADM%20-%20Landspatientregistret%20psykiatri%20-%20administrative%20oplysninger.html)
 
+**More in this guide:** [Understand LPR: psychiatry, separate in LPR2, combined in LPR3](understand-lpr.qmd#psychiatry); [Extract from LPR: LPR2 psychiatric](extract-from-lpr.qmd#step-3-lpr2-psychiatric).
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **[`pnr`](#var-t_psyk_adm-pnr)** | character | join key | Personal identifier |
@@ -107,4 +109,4 @@ Where these values come from:
 
 - []{#var-t_psyk_adm-pnr}**`pnr`:** DST's variable list calls this column PNR. Some deliveries rename it: some deliveries hand it over as `v_cpr`. The name is a product of the data processing, not of the register, so check your own columns and rename.
 - []{#var-t_psyk_adm-recnum}**`recnum`:** DST's variable list calls this column RECNUM, the same name the somatic lpr_adm uses. Some deliveries rename it, and not consistently: the contact table can arrive as `k_recnum` and the diagnosis table as `v_recnum`. Rename both to recnum before joining.
-- []{#var-t_psyk_adm-c_pattype}**`c_pattype`:** Present here even where the somatic lpr_adm extract leaves it out, so the psychiatric side of a study can be classified when the somatic side cannot. Do not assume symmetry between the two extracts. Until 1993 only patient type 0 (inpatient) was recorded. Day patient (1) was discontinued in 2002, and hospitals then recorded those patients differently (some as outpatients, some as inpatients). Emergency room patient (3) was discontinued in 2014 and replaced by outpatient (2) with acute admission (c_indm = 1).
+- []{#var-t_psyk_adm-c_pattype}**`c_pattype`:** Present here even where the somatic lpr_adm extract leaves it out, so the psychiatric side of a study can be classified when the somatic side cannot. Do not assume symmetry between the two extracts. Until 1993 only patient type 0 (inpatient) was recorded. Day patient (1) was discontinued in 2002, and hospitals then recorded those patients differently (some as outpatients, some as inpatients). Emergency room patient (3) was discontinued in 2014 and replaced by outpatient (2) with acute admission (c_indm = 1). See: [Understand LPR: patient type in LPR2](understand-lpr.qmd#patienttype-lpr2).

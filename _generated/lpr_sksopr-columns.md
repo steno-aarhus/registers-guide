@@ -2,6 +2,8 @@
 
 **Source:** [LPR_SKSOPR in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/LPR_SKSOPR%20-%20Landspatientregistret%20-%20operationer.html)
 
+**More in this guide:** [SKS procedures from LPR2 and LPR3 in one table](register-reference.qmd#combination-across-the-full-period).
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **[`recnum`](#var-lpr_sksopr-recnum)** | character | join key | Contact identifier |
@@ -63,4 +65,4 @@ Where these values come from:
 - []{#var-lpr_sksopr-c_osgh}**`c_osgh`:** Hospital code from the SHAK classification. Names change over time, so look up the name valid on d_odto.
 - []{#var-lpr_sksopr-c_tilopr}**`c_tilopr`:** Add-on code to the operation in c_opr on the same row (marked by c_oprart '+'). Almost any SKS code can be used as an add-on.
 - []{#var-lpr_sksopr-d_odto}**`d_odto`:** The date the operation started. Unlike lpr_diag, this table has its own date, so the operation date does not have to be taken from the contact.
-- []{#var-lpr_sksopr-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column.
+- []{#var-lpr_sksopr-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).

@@ -2,6 +2,8 @@
 
 **Source:** [LPR_A_PROCREGISTRERING in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/LPR_A_PROCREGISTRERING%20-%20Landspatientregisteret%20%28LPR3%29%20-%20Oplysninger%20om%20procedureregistreringer.html)
 
+**More in this guide:** [SKS procedures from LPR2 and LPR3 in one table](register-reference.qmd#combination-across-the-full-period).
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **[`dw_ek_kontakt`](#var-lpr_a_procregistrering-dw_ek_kontakt)** | character | join key | Contact identifier |
@@ -72,4 +74,4 @@ Where these values come from:
 - []{#var-lpr_a_procregistrering-proc_parent_kode}**`proc_parent_kode`:** LPR3 nests procedures the same way it nests diagnoses: an add-on code points at the procedure it belongs to.
 - []{#var-lpr_a_procregistrering-dw_ek_forloeb}**`dw_ek_forloeb`:** One level above the contact. Where dw_ek_kontakt is empty, this is the only route back to a person, and it reaches a whole course of treatment rather than a single contact.
 - []{#var-lpr_a_procregistrering-flag_proc_uden_kont}**`flag_proc_uden_kont`:** Flags a procedure with no contact attached. Those rows cannot be joined to lpr_a_kontakt at all, so a plain inner join drops them silently.
-- []{#var-lpr_a_procregistrering-lprindberetningssystem}**`lprindberetningssystem`:** Filter to "LPR3" when combining with LPR2, or contacts reported under both systems are counted twice.
+- []{#var-lpr_a_procregistrering-lprindberetningssystem}**`lprindberetningssystem`:** Filter to "LPR3" when combining with LPR2, or contacts reported under both systems are counted twice. See: [Pitfall: the lpr_a tables are not pure LPR3](dst-pitfalls.qmd#lpr-a-not-pure-lpr3).

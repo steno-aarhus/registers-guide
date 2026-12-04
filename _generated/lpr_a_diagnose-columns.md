@@ -2,10 +2,12 @@
 
 **Source:** [LPR_A_DIAGNOSE in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/LPR_A_DIAGNOSE%20-%20Landspatientregistret%20%28LPR3%29%20-Diagnoseoplysning.html)
 
+**More in this guide:** [Understand LPR: LPR3 is delivered in the LPR_A files](understand-lpr.qmd#lpr-a-files); [Extract from LPR: LPR3](extract-from-lpr.qmd#step-2-lpr3); [Pitfall: the lpr_a tables are not pure LPR3](dst-pitfalls.qmd#lpr-a-not-pure-lpr3); [Understand LPR: diagnosis counts jump around 2019-2020](understand-lpr.qmd#lpr3-spike).
+
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **[`dw_ek_kontakt`](#var-lpr_a_diagnose-dw_ek_kontakt)** | character | join key | Contact identifier |
-| `diag_kode` | character | code | Diagnosis code |
+| [`diag_kode`](#var-lpr_a_diagnose-diag_kode) | character | code | Diagnosis code |
 | [`diag_kode_type`](#var-lpr_a_diagnose-diag_kode_type) | character | code | Diagnosis type |
 | [`senere_afkraeftet`](#var-lpr_a_diagnose-senere_afkraeftet) | character | code | Later retracted |
 | [`diag_kode_tekst`](#var-lpr_a_diagnose-diag_kode_tekst) | character | value | Diagnosis code, text |
@@ -59,7 +61,8 @@ Where these values come from:
 **Worth knowing:**
 
 - []{#var-lpr_a_diagnose-dw_ek_kontakt}**`dw_ek_kontakt`:** Diagnoses have no key of their own: each row hangs on the contact it was registered on (Vejledning til LPR3_F, section 3.3).
-- []{#var-lpr_a_diagnose-diag_kode_type}**`diag_kode_type`:** Add-on codes have their own row in this table. diag_parent_kode and diag_parent_kode_type show which diagnosis an add-on belongs to. Filter on the type before counting diagnoses, or add-on rows are counted as diagnoses (Vejledning til LPR3_F, section 3.3).
-- []{#var-lpr_a_diagnose-senere_afkraeftet}**`senere_afkraeftet`:** A diagnosis that was subsequently withdrawn. Keeping these counts conditions the patient turned out not to have.
+- []{#var-lpr_a_diagnose-diag_kode}**`diag_kode`:** See: [Understand LPR: ICD codes and the D-prefix](understand-lpr.qmd#icd-codes-and-the-d-prefix).
+- []{#var-lpr_a_diagnose-diag_kode_type}**`diag_kode_type`:** Add-on codes have their own row in this table. diag_parent_kode and diag_parent_kode_type show which diagnosis an add-on belongs to. Filter on the type before counting diagnoses, or add-on rows are counted as diagnoses (Vejledning til LPR3_F, section 3.3). See: [Understand LPR: diagnosis types](understand-lpr.qmd#diagtype); [Pitfall: the "a" in lpr_a_diagnose does not mean A-type diagnoses](dst-pitfalls.qmd#lpr-a-not-a-diagnoses).
+- []{#var-lpr_a_diagnose-senere_afkraeftet}**`senere_afkraeftet`:** A diagnosis that was subsequently withdrawn. Keeping these counts conditions the patient turned out not to have. See: [Understand LPR: retracted diagnoses in LPR3](understand-lpr.qmd#retracted-diagnoses).
 - []{#var-lpr_a_diagnose-diag_kode_tekst}**`diag_kode_tekst`:** The code spelled out. Convenient for reading, but do not group on it: the text can change between years while the code stays the same.
-- []{#var-lpr_a_diagnose-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column.
+- []{#var-lpr_a_diagnose-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).
