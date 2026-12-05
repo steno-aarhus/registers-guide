@@ -19,10 +19,10 @@
 
 - []{#var-dodsaars-d_dodsdto}**`d_dodsdto`:** A date of death exists here, but the register stops in 2001. Censor on DOD instead, which covers the whole period.
 - []{#var-dodsaars-c_dodsmaade}**`c_dodsmaade`:** [Codes: [Doedsmaade, to 2001 (DAR t_dodsaarsag_1)](#cs-dodsaars-c_dodsmaade).]{.col-codes}
-- []{#var-dodsaars-c_dod1}**`c_dod1`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaars-icd10).]{.col-codes} The underlying cause. Coded in the ICD revision in force at the time of death, so the code system changes inside the register's own lifetime.
-- []{#var-dodsaars-c_dod2}**`c_dod2`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaars-icd10).]{.col-codes}
-- []{#var-dodsaars-c_dod3}**`c_dod3`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaars-icd10).]{.col-codes}
-- []{#var-dodsaars-c_dod4}**`c_dod4`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaars-icd10).]{.col-codes}
+- []{#var-dodsaars-c_dod1}**`c_dod1`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaars-icd10).]{.col-codes} Before 1994 it held [ICD-8](#cs-dodsaars-icd8), so a code list for the later system finds nothing in those years. The underlying cause. Coded in the ICD revision in force at the time of death, so the code system changes inside the register's own lifetime.
+- []{#var-dodsaars-c_dod2}**`c_dod2`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaars-icd10).]{.col-codes} Before 1994 it held [ICD-8](#cs-dodsaars-icd8), so a code list for the later system finds nothing in those years.
+- []{#var-dodsaars-c_dod3}**`c_dod3`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaars-icd10).]{.col-codes} Before 1994 it held [ICD-8](#cs-dodsaars-icd8), so a code list for the later system finds nothing in those years.
+- []{#var-dodsaars-c_dod4}**`c_dod4`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaars-icd10).]{.col-codes} Before 1994 it held [ICD-8](#cs-dodsaars-icd8), so a code list for the later system finds nothing in those years.
 - []{#var-dodsaars-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).
 
 <details>
