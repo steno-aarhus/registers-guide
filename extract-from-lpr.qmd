@@ -124,10 +124,9 @@ Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet).
 The code filters to your cohort with `semi_join(tibble(pnr = ...))` rather than
 `filter(pnr %in% ...)`, because it pushes down into Arrow/DuckDB better and needs
 no `!!` - see [`semi_join()`](function-guide.qmd#semi-join). It keeps the
-diagnosis types the same way, `semi_join(tibble(c_diagtype = c("A", "B")))`:
-on `read_register()` from fastreg 0.14.1, the version on CRAN,
-`filter(c_diagtype %in% c("A", "B"))` on a text column stops with the error
-"filter pushdown ... not supported yet". The codes themselves are matched with
+diagnosis types the same way, `semi_join(tibble(c_diagtype = c("A", "B")))`,
+because `%in%` directly on a text column stops on fastreg 0.14.1 ([Read a
+register](extraction-step-by-step.qmd#in-text-column)). The codes themselves are matched with
 `grepl()` and a regular expression, which works with every version and matches
 three- and four-character codes alike.
 
@@ -568,8 +567,8 @@ lpr2_cvd <- lpr_adm %>%
   select(pnr, recnum, date_contact = d_inddto) %>%           # select only necessary columns
   inner_join(
     lpr_diag %>%
-      filter(c_diagtype %in% c("A", "B"),                    # only action and secondary diagnoses
-             substr(c_diag, 2, 4) %in% !!CVD_CODES) %>%       # !! sends the local R vector to DuckDB
+      filter(c_diagtype %in% c("A", "B"),                    # only action and secondary diagnoses (%in% on text works on arrow; on read_register() use semi_join, see above)
+             substr(c_diag, 2, 4) %in% !!CVD_CODES) %>%       # !! puts the local R vector into the query
       select(recnum, c_diag),                    # only join key and diagnosis code
     by = "recnum"                                             # join key in LPR2
   ) %>%
@@ -586,7 +585,7 @@ lpr3_cvd <- lpr3_k %>%
     lpr3_d %>%
       filter(diag_kode_type %in% c("A", "B"),
              is.na(senere_afkraeftet) | senere_afkraeftet != "Ja",  # exclude retracted diagnoses; on this fixture the synthetic flag is never "Ja", so the filter removes nothing
-             substr(diag_kode, 2, 4) %in% !!CVD_CODES) %>%   # !! sends the local R vector to DuckDB
+             substr(diag_kode, 2, 4) %in% !!CVD_CODES) %>%   # !! puts the local R vector into the query
       select(dw_ek_kontakt, c_diag = diag_kode),             # rename to c_diag for consistency with LPR2
     by = "dw_ek_kontakt"                                     # join key in LPR3
   ) %>%
