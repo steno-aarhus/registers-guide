@@ -1187,7 +1187,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="year-is-not-a-date">11. <code>year</code> is a folder name, not a date</h2>
 <p>In a register converted to parquet with fastreg, <code>year</code> says which yearly file a row came from. Filtering on it is fast, because only the files for those years are read, but it does not tell you when anything happened. <code>year == 2020</code> in BEF does not say which quarterly snapshot you have. When the timing matters, use the register’s own date column (<code>hf_vfra</code> in the education register, UDDA, <code>d_inddto</code> in <code>lpr_adm</code>, <code>referencetid</code> in BEF, with <a href="#bef-row-at-date">the rule in pitfall 5</a>). The two uses look identical in the code.</p>
 <p>It is only a year at all if the register arrived as one file per year. Some registers arrive as a single file covering everything, and then every row carries the same <code>year</code> whatever its date. In the delivery this guide was written from, <code>dodsaars</code> spans 1970 to 2001 and says 2024 on every row, and <code>lpr_a_kontakt</code> is one file holding every contact that ended in 2017 or later, so counting by <code>year</code> puts LPR1 (the oldest format of the National Patient Register), LPR2, MiniPAS (records from private hospitals) and LPR3 contacts in the same single year.</p>
-<p>Check with <code>count(year)</code> before you filter on it. One value means the column labels the delivery, not the data, and a year filter will return everything or nothing. Use the register’s own date column instead, <code>kont_starttidspunkt</code> in <code>lpr_a_kontakt</code>. It is per register: <code>lpr_diag</code> in the same delivery really is split by year and filters correctly.</p>
+<p>Check with <code>count(year)</code> before you filter on it. One value means the column labels the delivery, not the data, and a year filter will return everything or nothing. Use the register’s own date column instead, <code>kont_starttidspunkt</code> in <code>lpr_a_kontakt</code>. It is per register: <code>lpr_diag</code> in the same delivery is split by year, but by the year the contact ended (<a href="./understand-lpr.html#lpr2-open-contacts">Understand LPR</a>), so <code>year == 2016</code> there still includes contacts that started earlier.</p>
 <p>Why four reporting systems end up in one file, and how to filter them, is explained in <a href="./understand-lpr.html#lpr-a-format">Understand LPR</a>. How the <code>year</code> column is made is in <a href="./file-formats.html#year-column">Reading a register that is split by year</a>.</p>
 </section>
 <section id="published-totals" class="level2">
@@ -1206,40 +1206,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="lpr-a-not-pure-lpr3" class="level2">
 <h2 class="anchored" data-anchor-id="lpr-a-not-pure-lpr3">13. <code>lpr_a_kontakt</code>/<code>lpr_a_diagnose</code> are not pure LPR3</h2>
-<p>The name suggests these tables hold LPR3 data only. They do not: LPR_A also carries older LPR1, LPR2 and MiniPAS (private-hospital) rows, reloaded into the same table and tagged by <code>lprindberetningssystem</code>, for contacts that ended in 2017 or later (<a href="https://www.dst.dk/extranet/ForskningVariabellister/Bemaerkning/LPR_A_KONTAKT%20-%20Landspatientregistret%20%28LPR3%29%20-Kontaktoplysninger%20omkring%20de%20enkelte%20kontakter.html">DST’s remark on LPR_A_KONTAKT</a>). See <a href="./understand-lpr.html#lpr-a-format">Understand LPR</a> for what that means for your extract.</p>
-<p>If you combine LPR2 (<code>lpr_adm</code>) and LPR_A without filtering, the same contacts get counted twice - once from each table. Filter both <code>lpr_a_kontakt</code> and <code>lpr_a_diagnose</code> to <code>lprindberetningssystem == "LPR3"</code> before using them alongside <code>lpr_adm</code>/<code>lpr_diag</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>lpr3_k <span class="ot">&lt;-</span> lpr_a_kontakt <span class="sc">%&gt;%</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(lprindberetningssystem <span class="sc">==</span> <span class="st">"LPR3"</span>)   <span class="co"># keep only genuine LPR3 rows</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>lpr3_d <span class="ot">&lt;-</span> lpr_a_diagnose <span class="sc">%&gt;%</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(lprindberetningssystem <span class="sc">==</span> <span class="st">"LPR3"</span>)   <span class="co"># same column on the diagnosis table</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="callout callout-style-simple callout-warning">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-body-container">
-<p><strong>The filter can drop real contacts.</strong> Your own <code>lpr_adm</code> delivery can end earlier than DST’s LPR2 files do (31 March 2019), in which case the simple filter above silently drops real, unique contacts along with the duplicates. See <a href="./extract-from-lpr.html#lpr3-filter-caveat">Extract from LPR</a> for how to check your own delivery’s coverage before trusting it.</p>
-</div>
-</div>
-</div>
-<div class="callout callout-style-simple callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Check that <code>lprindberetningssystem</code> is in your delivery
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Deliveries differ between projects, and <code>lprindberetningssystem</code> is not always included: it has been reported missing from <code>lpr_a_kontakt</code> in a delivery where <code>lpr_a_diagnose</code> had it. Check both tables before you rely on the filter:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># head(0) %&gt;% collect() fetches the column names with zero rows; colnames() on a</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co"># lazy Arrow table after rename_with() can come back empty</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="st">"lprindberetningssystem"</span> <span class="sc">%in%</span> <span class="fu">names</span>(lpr_a_kontakt <span class="sc">%&gt;%</span> <span class="fu">head</span>(<span class="dv">0</span>) <span class="sc">%&gt;%</span> <span class="fu">collect</span>())   <span class="co"># TRUE if the column is there</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="st">"lprindberetningssystem"</span> <span class="sc">%in%</span> <span class="fu">names</span>(lpr_a_diagnose <span class="sc">%&gt;%</span> <span class="fu">head</span>(<span class="dv">0</span>) <span class="sc">%&gt;%</span> <span class="fu">collect</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>If it is missing, ask DST to add the variable to your delivery.</p>
-</div>
-</div>
+<p>The name suggests these tables hold LPR3 data only. They do not: LPR_A also carries older LPR1, LPR2 and MiniPAS (private-hospital) rows, reloaded into the same table and tagged by <code>lprindberetningssystem</code>, for contacts that ended in 2017 or later (<a href="https://www.dst.dk/extranet/ForskningVariabellister/Bemaerkning/LPR_A_KONTAKT%20-%20Landspatientregistret%20%28LPR3%29%20-Kontaktoplysninger%20omkring%20de%20enkelte%20kontakter.html">DST’s remark on LPR_A_KONTAKT</a>).</p>
+<p>Combine LPR2 (<code>lpr_adm</code>) and LPR_A without filtering, and the same contacts are counted twice, once from each table. Both LPR_A tables need the filter <code>lprindberetningssystem == "LPR3"</code>, and that filter can drop real contacts when your <code>lpr_adm</code> delivery ends before 31 March 2019. Why the tables are mixed is in <a href="./understand-lpr.html#lpr-a-format">Understand LPR</a>, and the code with the check on your own delivery is in <a href="./extract-from-lpr.html#lpr3-filter-caveat">Extract from LPR</a>.</p>
 </section>
 <section id="lpr2-open-contacts" class="level2">
 <h2 class="anchored" data-anchor-id="lpr2-open-contacts">14. LPR2 contacts that never closed are not in <code>lpr_adm</code></h2>
