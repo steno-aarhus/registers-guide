@@ -4,9 +4,15 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| `BETALER` | character | code | Payer code |
-| `BET_AFTALE` | character | code | Payment agreement code |
-| `BET_OPL_SPEC_NIV` | character | code | Payment info specification level code |
+| [`BETALER`](#var-lpr_a_betalingsoplysninger-betaler) | character | code | Payer code |
+| [`BET_AFTALE`](#var-lpr_a_betalingsoplysninger-bet_aftale) | character | code | Payment agreement code |
+| [`BET_OPL_SPEC_NIV`](#var-lpr_a_betalingsoplysninger-bet_opl_spec_niv) | character | code | Payment info specification level code |
+
+**Worth knowing about the columns above:**
+
+- []{#var-lpr_a_betalingsoplysninger-betaler}**`BETALER`:** Who pays for the contact or procedure, as an SKS code from the ALFB branch: ALFB01-ALFB05 are the five regions (81-85), ALFB22 a municipality, ALFB50 the patient, ALFB60 an insurance company, ALFB99 a payer without specification, and there are more. Look codes up in the [SKS browser](https://medinfo.dk/sks/brows.php).
+- []{#var-lpr_a_betalingsoplysninger-bet_aftale}**`BET_AFTALE`:** The payment agreement that applies, as an SKS code from the ALFA branch, for example ALFA5 private treatment, ALFA6 research and ALFA8 agreement not settled. Look codes up in the [SKS browser](https://medinfo.dk/sks/brows.php).
+- []{#var-lpr_a_betalingsoplysninger-bet_opl_spec_niv}**`BET_OPL_SPEC_NIV`:** The level of specialisation under the national specialty planning, as an SKS code from the ALFC branch: ALFC2 main function level, ALFC3 regional function, ALFC4 highly specialised function, ALFC8 not settled and ALFC9 not stated.
 
 <details>
 <summary>All other columns (10)</summary>
