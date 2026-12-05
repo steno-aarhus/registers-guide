@@ -40,7 +40,7 @@
 # When a page continues from another page in the same R session ("your cohort,
 # saved on Comparison cohort"), the setup can run that page first with
 # run_page_first("page.qmd"), or only up to the block that contains some text:
-# up_to = "<text>".
+# up_to = "<text>". skip = "<text>" leaves out the blocks that contain it.
 #
 # What the runner does NOT run:
 #   - Pseudocode marked ```{.r .no-check} (same rule as check-guide).
@@ -230,11 +230,14 @@ run_page_blocks <- function(blocks, setup, data_dir, work_dir, root) {
   }, envir = globalenv())
 
   # For setup files: run all of another page's blocks (and its own setup) first.
-  assign("run_page_first", function(page, up_to = NULL) {
+  # skip: leave out the blocks that contain this text, e.g. the second of two
+  # alternative examples, which would otherwise overwrite the first one's objects.
+  assign("run_page_first", function(page, up_to = NULL, skip = NULL) {
     source(file.path(root, "tools", "code-blocks.R"), local = TRUE)
     other_setup <- file.path(root, "tools", "fiktive-setup", sub("\\.qmd$", ".R", page))
     if (file.exists(other_setup)) eval(parse(other_setup), envir = globalenv())
     for (b in extract_blocks(readLines(file.path(root, page), warn = FALSE))) {
+      if (!is.null(skip) && any(grepl(skip, b$code, fixed = TRUE))) next
       if (is_r_block(b$info) && !grepl("dst-only|fragment", b$info)) {
         eval(parse(text = b$code), envir = globalenv())
         # up_to: stop after the block that contains this text
