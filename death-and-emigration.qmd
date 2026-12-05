@@ -29,14 +29,14 @@ person's own index date.
   | The date of death             | [DOD](register-reference.qmd#dod) (Døde i Danmark, the register of deaths)       | [`doddato`](register-reference.qmd#var-dod-doddato)                                                              |
   | The date of an emigration     | [VNDS](register-reference.qmd#vnds) (the migration register)                     | [`haend_dato`](register-reference.qmd#var-vnds-haend_dato) on the rows where `indud_kode` is `"U"`               |
   | The date of an immigration    | VNDS                                                                             | `haend_dato` on the rows where `indud_kode` is `"I"`                                                             |
-  | The cause of death            | the cause-of-death registers, three of them, one per period                      | not on this page: see [Four death registers](dst-pitfalls.qmd#death-registers)                                   |
+  | The cause of death            | the cause-of-death registers, three of them, one per period                      | not on this page: which register covers which years is in [Four death registers](dst-pitfalls.qmd#death-registers), their columns in [Registers and variables](register-reference.qmd#dodsaars) |
 
 Two things to know before you start:
 
 - **The date of death is in DOD, not in `dodsaars`.** `dodsaars` is the one
   whose name looks like "the death register", but it holds causes of death and
   stopped in 2001. [Four death registers](dst-pitfalls.qmd#death-registers) has
-  the table and the checks to run on your own delivery.
+  the table of all four.
 - **VNDS was closed in February 2026 and replaced by three registers.** A
   delivery made before that has only VNDS, and the code below reads it. If your
   project has the new ones, see [If your project has the registers that replaced
@@ -48,7 +48,10 @@ DOD has one row per person who has died. `read_register()` requires fastreg set
 up with the path to your registers ([Point fastreg at your
 registers](parquet-and-fastreg.qmd#fastreg-paths)). If they are still SAS (a
 statistics program) files, convert them first ([Convert SAS files to
-Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)).
+Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)). On some projects
+DOD is delivered only as a raw SAS file, and then `read_register("dod")` does
+not find it: read it with `haven::read_sas()` and the path your data manager
+gives you, then continue from `rename_with(tolower)`.
 
 ```r
 library(fastreg) # read_register()
@@ -83,12 +86,17 @@ ever: a person may have left and come back, and an exit *before* index censors
 nothing.
 
 Count the event codes in your own VNDS before you filter on them, see [Check
-before you rely on the dates](#checks). The code continues from the block under
-[Date of death (DOD)](#date-of-death): run its `library()` lines and the lines
-that read `cohort` first.
+before you rely on the dates](#checks).
 
 ```r
+library(fastreg) # read_register()
+library(dplyr) # %>%, semi_join(), filter(), left_join(), slice()
+library(tibble) # tibble()
+
 # Emigration date (VNDS) for the cohort ----------------------------------------
+cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort, saved on Comparison cohort
+  select(pnr, index_date)                        # all this block needs from it
+
 # All emigrations for the cohort's persons:
 vnds <- read_register("vnds") %>%              # without fastreg: open_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/vnds/")
   rename_with(tolower) %>%                       # standardise column names
@@ -129,35 +137,20 @@ DST (Statistics Denmark) closed VNDS in February 2026 and split it into
 `vnds_ind` (immigrations from 2005), `vnds_ud` (emigrations from 2005) and
 `vnds_hist` (both directions, 1973 to 2004). [VNDS in Registers and
 variables](register-reference.qmd#vnds) explains why. If your project has the
-new registers, build the table of emigrations from `vnds_hist` and `vnds_ud`,
-and do not mix them with the old `vnds`: the same migration would be counted
-twice.
+new registers, build `migrations` from them with the fold-out under [The person
+table, migrations and residence](build-study-population.qmd#person-table), and
+take the exits from it instead of from `vnds`. Do not mix in the old `vnds`:
+the same migration would be counted twice.
 
 ```r
-# Emigrations from the two registers that replaced VNDS for exits --------------
-exits_to_2004 <- read_register("vnds_hist") %>%   # 1973-2004, same columns as the old VNDS
-  rename_with(tolower) %>%                        # standardise column names
+# Emigrations from the registers that replaced VNDS -----------------------------
+vnds <- migrations %>%                            # every migration event, built on Build your study population
   semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%   # only the cohort's pnr's
   filter(indud_kode == "U") %>%                   # emigrations only
-  select(pnr, haend_dato) %>%                     # the person and the date of the exit
+  select(pnr, haend_dato) %>%                     # same two columns as vnds above
   collect()                                       # fetch into R
-
-exits_from_2005 <- read_register("vnds_ud") %>%   # 2005 on: every row is an emigration, so there is no indud_kode
-  rename_with(tolower) %>%                        # standardise column names
-  semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%   # only the cohort's pnr's
-  select(pnr, haend_dato) %>%                     # the person and the date of the exit
-  collect()                                       # fetch into R
-
-vnds <- bind_rows(exits_to_2004, exits_from_2005) # stack the two periods: same two columns as vnds above
 # Then run the code above from `emigration <- cohort %>%` unchanged.
 ```
-
-The column names here are from DST's variable lists for
-[VNDS_HIST](https://www.dst.dk/extranet/ForskningVariabellister/VNDS_HIST%20-%20Historiske%20vandringer%20fra%201973%20til%202004.html)
-and
-[VNDS_UD](https://www.dst.dk/extranet/ForskningVariabellister/VNDS_UD%20-%20Udvandringer.html),
-read in December 2026. The lists give the names, not the values, so count
-`indud_kode` in your own `vnds_hist` before you filter on `"U"`.
 
 ## Death as the outcome {#death-as-outcome}
 
@@ -174,27 +167,22 @@ you do with it:
   the death date is the event date, and there is no other outcome to join on.
 
 For the third role the change is one line, made where follow-up time is
-calculated: see [Death as the outcome?](joins.qmd#death-as-outcome) on Join
-extracts and define follow-up. Follow-up then ends at death, emigration or the
-end of the study, whichever comes first. Two things follow from that:
-
-- **A death after emigration does not count.** It lies after the date
-  follow-up ended, so the person is censored at emigration.
-- **A death on the index date is dropped.** It gives no follow-up time, and the
-  rows with no follow-up time are removed. When the index date is an acute event
-  (an admission, an operation), a death on the same day is a real outcome. Count
-  those rows before they are removed, and write down in your methods how you
-  handle them.
-
-Death from a specific cause needs the cause-of-death registers as well. This
-page does not cover them.
+calculated, and two consequences come with it (a death after emigration does
+not count, and a death on the index date gives no follow-up time): see [Death
+as the outcome?](joins.qmd#death-as-outcome) on Join extracts and define
+follow-up. Death from a specific cause needs the cause-of-death registers as
+well. This page does not cover them.
 
 ## Check before you rely on the dates {#checks}
 
 - **Does DOD reach as far as your study?** Your project received the years it
   ordered. If your study ends later than the last death in your DOD, people who
-  died after that look alive. The check is one line, in [Four death
-  registers](dst-pitfalls.qmd#death-registers).
+  died after that look alive. Check the span of your own DOD:
+  `read_register("dod") %>% rename_with(tolower) %>% summarise(first = min(doddato), last = max(doddato)) %>% collect()`.
+  Only if DOD does not reach back far enough do you need `dodsaars` as well
+  ([Four death registers](dst-pitfalls.qmd#death-registers)). Do not stack the
+  two by default: both cover 1970 to 2001, so the same deaths would be counted
+  twice.
 - **Does your migration register reach as far as your study?** The same holds
   for emigrations, and the old VNDS is closed, so it no longer grows. If your
   study ends later than the last `haend_dato` in your delivery, people who
