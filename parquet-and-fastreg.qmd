@@ -176,29 +176,57 @@ Do [step 1](#check-file-types) first. SAS files under `rawdata/` are the
 originals and do not show that nothing is converted: a parquet copy can be
 under `workdata/`. Ask in the project before you convert anything.
 
-Most projects on DST receive registers as SAS files (`.sas7bdat`). Before you
-can use them with `open_dataset()` and lazy evaluation, they must be converted
-to Parquet **once**. After that you use them exactly like any other register.
-If your project's registers are already converted, skip this section. When you
+Most projects on DST receive registers as SAS files (`.sas7bdat`). A SAS file
+has to be read in whole before you can use any of it, so to read a register
+lazily (only the rows and columns you ask for), it must be converted to
+parquet **once**. After that you use it exactly like any other register. If
+your project's registers are already converted, skip this section. When you
 have converted them, go on with [step 3](#fastreg-paths).
 
-<details>
-<summary>Why Parquet is worth it (SAS vs Parquet)</summary>
+### Choose a way to convert {#choose-a-converter}
 
-| | SAS (.sas7bdat) | Parquet |
-|---|---|---|
-| Read time | Slow: the whole file is read | Much faster: only the columns you ask for are read |
-| Disk space | Large | Smaller (compressed) |
-| Requires package | `haven` | `arrow` |
-| Lazy evaluation | No - all into RAM | Yes - filter BEFORE collect |
+Any tool that writes parquet will do. What matters for the rest of this guide
+is how the result is laid out:
 
-</details>
+- **One folder per year** (`<register>/year=2019/part-0.parquet`,
+  `year=2020/...`): `read_register("name")` finds the register by name, and
+  you get a `year` column to filter on.
+- **Anything else**, such as one large parquet file: you read the register by
+  its path with `open_dataset("path/to/register")` (from the arrow package),
+  and there is no `year` column, so you filter on a date column instead.
+  Everything after the first line of your code is the same. The ways to open
+  parquet are compared in [Three ways to open
+  parquet](file-formats.qmd#three-ways-to-open-parquet).
 
-### Recommended: convert with `fastreg`
+The ways to convert, side by side:
 
-The recommended tool is the [`fastreg`](https://dp-next.github.io/fastreg/)
-package (dp-next, on the Comprehensive R Archive Network, where R packages are published, CRAN). It converts SAS registers to Parquet (partitioned by
-year) and lets you read them back by **name**.
+  | Way                                                                  | RAM while it runs                                  | Result                                         |
+  | -------------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------- |
+  | [fastreg](#recommended-convert-with-fastreg)                         | one chunk at a time (10 million rows by default)   | one folder per year, year from the file name   |
+  | [Whole file with haven and arrow](#convert-a-whole-file)            | the whole register                                 | one folder per year, or one large file         |
+  | [parquetize](#other-converters)                                      | one chunk at a time                                | several files in one folder, no year folders   |
+  | [StatTransfer](#other-converters)                                    | not documented                                     | a parquet file                                 |
+
+**Why this guide uses fastreg.** For the conversion itself. It reads the SAS
+file in chunks, so a large register never has to fit in the server's shared
+RAM. It takes the year from the file name, so the yearly files DST delivers
+become one register with a `year` column. And its pipeline converts all of a
+project's registers in one run, which can be run again when a register is
+updated. That you can then read a register by name is a convenience on top.
+
+Two things count against it. It is a young package that changes quickly:
+several notes on this page are about differences between its versions. And it
+is written at Steno Diabetes Center Aarhus, the same research centre as this
+guide, so we know it better than the alternatives. If your project already
+converts another way, that may serve you just as well: what matters is the
+layout above.
+
+### Convert with fastreg {#recommended-convert-with-fastreg}
+
+The [`fastreg`](https://dp-next.github.io/fastreg/) package (dp-next, on the
+Comprehensive R Archive Network, where R packages are published, CRAN)
+converts SAS registers to Parquet, one folder per year, and lets you read them
+back by **name**.
 
 ::: {.callout-important}
 **Use fastreg's own guide for the conversion code.** The exact commands are
@@ -224,49 +252,97 @@ your registers in parallel - reproducibly, and re-runnable when a register is
 updated. See [Converting multiple registers in
 parallel](https://dp-next.github.io/fastreg/articles/fastreg.html#converting-multiple-registers-in-parallel).
 
-<details>
-<summary>If fastreg is not available on your project: convert manually with haven + arrow</summary>
+### Convert a whole file with haven and arrow {#convert-a-whole-file}
 
-If you cannot install fastreg, you can convert a single register yourself. This is essentially what fastreg does under the hood:
+You can also read the whole SAS file into R and write it out as parquet. It
+needs no package beyond haven and arrow, but the whole register sits in the
+server's shared RAM while it runs, both while it is read and while it is
+written. It has been done for a whole LMDB (the prescription register)
+delivery, and reading the SAS file alone took about half an hour. Start a fresh
+R session with nothing else loaded, and remove the table when you are done.
+
+The code writes one folder per year, so `read_register()` can find the
+register by name afterwards:
 
 ```r {.dst-only}
-library(haven)    # read SAS file
-library(arrow)    # write Parquet
-library(dplyr)    # %>%, rename_with()
+library(haven) # read_sas() - reads a SAS file
+library(arrow) # write_dataset() - writes parquet
+library(dplyr) # %>%, rename_with(), mutate()
+library(lubridate) # year()
 
-sas_file  <- "E:/rawdata/[projectnumber]/rawdata/my_register.sas7bdat"
-parq_path <- "E:/workdata/[projectnumber]/[your-parquet-folder]/my_register/"
+sas_file <- "E:/rawdata/[projectnumber]/rawdata/my_register.sas7bdat"
+out_dir <- "E:/workdata/[projectnumber]/[your-parquet-folder]/my_register/"
 
-# 1. Read the SAS file into R
-df <- read_sas(sas_file)            # reads the entire file into RAM - we call it "df", but you can use any name
+# 1. Read the whole SAS file into R - the whole register is now in RAM.
+#    We call it "df", but you can use any name.
+df <- read_sas(sas_file) %>%
+  rename_with(tolower) # column names in lower case, as in the rest of the guide
 
-# 2. Standardise column names
-df <- df %>% rename_with(tolower)
+# 2. A year column, made from one of the register's own date columns.
+#    EDIT: eksd is the dispensing date in LMDB; use your register's date column.
+#    If the date is stored as text (e.g. "20190316"), use
+#    as.integer(substr(eksd, 1, 4)) instead of year(eksd).
+df <- df %>% mutate(year = year(eksd))
 
-# 3. Write as Parquet
-dir.create(parq_path, recursive = TRUE, showWarnings = FALSE)
-write_parquet(df, file.path(parq_path, "my_register.parquet"))
+# 3. Write one folder per year: my_register/year=2019/part-0.parquet, ...
+#    This is the layout read_register() looks for.
+write_dataset(df, out_dir, partitioning = "year")
 
-# 4. Verify - open it lazily like any other register
-open_dataset(parq_path) %>% glimpse()
+# 4. Give the RAM back to the other users
+rm(df)
+gc()
 ```
 
-This writes one flat file with no `year=` subfolders, so `read_register()`
-cannot see it (see [below](#when-read-register-fails)). Open it with
-`open_dataset(parq_path)`, as in the last lines of the code above, or with
-fastreg's `read_parquet_dataset(parq_path)`. Steps 3 and 4 on this page do not
-apply to a register converted this way.
+Here `year` is the year of the date you chose, not the year in DST's file
+name, which is what fastreg uses. For a register that DST delivers as one file
+per year, fastreg is the simpler tool.
+
+**Already saved a register as one large parquet file?** You do not have to read
+the SAS file again. Arrow can split the parquet file into one folder per year
+without loading it into R. This has been tested on synthetic data, not yet on a
+full-size register on DST:
+
+```r {.dst-only}
+library(arrow) # open_dataset(), write_dataset()
+library(dplyr) # %>%, mutate()
+library(lubridate) # year()
+
+open_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/my_register.parquet") %>%
+  mutate(year = year(eksd)) %>% # EDIT: the register's own date column
+  write_dataset(
+    "E:/workdata/[projectnumber]/[your-parquet-folder]/my_register/",
+    partitioning = "year"
+  )
+```
+
+If you keep the single file instead, open it with
+`open_dataset("path/to/my_register.parquet")` and filter on a date column,
+since there is no `year` column.
 
 ::: {.callout-tip}
-**Read only what you need.** Even before converting you can save RAM by limiting what is read in:
+**Read only what you need.** You can save RAM by reading fewer columns or rows
+from the SAS file:
 
-- `read_sas()` (`haven`) takes `col_select = c(pnr, alder, civst)` (pick columns), `n_max = 10000` (first rows only - good for testing) and `skip =`.
-- `heaven::importSAS()` (pre-installed on DST) is even more efficient for large files and can filter on values - e.g. `keep = c("pnr","atc")`, `where = "..."` (filter rows) or `obs = 1000`.
-
-You can also convert to Parquet (or `.dta`) in **StatTransfer**, available on every server in the shared environment.
+- `read_sas()` (`haven`) takes `col_select = c(pnr, eksd, atc)` (pick columns),
+  `n_max = 10000` (first rows only - good for testing) and `skip =`.
+- `heaven::importSAS()` (heaven is installed on DST) lets SAS itself pick the
+  columns (`keep = c("pnr", "atc")`) and rows (`where =`, written in SAS's own
+  syntax) before the data reach R, so only your selection uses R's memory. It
+  runs a SAS program in the background, so it only works where SAS is
+  installed.
 :::
 
-</details>
+### Other tools {#other-converters}
+
+- **[parquetize](https://ddotta.github.io/parquetize/)** (an R package on
+  CRAN): `table_to_parquet()` reads a SAS file in chunks, like fastreg (set
+  `max_rows =` or `max_memory =`), and writes the chunks as several parquet
+  files in one folder. It does not make year folders when it reads in chunks,
+  so you read the result with `open_dataset("path/to/folder")`.
+- **StatTransfer**, a program on every server in the shared environment,
+  converts between file formats from a menu, and parquet is one of the formats
+  it writes ([its list of formats](https://stattransfer.com/overview/formats/)).
+  You read the result with `open_dataset()`.
 
 ## When `read_register()` cannot find the register {#when-read-register-fails}
 
