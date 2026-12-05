@@ -29,7 +29,7 @@ person's own index date.
   | The date of death             | [DOD](register-reference.qmd#dod) (Døde i Danmark, the register of deaths)       | [`doddato`](register-reference.qmd#var-dod-doddato)                                                              |
   | The date of an emigration     | [VNDS](register-reference.qmd#vnds) (the migration register)                     | [`haend_dato`](register-reference.qmd#var-vnds-haend_dato) on the rows where `indud_kode` is `"U"`               |
   | The date of an immigration    | VNDS                                                                             | `haend_dato` on the rows where `indud_kode` is `"I"`                                                             |
-  | The cause of death            | the cause-of-death registers, three of them, one per period                      | not on this page: which register covers which years is in [Four death registers](dst-pitfalls.qmd#death-registers), their columns in [Registers and variables](register-reference.qmd#dodsaars) |
+  | The cause of death            | the cause-of-death registers, three of them, one per period                      | [The underlying cause of death](#cause-of-death) below |
 
 Two things to know before you start:
 
@@ -171,7 +171,104 @@ calculated, and two consequences come with it (a death after emigration does
 not count, and a death on the index date gives no follow-up time): see [Death
 as the outcome?](joins.qmd#death-as-outcome) on Join extracts and define
 follow-up. Death from a specific cause needs the cause-of-death registers as
-well. This page does not cover them.
+well, see [the underlying cause of death](#cause-of-death) below.
+
+## The underlying cause of death {#cause-of-death}
+
+The underlying cause is the one disease or injury that started the chain of
+events leading to death. It is split across three registers, one per period
+([Four death registers](dst-pitfalls.qmd#death-registers)), and each names the
+date and the cause in its own way:
+
+  | Register       | Years      | Date of death | Underlying cause               |
+  | -------------- | ---------- | ------------- | ------------------------------ |
+  | `dodsaars`     | 1970-2001  | `d_dodsdto`   | `c_dod1`                       |
+  | `dodsaasg`     | 2002-2022  | `d_dodsdato`  | `c_dodtilgrundl_acme`          |
+  | `dodsaarsager` | 2022 on    | `doedsdato`   | `doedsaarsag_tilgrundliggende` |
+
+The column names are from DST's variable lists for
+[DODSAARS](https://www.dst.dk/extranet/ForskningVariabellister/DODSAARS%20-%20D%C3%B8ds%C3%A5rssagsregistret.html),
+[DODSAASG](https://www.dst.dk/extranet/ForskningVariabellister/DODSAASG%20-%20D%C3%B8ds%C3%A5rsagsregister.html)
+and
+[DODSAARSAGER](https://www.dst.dk/extranet/ForskningVariabellister/DODSAARSAGER%20-%20D%C3%B8ds%C3%A5rsagsregister.html),
+read in December 2026. DST labels `c_dodtilgrundl_acme` "Tilgrundliggende
+dødsårsag ifølge ACME" (underlying cause of death according to ACME, the
+coding software) and gives no label for the other two. That `c_dod1` holds the
+underlying cause before 2002 is from Sundhedsdatastyrelsen's documentation of
+the register: `c_dodtilgrundl_acme` "svarer til variablen c_dod1 i datasættet
+t_dodsaarsag_1 (1970-2001)" (corresponds to the variable c_dod1 in the
+1970-2001 table) ([eSundhed, the cause of death
+register](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=17)).
+For `doedsaarsag_tilgrundliggende` only the name says so (*tilgrundliggende*
+means underlying).
+
+Order only the registers your study period needs, and drop the lines for the
+ones you do not have.
+
+```r
+library(fastreg) # read_register()
+library(dplyr)   # semi_join(), select(), collect(), bind_rows(), distinct()
+library(tibble)  # tibble()
+
+# Underlying cause of death for the cohort -----------------------------------
+cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort, saved on Comparison cohort
+  select(pnr)                                    # all this block needs from it
+
+# The same three steps for each register: keep the cohort, give the date and
+# the cause the same names, fetch into R.
+cause_1970 <- read_register("dodsaars") %>%      # 1970-2001
+  rename_with(tolower) %>%
+  semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%
+  select(pnr, death_date = d_dodsdto, cause = c_dod1) %>%
+  collect()
+
+cause_2002 <- read_register("dodsaasg") %>%      # 2002-2022
+  rename_with(tolower) %>%
+  semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%
+  select(pnr, death_date = d_dodsdato, cause = c_dodtilgrundl_acme) %>%
+  collect()
+
+cause_2022 <- read_register("dodsaarsager") %>%  # 2022 onwards
+  rename_with(tolower) %>%
+  semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%
+  select(pnr, death_date = doedsdato, cause = doedsaarsag_tilgrundliggende) %>%
+  collect()
+
+causes <- bind_rows(
+  "dodsaars"     = cause_1970,
+  "dodsaasg"     = cause_2002,
+  "dodsaarsager" = cause_2022,
+  .id = "register"                               # which register each row came from
+) %>%
+  mutate(death_date = as.Date(death_date))       # one date type for all three
+
+# A person in more than one register: the two last overlap in 2022. Look at
+# them before you choose which row to keep.
+causes %>% count(pnr) %>% filter(n > 1) %>% nrow()
+
+cause_of_death <- causes %>%
+  arrange(pnr, death_date) %>%
+  distinct(pnr, .keep_all = TRUE)                # one row per person
+
+saveRDS(cause_of_death, "path/to/extract_cause_of_death.rds")
+```
+
+Before you use the codes:
+
+- **Look at the codes in your own delivery.** Causes of death are coded in
+  ICD-10 from 1994 and in an older revision before that, so the code system
+  changes inside `dodsaars` ([Helweg-Larsen
+  2011](https://doi.org/10.1177/1403494811399958)). Check too whether your
+  codes carry the letter `D` in front, as LPR's do ([only the patient
+  registers have the D-prefix](understand-lpr.qmd#d-prefix-not-everywhere)),
+  before you match them:
+  `cause_of_death %>% count(register, first_letter = substr(cause, 1, 1))`.
+- **A death in `dod` with no cause.** Count the people with a `death_date` in
+  `extract_death.rds` but no row in `extract_cause_of_death.rds`. Some are
+  deaths after the last year your cause registers reach.
+- **Cause-specific death as the outcome.** The event is a death whose
+  underlying cause is in your code list, and a death from another cause is a
+  competing event ([Competing risks](time-to-event.qmd#competing-risks)).
 
 ## Check before you rely on the dates {#checks}
 
