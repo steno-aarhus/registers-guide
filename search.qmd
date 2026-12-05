@@ -72,6 +72,12 @@ variable](find-a-variable.qmd) searches every column in every register.
   var SYNONYM = 0.6;
   // The whole query found word for word, as with a pasted error message.
   var PHRASE_HEADING = 20, PHRASE_BODY = 12;
+  // A heading, or the title of a page, that is nothing but the searched term
+  // ("Index date", "Outcomes") marks the place that is about that term, so
+  // it comes before sections that only use the term. A synonym of the term
+  // counts for less, as everywhere else. A plural search ("outcomes") also
+  // finds a singular heading, not the other way round.
+  var HEADING_IS_TERM = 20;
   // Headings of sections that only point to other pages (see search()).
   var SIGNPOST = /^(\d+ )?(see also|next steps?)\b/;
 
@@ -90,13 +96,19 @@ variable](find-a-variable.qmd) searches every column in every register.
   // "til" are everywhere. "find" and "get" are here because every search is
   // about finding something.
   var STOP = norm("a about am an and are as at be been but by can did do does " +
-    "find for from get has have how i if in into is it its me my need not of on " +
-    "or people person should someone that the their then there they this to " +
+    "find for from get has have how i if in into is it its me my need needed needs not of on " +
+    "or people person should someone tell tells that the their then there they this to " +
     "use want was were what when where which who why will with would you your " +
-    "af alle at blev bliver brug bruge da de den der det dette du eller en er et " +
-    "finde finder for forbrug fra få gør har hvad hvem hvis hvor hvordan hvorfor hvornår " +
-    "hvilke hvilken i ikke jeg kan man med mig min mine og om på selv skal som " +
-    "til ved vi").split(" ");
+    "af alle at betyder blev blevet bliver brug bruge da de den der det dette du eller en er et " +
+    "finde finder for forbrug fra få fået gør har hvad hvem hvis hvor hvordan hvorfor hvornår " +
+    "hvilke hvilken hvilket i ikke jeg kan man med mig min mine mit og om på selv skal som står " +
+    "til ud ved vi personen personens personer").split(" ");
+  // Words that are padding in a question ("how do I know if a patient has
+  // died", "how to define index date") but the subject in other searches
+  // ("patient type", "case definition"). They count where a section has
+  // them, but a section is not marked down for lacking them (see search()).
+  var WEAK = norm("patient patients define defined defines defining definition " +
+    "patienten patienter definere definerer").split(" ");
 
   var q = document.getElementById("gs-q"),
       out = document.getElementById("gs-results"),
@@ -152,8 +164,10 @@ variable](find-a-variable.qmd) searches every column in every register.
     // must be shared and the shorter ending is at most two. Before, three
     // shared letters and six left on both sides were enough, so "indkomst"
     // matched "indvandr" and "results" matched "resident", and a search for
-    // income also looked for immigration.
-    return n >= 4 && less <= 2 && more <= 6;
+    // income also looked for immigration. The shared start must also be
+    // longer than either ending. Without that, "register" matched "region",
+    // "exposure" matched "export" and "output" matched "outpatient".
+    return n >= 4 && less <= 2 && more <= 6 && more < n;
   }
 
   // How a term is looked for in a section: at the start of a word. Plain
@@ -185,8 +199,12 @@ variable](find-a-variable.qmd) searches every column in every register.
       // Plural "s" off, so "deaths" looks for "death". The search is for the
       // start of a word, so "death" still finds "deaths" in the text.
       var look = (w.length >= 5 && /[^s]s$/.test(w)) ? w.slice(0, -1) : w;
-      return { word: w, typed: [look], synonyms: [] };
+      return { word: w, typed: [look], synonyms: [], weak: WEAK.indexOf(w) !== -1 };
     });
+    // A query of nothing but weak words ("definition") is about those words.
+    if (concepts.every(function (c) { return c.weak; })) {
+      concepts.forEach(function (c) { c.weak = false; });
+    }
     var via = [];
 
     function attach(concept, group, term) {
@@ -299,6 +317,23 @@ variable](find-a-variable.qmd) searches every column in every register.
     // happens to contain those two words in a row above the page on medication.
     var meaning = e.words.filter(function (w) { return STOP.indexOf(w) === -1 && w.length > 1; });
     var phrase = meaning.length > 1 ? finder(e.words.join(" ")) : null;
+    // What the query as a whole can be called, to compare with whole headings
+    // further down: its words that carry meaning ("how to define index date"
+    // is "index date"), and for a query of one such word also the synonyms
+    // of that word ("indeksdato" brings "index date"). It only applies when
+    // the search is the term alone or asks what the term means. "Mortality as
+    // an outcome" is not a search for what an outcome is, and "which analysis
+    // should I use" is not a search for the page called Analysis.
+    var strong = e.concepts.filter(function (c) { return !c.weak; });
+    var asksMeaning = /^(what is|what are|whats|hvad er|hvad betyder)\b|\b(define|defined|defines|defining|definition|definere|definerer|defineres|betyder|meaning)\b/
+      .test(e.words.join(" "));
+    var isTerm = meaning.length === e.words.length || asksMeaning;
+    var named = isTerm ? [strong.map(function (c) { return c.word; }).join(" ")] : [];
+    var namedBySynonym = [];
+    if (isTerm && strong.length === 1) {
+      named = named.concat(strong[0].typed);
+      namedBySynonym = strong[0].synonyms;
+    }
 
     var hits = [];
     SECTIONS.forEach(function (sec) {
@@ -320,17 +355,20 @@ variable](find-a-variable.qmd) searches every column in every register.
         // A concept counts by its best term, plus a little for each further
         // synonym found. Adding them all up let a concept with twelve
         // synonyms outweigh a typed word that has none.
-        if (best > 0) { covered++; total += best + 0.25 * rest; }
+        if (best > 0) { total += best + 0.25 * rest; if (!c.weak) covered++; }
       });
-      if (!total) return;
+      if (!covered) return;  // nothing found, or only weak words
       // A section that covers every typed concept comes before one that
       // covers half of them, however often it repeats that half.
-      var share = covered / e.concepts.length;
+      // Weak words are left out of this count (see WEAK).
+      var share = covered / strong.length;
       total *= share * share;
       if (phrase) {
         if (times(phrase, sec.head)) total += PHRASE_HEADING;
         else if (times(phrase, sec.body)) total += PHRASE_BODY;
       }
+      if (named.indexOf(sec.name) !== -1) total += HEADING_IS_TERM;
+      else if (namedBySynonym.indexOf(sec.name) !== -1) total += HEADING_IS_TERM * SYNONYM;
       // "See also" and "Next steps" sections are lists of other pages. They
       // mention every subject in a few words, so without this they came
       // first for searches such as "export results", ahead of the page they
@@ -461,6 +499,9 @@ variable](find-a-variable.qmd) searches every column in every register.
         var sec = {
           page: s.page, anchor: s.anchor, heading: s.heading, titleText: s.title, text: s.text,
           head: norm(s.heading + " " + s.anchor), title: norm(s.title),
+          // The heading alone, or for the top of a page its title: what
+          // HEADING_IS_TERM compares with.
+          name: norm(s.heading || s.title),
           body: norm(s.text), code: norm(s.code)
         };
         sec.all = sec.head + " " + sec.title + " " + sec.body + " " + sec.code;
