@@ -524,23 +524,35 @@ row per person and the columns `pnr`, `index_date`, `exposed`, `sex` and
 `foed_dag`. With a comparison group, that file is saved at the end of
 [Comparison cohort](comparison-cohort.qmd). Without one, you save it yourself:
 
-1. Run [Step 1 on Comparison
-   cohort](comparison-cohort.qmd#step-1---prepare-the-exposed-for-matching) on
-   your `exposed` table. It attaches sex and date of birth from BEF and applies
-   the inclusion criteria that depend on the index date (age, and residence in
-   Denmark on that date). Nothing in that step needs a comparison group.
-2. Keep the columns the later pages read, and save:
-
 ```r
 # No comparison group: save the cohort file the later pages read ---------------
-# exposed = the table from Step 1 on Comparison cohort (one row per person)
+library(dplyr) # semi_join, collect, mutate, select, left_join
+
+# Sex and date of birth for the exposed. bef is the lazy table from Step 1
+# (pnr, foed_dag, koen), so only the exposed are fetched.
+demographics <- bef %>%
+  semi_join(exposed %>% select(pnr), by = "pnr", copy = TRUE) %>%
+  collect() %>%
+  mutate(
+    foed_dag = as.Date(foed_dag),                        # a real date, so age can be computed later
+    sex      = if_else(koen == 1L, "Male", "Female")     # the sex code (1/2) as readable text
+  ) %>%
+  select(pnr, foed_dag, sex)
+
 cohort <- exposed %>%
-  select(pnr, index_date, exposed, sex, foed_dag)
+  select(pnr, index_date, exposed) %>%
+  left_join(demographics, by = "pnr")
 
 stopifnot(n_distinct(cohort$pnr) == nrow(cohort)) # check: one row per person
 
 saveRDS(cohort, "path/to/full_cohort.rds")
 ```
+
+Inclusion criteria that depend on the index date (age, and residence in Denmark
+on that date) are not applied by the code on this page. If your study has them,
+apply them to `exposed` before you save: the code is [Step 1 on Comparison
+cohort](comparison-cohort.qmd#step-1---prepare-the-exposed-for-matching), and
+nothing in that step needs a comparison group.
 
 ## Further information
 
