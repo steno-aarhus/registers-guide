@@ -9,11 +9,12 @@
 | **`pnr`** | character | join key | Personal identifier |
 | [`indud_kode`](#var-vnds_hist-indud_kode) | character | code | Immigration or emigration |
 | `haend_dato` | date | date | Date of the migration event |
-| `indud_land` | character | code | Country migrated from or to |
+| [`indud_land`](#var-vnds_hist-indud_land) | character | code | Country migrated from or to |
 
 **Worth knowing about the columns above:**
 
 - []{#var-vnds_hist-indud_kode}**`indud_kode`:** [Codes: [Indud_kode (migration direction)](#cs-vnds_hist-indud_kode).]{.col-codes}
+- []{#var-vnds_hist-indud_land}**`indud_land`:** DST publishes no value set for this column, only its label. The tables from 2005, `vnds_ind` and `vnds_ud`, hold the same information as DST's four-digit CPR country codes ([Lande i personstatistik](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/lande-psd)): check on your own delivery that this column uses them too.
 
 <details>
 <summary>All other columns (2)</summary>
