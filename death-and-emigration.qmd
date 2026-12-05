@@ -1,0 +1,225 @@
+---
+title: "Death and emigration"
+subtitle: "The date of death from DOD (the register of deaths) and the first emigration after index from VNDS (the migration register), to end follow-up or with death as the outcome"
+date: last-modified
+pagetitle: "Death and emigration dates from DOD and VNDS"
+description: "Extract the date of death (DOD) and the first emigration after index (VNDS) for your cohort in R, to end follow-up in a register study or to use death as the outcome."
+---
+
+Use this page to extract the two dates on which a person leaves the Danish
+registers: the date of death and the date of emigration. After either date you
+cannot know what happened to the person, so follow-up has to end there. Ending
+follow-up at such a date is called censoring. You finish with two small `.rds`
+files (R's own file format), one per date, that [Join extracts and define
+follow-up](joins.qmd#death-emigration) joins onto the cohort.
+
+**Before this page:** `path/to/full_cohort.rds`, your cohort with `pnr` and
+`index_date` ([Comparison cohort](comparison-cohort.qmd)).
+
+Looking for who was resident in Denmark on the index date? That is not decided
+on this page. The rule is in [Define the source
+population](build-study-population.qmd#step-1), and when each person has their
+own index date it is applied on [Comparison cohort](comparison-cohort.qmd).
+
+## Which register holds what {#which-register}
+
+  | You need                      | Register                                                                         | Column                                                                                                           |
+  | ----------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+  | The date of death             | [DOD](register-reference.qmd#dod) (Døde i Danmark, the register of deaths)       | [`doddato`](register-reference.qmd#var-dod-doddato)                                                              |
+  | The date of an emigration     | [VNDS](register-reference.qmd#vnds) (the migration register)                     | [`haend_dato`](register-reference.qmd#var-vnds-haend_dato) on the rows where `indud_kode` is `"U"`               |
+  | The date of an immigration    | VNDS                                                                             | `haend_dato` on the rows where `indud_kode` is `"I"`                                                             |
+  | The cause of death            | the cause-of-death registers, three of them, one per period                      | not on this page: see [Four death registers](dst-pitfalls.qmd#death-registers)                                   |
+
+Two things to know before you start:
+
+- **The date of death is in DOD, not in `dodsaars`.** `dodsaars` is the one
+  whose name looks like "the death register", but it holds causes of death and
+  stopped in 2001. [Four death registers](dst-pitfalls.qmd#death-registers) has
+  the table and the checks to run on your own delivery.
+- **VNDS was closed in February 2026 and replaced by three registers.** A
+  delivery made before that has only VNDS, and the code below reads it. If your
+  project has the new ones, see [If your project has the registers that replaced
+  VNDS](#vnds-split).
+
+## Date of death (DOD) {#date-of-death}
+
+DOD has one row per person who has died. `read_register()` requires fastreg set
+up with the path to your registers ([Point fastreg at your
+registers](parquet-and-fastreg.qmd#fastreg-paths)). If they are still SAS (a
+statistics program) files, convert them first ([Convert SAS files to
+Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)).
+
+```r
+library(fastreg) # read_register()
+library(dplyr) # %>%, semi_join(), select(), collect(), left_join()
+library(tibble) # tibble()
+
+# Date of death (DOD) for the cohort -------------------------------------------
+cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort, saved on Comparison cohort
+  select(pnr, index_date)                        # all this page needs from it
+
+death <- read_register("dod") %>% # without fastreg: open_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/dod/")
+  rename_with(tolower) %>%               # standardise column names
+  semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%   # only the cohort's pnr's
+  select(pnr, death_date = doddato) %>%   # rename doddato to death_date
+  collect()                              # fetch into R
+
+stopifnot(!anyDuplicated(death$pnr))   # one row per person, or the join onto the cohort adds rows
+
+saveRDS(death, "path/to/extract_death.rds") # read again in Join extracts and define follow-up
+```
+
+The file holds only the people who have died. When it is joined onto the cohort
+with `left_join()`, everyone else gets `death_date = NA`, and `NA` means alive
+as far as your delivery reaches.
+
+## Emigration date (VNDS) {#emigration}
+
+Emigration ends follow-up just as death does: the person leaves the study on
+the day they emigrate. VNDS has one row per migration event, so one person can
+have several. Take the first exit **after the index date**, not simply the first
+ever: a person may have left and come back, and an exit *before* index censors
+nothing.
+
+Count the event codes in your own VNDS before you filter on them, see [Check
+before you rely on the dates](#checks). The code continues from the block under
+[Date of death (DOD)](#date-of-death): run its `library()` lines and the lines
+that read `cohort` first.
+
+```r
+# Emigration date (VNDS) for the cohort ----------------------------------------
+# All emigrations for the cohort's persons:
+vnds <- read_register("vnds") %>%              # without fastreg: open_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/vnds/")
+  rename_with(tolower) %>%                       # standardise column names
+  semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%   # only the cohort's pnr's
+  filter(indud_kode == "U") %>%                  # "U" = udvandring/emigration (VNDS holds both in- and out-migration)
+  select(pnr, haend_dato) %>%                    # the person and the date of the exit
+  collect()                                      # fetch into R
+
+# The first exit after each index date:
+emigration <- cohort %>%                         # the cohort has pnr + index_date
+  distinct(pnr, index_date) %>%                  # one row per person and index date
+  left_join(vnds, by = "pnr", relationship = "many-to-many") %>% # several index dates x several exits per person is expected here
+  filter(haend_dato > index_date) %>%            # only exits AFTER index - those are the ones that censor
+  group_by(pnr, index_date) %>%                  # per person AND index date: the answer depends on the index date
+  arrange(haend_dato) %>%                        # oldest date first
+  slice(1) %>%                                   # first exit after that index date
+  ungroup() %>%                                  # release grouping
+  select(pnr, index_date, emigration_date = haend_dato) # rename haend_dato to emigration_date
+
+saveRDS(emigration, "path/to/extract_emigration.rds") # read again in Join extracts and define follow-up
+```
+
+The date of death is one date per person, so `extract_death.rds` is keyed on
+`pnr` alone. The emigration date depends on the index date, so
+`extract_emigration.rds` is keyed on `pnr` **and** `index_date`: a person who was
+drawn as a comparison person on two different dates then gets the right exit for
+each of them.
+
+A person with no row in `extract_emigration.rds` has no emigration after the
+index date in your VNDS. That is the normal case, not missing data: VNDS holds
+only events, so a person born in Denmark who never left has no rows in it at
+all. It is not proof that the person stayed, see [Check before you rely on the
+dates](#checks).
+
+### If your project has the registers that replaced VNDS {#vnds-split}
+
+DST (Statistics Denmark) closed VNDS in February 2026 and split it into
+`vnds_ind` (immigrations from 2005), `vnds_ud` (emigrations from 2005) and
+`vnds_hist` (both directions, 1973 to 2004). [VNDS in Registers and
+variables](register-reference.qmd#vnds) explains why. If your project has the
+new registers, build the table of emigrations from `vnds_hist` and `vnds_ud`,
+and do not mix them with the old `vnds`: the same migration would be counted
+twice.
+
+```r
+# Emigrations from the two registers that replaced VNDS for exits --------------
+exits_to_2004 <- read_register("vnds_hist") %>%   # 1973-2004, same columns as the old VNDS
+  rename_with(tolower) %>%                        # standardise column names
+  semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%   # only the cohort's pnr's
+  filter(indud_kode == "U") %>%                   # emigrations only
+  select(pnr, haend_dato) %>%                     # the person and the date of the exit
+  collect()                                       # fetch into R
+
+exits_from_2005 <- read_register("vnds_ud") %>%   # 2005 on: every row is an emigration, so there is no indud_kode
+  rename_with(tolower) %>%                        # standardise column names
+  semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%   # only the cohort's pnr's
+  select(pnr, haend_dato) %>%                     # the person and the date of the exit
+  collect()                                       # fetch into R
+
+vnds <- bind_rows(exits_to_2004, exits_from_2005) # stack the two periods: same two columns as vnds above
+# Then run the code above from `emigration <- cohort %>%` unchanged.
+```
+
+The column names here are from DST's variable lists for the two registers. Run
+`colnames()` on your own files before you rely on them.
+
+## Death as the outcome {#death-as-outcome}
+
+The date of death has one of three roles in a study, and the role decides what
+you do with it:
+
+- **Censoring:** death ends follow-up for another outcome. This is what [Calculate
+  follow-up time and event variable](joins.qmd#follow-up-time) does.
+- **Competing event:** death prevents the outcome from ever happening, and you
+  want that handled in the analysis. See the status with three values in
+  [Calculate follow-up time and event variable](joins.qmd#follow-up-time) and
+  [Competing risks](time-to-event.qmd#competing-risks).
+- **The outcome:** you study death from any cause (all-cause mortality). Then
+  the death date is the event date, and there is no other outcome to join on.
+
+For the third role the change is one line, made where follow-up time is
+calculated: see [Death as the outcome?](joins.qmd#death-as-outcome) on Join
+extracts and define follow-up. Follow-up then ends at death, emigration or the
+end of the study, whichever comes first. Two things follow from that:
+
+- **A death after emigration does not count.** It lies after the date
+  follow-up ended, so the person is censored at emigration.
+- **A death on the index date is dropped.** It gives no follow-up time, and the
+  rows with no follow-up time are removed. When the index date is an acute event
+  (an admission, an operation), a death on the same day is a real outcome. Count
+  those rows before they are removed, and write down in your methods how you
+  handle them.
+
+Death from a specific cause needs the cause-of-death registers as well. This
+page does not cover them.
+
+## Check before you rely on the dates {#checks}
+
+- **Does DOD reach as far as your study?** Your project received the years it
+  ordered. If your study ends later than the last death in your DOD, people who
+  died after that look alive. The check is one line, in [Four death
+  registers](dst-pitfalls.qmd#death-registers).
+- **Does your migration register reach as far as your study?** The same holds
+  for emigrations, and the old VNDS is closed, so it no longer grows. If your
+  study ends later than the last `haend_dato` in your delivery, people who
+  emigrated after that look resident. Look at `summarise(max(haend_dato))` on
+  your own VNDS.
+- **Are the event codes `"I"` and `"U"` in your VNDS?** Count them with
+  `count(indud_kode)` before you filter. This and five more checks on migration
+  data, among them people who leave the population without an emigration
+  event, are in [Use BEF and VNDS
+  together](build-study-population.qmd#use-bef-and-vnds-together) (BEF is the
+  population register).
+- **Does anyone die on or before their index date?** A death before index points
+  to a problem in the cohort. A death on the index date gives no follow-up time.
+  Both are removed with the rows that have [zero or negative
+  follow-up](joins.qmd#follow-up-time), so count them first.
+
+## Next step
+
+When you have the other extracts your study needs ([Extract
+variables](extract-variables.qmd)), join them all onto the cohort and calculate
+follow-up time:
+
+→ [Join extracts and define follow-up](joins.qmd)
+
+## See also
+
+- [Outcomes](outcomes.qmd): the first outcome event after index
+- [Build your study population](build-study-population.qmd#step-1): residence
+  on the index date, from BEF and VNDS
+- [Immigrants and descendants](immigrants-and-descendants.qmd): immigration
+  date and country of origin
+- [DOD](register-reference.qmd#dod) and [VNDS](register-reference.qmd#vnds) in
+  Registers and variables: all columns

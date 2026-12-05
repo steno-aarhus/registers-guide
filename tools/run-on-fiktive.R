@@ -288,6 +288,7 @@ RUN_FIRST <- c(
   "extract-from-lpr.qmd",        # all_dx.rds, extract_hip_fracture.rds
   "comparison-cohort.qmd",       # the real full_cohort.rds, read by most pages
   "outcomes.qmd",                # extract_hip_fracture.rds
+  "death-and-emigration.qmd",    # extract_death.rds, extract_emigration.rds
   "socioeconomic-variables.qmd", # extract_ses.rds
   "joins.qmd"                    # analysis.rds, read by the analysis pages
 )

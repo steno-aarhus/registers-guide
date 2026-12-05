@@ -2,7 +2,7 @@
 
 **Source:** [VNDS_UD in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/VNDS_UD%20-%20Udvandringer.html)
 
-**More in this guide:** [Immigrants and descendants: migration type and arrival](immigrants-and-descendants.qmd#migration).
+**More in this guide:** [Death and emigration: emigration dates from the registers that replaced VNDS](death-and-emigration.qmd#vnds-split); [Immigrants and descendants: migration type and arrival](immigrants-and-descendants.qmd#migration).
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
