@@ -199,9 +199,13 @@ describe only what a column holds today, and a consumer reading the early years
 would get codes that match nothing.
 
 **`values_from`** says where a consumer gets the real codes for a system that is
-not enumerated here. `kind` is `csv`, `package` or `none`, and `none` is a real
-answer: it tells a generator to stop rather than to invent. Where the values
-come from a package, `dataset` and `filter` narrow it to the right branch.
+not enumerated here. `kind` is `csv`, `fixed_width`, `package` or `none`, and `none` is a
+real answer: it tells a generator to stop rather than to invent. Where the values
+come from a package, `dataset` and `filter` narrow it to the right branch. A
+`fixed_width` file (Sundhedsdatastyrelsen's ICD-8 list) gives each field as
+1-based, inclusive `start` and `end` positions: `code` always, and `label`,
+`valid_from` and `valid_to` where the file has them. With validity dates, a
+consumer draws only the codes valid on the date it is generating.
 
 ## Code sets
 

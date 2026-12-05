@@ -61,7 +61,7 @@ ALLOWED_GRAIN <- c("person", "person_reference_date", "event_from_person",
 # Where a consumer gets the real codes for a system we deliberately do not list.
 # "none" is a legitimate answer and is better than silence: it tells a generator
 # to stop rather than to invent.
-ALLOWED_VALUES_FROM <- c("csv", "package", "none")
+ALLOWED_VALUES_FROM <- c("csv", "fixed_width", "package", "none")
 
 # Coverage granularity: a whole year, a month, or a quarter. YAML parses an
 # unquoted 1995-12 as a string, so all three arrive as character except a bare
@@ -344,6 +344,11 @@ validate_schema <- function(schema = load_schema()) {
             paste(ALLOWED_VALUES_FROM, collapse = "/"))
       } else if (identical(k, "csv") && is.null(cs$values_from$url)) {
         add(cw, ": values_from.kind is 'csv' but there is no `url`")
+      } else if (identical(k, "fixed_width") &&
+                 (is.null(cs$values_from$url) || is.null(cs$values_from$code$start) ||
+                  is.null(cs$values_from$code$end))) {
+        # A fixed-width file without positions cannot be read at all.
+        add(cw, ": values_from.kind is 'fixed_width' but `url` or `code` start/end is missing")
       } else if (identical(k, "package") && !length(cs$values_from$candidates)) {
         add(cw, ": values_from.kind is 'package' but there are no `candidates`")
       }
