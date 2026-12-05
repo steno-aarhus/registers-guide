@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="dcterms.date" content="2026-12-05">
-<meta name="description" content="Incidence rate ratios (IRR) with Poisson regression and person-time in R: when to choose it over Cox, the offset, overdispersion, and rates by age and period.">
+<meta name="description" content="Crude incidence rates with exact confidence intervals and incidence rate ratios (IRR) with Poisson regression in R: when to choose it over Cox, the offset, overdispersion, and rates by age and period.">
 
 <title>Rates and rate ratios (Poisson) – Register Guide</title>
 <style>
@@ -119,7 +119,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <meta property="og:title" content="Rates and rate ratios (Poisson) – Register Guide">
-<meta property="og:description" content="Incidence rate ratios (IRR) with Poisson regression and person-time in R: when to choose it over Cox, the offset, overdispersion, and rates by age and period.">
+<meta property="og:description" content="Crude incidence rates with exact confidence intervals and incidence rate ratios (IRR) with Poisson regression in R: when to choose it over Cox, the offset, overdispersion, and rates by age and period.">
 <meta property="og:site_name" content="Register Guide">
 </head>
 
@@ -614,6 +614,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#when-do-you-choose-poisson" id="toc-when-do-you-choose-poisson" class="nav-link active" data-scroll-target="#when-do-you-choose-poisson">Poisson, Cox or logistic regression: which to choose</a></li>
   <li><a href="#starting-point" id="toc-starting-point" class="nav-link" data-scroll-target="#starting-point">Starting point</a></li>
+  <li><a href="#crude-rate" id="toc-crude-rate" class="nav-link" data-scroll-target="#crude-rate">Crude incidence rate (per 1000 person-years)</a></li>
   <li><a href="#poisson-regression-rate-ratio-irr" id="toc-poisson-regression-rate-ratio-irr" class="nav-link" data-scroll-target="#poisson-regression-rate-ratio-irr">Poisson regression: rate ratio (IRR)</a></li>
   <li><a href="#assumptions" id="toc-assumptions" class="nav-link" data-scroll-target="#assumptions">Assumptions</a></li>
   <li><a href="#rates-over-time" id="toc-rates-over-time" class="nav-link" data-scroll-target="#rates-over-time">Rates that vary over time</a></li>
@@ -631,7 +632,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div>
   <div class="description">
-    Incidence rate ratios (IRR) with Poisson regression and person-time in R: when to choose it over Cox, the offset, overdispersion, and rates by age and period.
+    Crude incidence rates with exact confidence intervals and incidence rate ratios (IRR) with Poisson regression in R: when to choose it over Cox, the offset, overdispersion, and rates by age and period.
   </div>
 </div>
 
@@ -657,7 +658,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Use this page when you want an adjusted incidence rate ratio from your cohort: Poisson regression with person-time, when to choose it over Cox, its assumptions, and where to go when the rate changes with age or calendar time. You end with rate ratios ready for a results table.</p>
 <p><strong>Before this page:</strong> <code>path/to/analysis.rds</code>, with event status and follow-up time (<a href="./joins.html">Join extracts and define follow-up</a>).</p>
 <p>A <strong>rate</strong> is the number of events divided by the time people were at risk (<strong>person-time</strong>). An <strong>incidence rate ratio (IRR)</strong> compares the rate in two groups: if the rate is twice as high among the exposed, the IRR is 2. Rates fit register data well, because registers follow people over time and count events.</p>
-<p>In <a href="./descriptive-tables.html#crude-rate">Descriptive tables</a> you computed a crude rate per group. A Poisson regression gives an IRR that is adjusted for confounding (age, sex, other covariates), the same way logistic regression gives an adjusted odds ratio.</p>
+<p>The page starts with the crude rate per group (<a href="#crude-rate">below</a>). A Poisson regression then gives an IRR that is adjusted for confounding (age, sex, other covariates), the same way logistic regression gives an adjusted odds ratio.</p>
 <p><em>Paths and variable names in the examples are generic - replace them with your own.</em> <code>survival</code>, <code>gtsummary</code> and <code>MASS</code> must be installed in your R environment on DST (Statistics Denmark).</p>
 <section id="when-do-you-choose-poisson" class="level2">
 <h2 class="anchored" data-anchor-id="when-do-you-choose-poisson">Poisson, Cox or logistic regression: which to choose</h2>
@@ -680,26 +681,40 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="starting-point" class="level2">
 <h2 class="anchored" data-anchor-id="starting-point">Starting point</h2>
-<p>You need two things per person, exactly as for <a href="./descriptive-tables.html#crude-rate">the crude rate</a>: the <strong>number of events</strong> (<code>outcome</code>, here 0 or 1) and the <strong>person-time</strong> (<code>followup_years</code>, follow-up time in years). Both are built in <a href="./joins.html#follow-up-time">Calculate follow-up time, censoring date and event variable</a>.</p>
+<p>You need two things per person: the <strong>number of events</strong> (<code>outcome</code>, here 0 or 1) and the <strong>person-time</strong> (<code>followup_years</code>, follow-up time in years). Both are built in <a href="./joins.html#follow-up-time">Calculate follow-up time, censoring date and event variable</a>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># %&gt;% (pipe)</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gtsummary) <span class="co"># tbl_regression() for tidy output</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/analysis.rds"</span>) <span class="co"># analysis-ready dataset, one row per person (per person and index date if matched with replacement)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
+<section id="crude-rate" class="level2">
+<h2 class="anchored" data-anchor-id="crude-rate">Crude incidence rate (per 1000 person-years)</h2>
+<p>Register papers often report the crude incidence rate per exposure group alongside Table 1: the number of events divided by the total follow-up time (person-years), scaled to per 1000 person-years.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(exposure) <span class="sc">%&gt;%</span> <span class="co"># one line per exposure group</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">events =</span> <span class="fu">sum</span>(outcome), <span class="co"># number of outcomes in the group</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">person_years =</span> <span class="fu">sum</span>(followup_years), <span class="co"># total follow-up time (person-years)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">rate_per_1000 =</span> <span class="fu">sum</span>(outcome) <span class="sc">/</span> <span class="fu">sum</span>(followup_years) <span class="sc">*</span> <span class="dv">1000</span> <span class="co"># crude rate per 1000 person-years</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>For a 95% confidence interval around one group’s rate, put that group’s events and person-years into <code>poisson.test()</code> (base R, exact Poisson interval):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">poisson.test</span>(<span class="at">x =</span> <span class="dv">37</span>, <span class="at">T =</span> <span class="dv">4210</span>)<span class="sc">$</span>conf.int <span class="sc">*</span> <span class="dv">1000</span> <span class="co"># 37 events, 4210 person-years -&gt; CI per 1000 person-years</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This is a descriptive rate with no adjustment. The number of events is a cell like any other, so check it against the small-cell rule before export. To compare the groups with control for confounding, use the Poisson regression below for an adjusted rate ratio, or <a href="./time-to-event.html">Time-to-event</a>, where a Cox model gives a hazard ratio.</p>
+</section>
 <section id="poisson-regression-rate-ratio-irr" class="level2">
 <h2 class="anchored" data-anchor-id="poisson-regression-rate-ratio-irr">Poisson regression: rate ratio (IRR)</h2>
 <p>The model is a <code>glm</code> with <code>family = poisson</code>. The new part, compared with logistic regression, is the <strong>offset</strong>: it tells the model <strong>how long each person was at risk</strong>, so it models the <em>rate</em> (events per time) and not just the number of events.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">glm</span>(</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  outcome <span class="sc">~</span> exposure <span class="sc">+</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    age <span class="sc">+</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    sex <span class="sc">+</span> <span class="co"># outcome (event count) explained by exposure + covariates</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">offset</span>(<span class="fu">log</span>(followup_years)), <span class="co"># offset = person-time: turns counts into a RATE (needs followup_years &gt; 0, see Join extracts and define follow-up)</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> df,</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> poisson</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>) <span class="co"># family = poisson -&gt; rate model</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>model <span class="sc">%&gt;%</span> <span class="co"># send the model on to a table</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>(<span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="co"># exponentiate = TRUE -&gt; rate ratios (IRR)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">glm</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  outcome <span class="sc">~</span> exposure <span class="sc">+</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    age <span class="sc">+</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    sex <span class="sc">+</span> <span class="co"># outcome (event count) explained by exposure + covariates</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">offset</span>(<span class="fu">log</span>(followup_years)), <span class="co"># offset = person-time: turns counts into a RATE (needs followup_years &gt; 0, see Join extracts and define follow-up)</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> df,</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> poisson</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>) <span class="co"># family = poisson -&gt; rate model</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>model <span class="sc">%&gt;%</span> <span class="co"># send the model on to a table</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>(<span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="co"># exponentiate = TRUE -&gt; rate ratios (IRR)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li><code>family = poisson</code> makes it a rate model.</li>
 <li><code>offset(log(followup_years))</code> is the person-time. It must be <strong>logged</strong> (<code>log()</code>), because the Poisson model works on the log scale. Without the offset you model the number of events, not the rate - and that is almost never what you want. Zero follow-up gives <code>log(0) = -Inf</code>, which is why the <a href="./joins.html#follow-up-time">follow-up time recipe</a> drops people with no follow-up.</li>
@@ -731,17 +746,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 Check for overdispersion (and switch to negative binomial if needed)
 </summary>
 <p>Overdispersion means the events vary more than a pure Poisson distribution allows. The consequence is confidence intervals that are too narrow. It matters for <strong>aggregated counts</strong> (events and person-years per group) and <strong>recurrent events</strong>; with one 0/1 row per person, as above, there is nothing to check, and the model’s own standard errors hold. A Poisson model with log(time) as offset solves the same estimating equations as a survival model with a constant rate (<a href="https://doi.org/10.2307/2529982">Holford 1980</a>), and each person contributes independently to the likelihood. On aggregated data, check first, then two common fixes:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(MASS)                            <span class="co"># glm.nb(): negative binomial regression</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># df_agg: one row per group, outcome = number of events, followup_years = person-years</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>model_agg <span class="ot">&lt;-</span> <span class="fu">glm</span>(outcome <span class="sc">~</span> exposure <span class="sc">+</span> age <span class="sc">+</span> sex <span class="sc">+</span> <span class="fu">offset</span>(<span class="fu">log</span>(followup_years)),</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>                 <span class="at">data =</span> df_agg, <span class="at">family =</span> poisson)</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">residuals</span>(model_agg, <span class="at">type =</span> <span class="st">"pearson"</span>)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="fu">df.residual</span>(model_agg) <span class="co"># about 1 = fine; well above 1 = overdispersion</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Negative binomial: like Poisson, but with an extra parameter that allows overdispersion</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="fu">glm.nb</span>(outcome <span class="sc">~</span> exposure <span class="sc">+</span> age <span class="sc">+</span> sex <span class="sc">+</span> <span class="fu">offset</span>(<span class="fu">log</span>(followup_years)),</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>       <span class="at">data =</span> df_agg) <span class="sc">%&gt;%</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>(<span class="at">exponentiate =</span> <span class="cn">TRUE</span>)    <span class="co"># -&gt; IRR with confidence intervals that account for overdispersion</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(MASS)                            <span class="co"># glm.nb(): negative binomial regression</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># df_agg: one row per group, outcome = number of events, followup_years = person-years</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>model_agg <span class="ot">&lt;-</span> <span class="fu">glm</span>(outcome <span class="sc">~</span> exposure <span class="sc">+</span> age <span class="sc">+</span> sex <span class="sc">+</span> <span class="fu">offset</span>(<span class="fu">log</span>(followup_years)),</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>                 <span class="at">data =</span> df_agg, <span class="at">family =</span> poisson)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">residuals</span>(model_agg, <span class="at">type =</span> <span class="st">"pearson"</span>)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="fu">df.residual</span>(model_agg) <span class="co"># about 1 = fine; well above 1 = overdispersion</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Negative binomial: like Poisson, but with an extra parameter that allows overdispersion</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="fu">glm.nb</span>(outcome <span class="sc">~</span> exposure <span class="sc">+</span> age <span class="sc">+</span> sex <span class="sc">+</span> <span class="fu">offset</span>(<span class="fu">log</span>(followup_years)),</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>       <span class="at">data =</span> df_agg) <span class="sc">%&gt;%</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>(<span class="at">exponentiate =</span> <span class="cn">TRUE</span>)    <span class="co"># -&gt; IRR with confidence intervals that account for overdispersion</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Alternatively you can keep the Poisson model and use <code>family = quasipoisson</code>, which scales the standard errors up without changing the distribution. Both give wider, more honest confidence intervals than a pure Poisson when there is overdispersion.</p>
 </details>
 </section>
