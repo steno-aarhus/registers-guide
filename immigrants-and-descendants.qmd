@@ -189,46 +189,51 @@ stay can be calculated from the migration events or taken from
 
 ## Count the groups in your cohort {#count}
 
-Check by eye on your own data before you build on it. The sketch reads the most
-recent BEF snapshot up to the year before index, the same baseline year as the
+Check by eye on your own data before you build on it. The sketch reads the BEF
+status at the end of the year before index, the same baseline year as the
 [socioeconomic recipes](socioeconomic-variables.qmd), so the status is fixed
-before follow-up starts. It keeps unknown as its own category, as on the
+before follow-up starts. The status on that date is the snapshot with the
+latest `referencetid` on or before it, the guide's rule for any BEF status on a
+date ([DST pitfalls 5](dst-pitfalls.qmd#bef-row-at-date)). It keeps unknown as its own category, as on the
 [socioeconomic variables page](socioeconomic-variables.qmd#missing), and keeps
 people with no BEF row in that period apart from DST's own unknown.
 
 ```r
-library(dplyr) # select, collect, inner_join, filter, arrange, distinct, left_join, mutate, count
-library(lubridate) # year
+library(dplyr) # select, collect, inner_join, filter, group_by, slice_max, left_join, mutate, count
+library(lubridate) # year, make_date
 library(fastreg) # read_register
 
 # BEF, lazily; lower-case column names
 bef <- read_register("bef") %>%
   rename_with(tolower)
 
-# One row per cohort row: the newest BEF snapshot up to the year before index
-# (year_baseline, as in the socioeconomic recipes). If your BEF holds several
-# snapshots per year, keep the December one first, as under "Check your BEF"
-# on the socioeconomic variables page.
+# One row per cohort row: the BEF status on 31 December of the year before index
+# (the baseline year, as in the socioeconomic recipes) = the snapshot with the
+# latest referencetid on or before that date. Sort on referencetid, not year:
+# from 2008 one year holds four quarterly snapshots.
 origin <- bef %>%
-  select(pnr, year, ie_type, opr_land) %>%
+  select(pnr, referencetid, ie_type, opr_land) %>%
   # only the cohort's pnr, filtered in the database: BEF for the whole
   # population over many years is too large to collect
   semi_join(distinct(cohort, pnr), by = "pnr", copy = TRUE) %>%
   collect() %>%
   inner_join(
-    cohort %>% mutate(year_baseline = year(index_date) - 1) %>% select(row_id, pnr, year_baseline),
+    cohort %>%
+      mutate(baseline_date = make_date(year(index_date) - 1, 12, 31)) %>% # end of the year before index
+      select(row_id, pnr, baseline_date),
     by = "pnr",
     relationship = "many-to-many" # a pnr can have several snapshots AND several cohort rows
   ) %>%
-  filter(year <= year_baseline) %>%
-  arrange(row_id, desc(year)) %>%
-  distinct(row_id, .keep_all = TRUE) # newest snapshot per cohort row
+  filter(referencetid <= baseline_date) %>%
+  group_by(row_id) %>%
+  slice_max(referencetid, n = 1, with_ties = FALSE) %>% # the latest snapshot per cohort row
+  ungroup()
 
 cohort <- cohort %>%
   left_join(select(origin, row_id, ie_type, opr_land), by = "row_id") %>%
   mutate(
     origin_group = case_when(
-      !row_id %in% origin$row_id ~ "Not in BEF", # no snapshot up to the baseline year
+      !row_id %in% origin$row_id ~ "Not in BEF", # no snapshot up to the baseline date
       ie_type == 1 ~ "Danish origin",
       ie_type == 2 ~ "Immigrant",
       ie_type == 3 ~ "Descendant",
