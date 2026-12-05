@@ -54,7 +54,7 @@
 
 | Code system | Values |
 | --- | --- |
-| `sks` | Not listed here - see [DST's classification](https://medinfo.dk/sks/brows.php) |
+| `sks` | Not listed here - see [SKS browser (medinfo.dk)](https://medinfo.dk/sks/brows.php) |
 | `oprart` | `V` Vigtigste operation i afsluttet kontakt, `P` Vigtigste operation i operativt indgreb, `D` Deloperation, `+` Tillaegskode |
 
 What these code systems are:

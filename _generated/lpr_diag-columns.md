@@ -46,10 +46,10 @@
 
 | Code system | Values |
 | --- | --- |
-| `icd10_sks` | Not listed here - see [DST's classification](https://medinfo.dk/sks/brows.php) |
+| `icd10_sks` | Not listed here - see [SKS browser (medinfo.dk)](https://medinfo.dk/sks/brows.php) |
 | `diagtype` | `A` Aktionsdiagnose, `B` Bidiagnose, `G` Grundmorbus, naar forskellig fra aktionsdiagnose, `H` Henvisningsdiagnose, `M` Midlertidig diagnose, kun for aabne somatisk ambulante besoeg, `C` Komplikation |
 | `c_diagmod` | `0` Ingen modifikation, `1` Obs. pro., `2` Ej befundet, `3` Sequelae, `4` Antea, `5` Recidivans, `6` Traktatus, `7` Operatus |
-| `icd8` | Not listed here - see [DST's classification](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer) |
+| `icd8` | Not listed here - see [Retired classification, no current DST page](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer) |
 
 What these code systems are:
 

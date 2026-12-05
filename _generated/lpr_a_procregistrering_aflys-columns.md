@@ -61,7 +61,7 @@
 | Code system | Values |
 | --- | --- |
 | `lprindberetningssystem` | `LPR3`, `MiniPAS`, `LPR2`, `LPR1` |
-| `sks` | Not listed here - see [DST's classification](https://medinfo.dk/sks/brows.php) |
+| `sks` | Not listed here - see [SKS browser (medinfo.dk)](https://medinfo.dk/sks/brows.php) |
 
 What these code systems are:
 

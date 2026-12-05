@@ -43,7 +43,10 @@ col_name <- function(x, reg_id = NULL) {
 code_values <- function(cs) {
   if (identical(cs$enumerated, FALSE)) {
     n <- if (!is.null(cs$description)) sub("^.*?(\\d+) .*$", "\\1", cs$description) else ""
-    return(paste0("Not listed here - see [DST's classification](", cs$source_url, ")"))
+    # Named after the source itself: not every classification is DST's (ATC
+    # is WHO's, SKS is Sundhedsdatastyrelsen's).
+    return(paste0("Not listed here - see [", cs$source_name %||% "the classification",
+                  "](", cs$source_url, ")"))
   }
   lk <- cs$lookup
   if (is.null(lk) || identical(lk, "unknown")) return("*not yet sourced*")
