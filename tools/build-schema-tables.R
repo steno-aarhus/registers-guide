@@ -482,7 +482,8 @@ build_variable_index <- function(schema = load_schema()) {
           paste0('"register":', json_string(id)),
           paste0('"register_name":', json_string(r$name)),
           paste0('"label":', json_string(cl$label$en %||% cl$label$da)),
-          # DST's own Danish label as well, for the search only: many readers
+          # The register's own Danish label as well (DST's, or
+          # Sundhedsdatastyrelsen's where DST gives none): many readers
           # type Danish ("lønindkomst"), and most labels above are English.
           # Not when it only repeats the column name, as in HOEJDE_MODER.
           paste0('"label_da":', json_string(

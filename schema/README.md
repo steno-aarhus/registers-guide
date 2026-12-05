@@ -152,7 +152,13 @@ rendering it in English here.
 Danish is kept in exactly two places, where it is the fact rather than a
 description of one:
 
-- `label.da` - DST's own label, beside our `label.en`.
+- `label.da` - the register's own Danish label, beside our `label.en`. It is
+  DST's label where DST gives one. For many health registers DST's variable
+  list says "Ingen label", and the Danish name is in Sundhedsdatastyrelsen's
+  documentation instead. Then `label.da_source` holds the URL it was copied
+  from, because the column's `provenance.source_url` points at DST's list,
+  which does not have it. A Danish label is copied, never translated from our
+  English one: with no source it stays `null`.
 - Code values and their Danish labels in `code-systems/`, because "Ugift" is
   what the format table says and translating it would make the lookup wrong.
 
