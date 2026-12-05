@@ -644,7 +644,7 @@ ul.task-list li input[type="checkbox"] {
 
 <script>
 (function () {
-  var SECTIONS = [], GROUPS = [], VOCAB = {};
+  var SECTIONS = [], GROUPS = [], VOCAB = {}, COLUMN_WORDS = {};
 
   // Shown while the box is empty. One of each kind of search the page is
   // meant for: a lay phrase, Danish, a register name, an error message.
@@ -657,6 +657,17 @@ ul.task-list li input[type="checkbox"] {
   // page (so "lpr" lands on the page about LPR) and little on the sections
   // further down, which all share that title.
   var HEADING = 10, TITLE_TOP = 12, TITLE_BELOW = 2, CODE = 2, BODY = 2;
+  // A word among the columns of a register the section shows (its name or
+  // label in the schema). It counts least of all: a register with 200
+  // columns contains half the words a reader might type, and the section
+  // that explains the subject must still come first. It is enough to tell
+  // the right register apart when nothing else does ("apgar" is a column of
+  // the birth registers only). At 1 (half a mention in the text), the test
+  // searches (just check-search) gained three first places, but a register
+  // section came first for searches no column answers: sysi-sssy for
+  // "registered". At 0.5 that did not happen, and every test search still
+  // had the right page in its top 3.
+  var COLUMN = 0.5;
   // A synonym counts for less than the word the reader typed.
   var SYNONYM = 0.6;
   // The whole query found word for word, as with a pasted error message.
@@ -683,15 +694,20 @@ ul.task-list li input[type="checkbox"] {
   // Words that say nothing about the subject. Without this list, "folk der
   // flytter til udlandet" matches almost every section, because "der" and
   // "til" are everywhere. "find" and "get" are here because every search is
-  // about finding something.
+  // about finding something. "tage" (take), "før" (before) and "efter"
+  // (after) are here because the Danish column labels are whole sentences:
+  // found only among the columns, "tage" ("hvor der er taget højde for
+  // skudår") put the cost register first for "tage ud af dst", and "før"
+  // (the start of "første") put FTBARN first for "født før tid". "før" and
+  // "efter" still decide how a typed year is read (see expand()).
   var STOP = norm("a about am an and are as at be been but by can did do does " +
     "find for from get has have how i if in into is it its me my need needed needs not of on " +
     "or people person should someone tell tells that the their then there they this to " +
     "use want was were what when where which who why will with would you your " +
-    "af alle at betyder blev blevet bliver brug bruge da de den der det dette du eller en er et " +
-    "finde finder for forbrug fra få fået gør har hvad hvem hvis hvor hvordan hvorfor hvornår " +
+    "af alle at betyder blev blevet bliver brug bruge da de den der det dette du efter eller en er et " +
+    "finde finder for forbrug fra før få fået gør har hvad hvem hvis hvor hvordan hvorfor hvornår " +
     "hvilke hvilken hvilket i ikke jeg kan man med mig min mine mit og om på selv skal som står " +
-    "til ud ved vi personen personens personer").split(" ");
+    "tage tager taget til ud ved vi personen personens personer").split(" ");
   // Words that are padding in a question ("how do I know if a patient has
   // died", "how to define index date") but the subject in other searches
   // ("patient type", "case definition"). They count where a section has
@@ -784,11 +800,25 @@ ul.task-list li input[type="checkbox"] {
     var kept = words.filter(function (w) { return STOP.indexOf(w) === -1 && w.length > 1; });
     if (!kept.length) kept = words;  // a query of nothing but stop words
 
+    // Does the query say "før", "before", "efter" or "after"? (See year.)
+    var relative = words.some(function (w) { return /^(foer|before|efter|after)$/.test(w); });
     var concepts = kept.map(function (w) {
       // Plural "s" off, so "deaths" looks for "death". The search is for the
       // start of a word, so "death" still finds "deaths" in the text.
       var look = (w.length >= 5 && /[^s]s$/.test(w)) ? w.slice(0, -1) : w;
-      return { word: w, typed: [look], synonyms: [], weak: WEAK.indexOf(w) !== -1 };
+      // A year, 1900 to 2099, as a number, else 0. A year says when, not
+      // what, so it is a weak word: it counts where a section has it, but a
+      // section is not marked down for lacking it. Otherwise "ICD-8 1993"
+      // put every register that covers 1993 before the page on ICD-8, which
+      // never prints that year. Register sections compare it with the years
+      // the register covers (see search()). Not with "før", "before",
+      // "efter" or "after": the search does not know which side of the year
+      // is meant, so there the year stays a plain word.
+      var year = /^(19|20)\d\d$/.test(w) && !relative ? Number(w) : 0;
+      return { word: w, typed: [look], synonyms: [], weak: WEAK.indexOf(w) !== -1 || year > 0,
+        year: year,
+        // The word is itself a term of a synonym group (see below).
+        onList: GROUPS.some(function (g) { return g.some(function (t) { return t.norm === w; }); }) };
     });
     // A query of nothing but weak words ("definition") is about those words.
     if (concepts.every(function (c) { return c.weak; })) {
@@ -827,7 +857,16 @@ ul.task-list li input[type="checkbox"] {
         });
         if (!all) return;
         concepts.forEach(function (c) {
-          if (parts.some(function (p) { return stemMatch(p, c.word); })) attach(c, group, term);
+          // A typed word that is itself a term on the list ("fødselsdag")
+          // does not take the groups of a shorter term it starts with
+          // ("fødsel", the birth register). Otherwise a search for the date
+          // of birth was also a search for births, and the birth register
+          // came before BEF. Longer terms still match ("table" reaches
+          // "tableone").
+          var match = function (p) {
+            return stemMatch(p, c.word) && !(c.onList && p.length < c.word.length);
+          };
+          if (parts.some(match)) attach(c, group, term);
         });
       });
     });
@@ -868,6 +907,10 @@ ul.task-list li input[type="checkbox"] {
       var w = c.typed[0];
       if (!w || w.length < 5 || c.synonyms.length) return;
       if (known.some(function (v) { return v.indexOf(w) === 0; })) return;
+      // A column word only when typed in full. The column labels hold
+      // thousands of words, and as the start of any of them a typing
+      // error would almost never be corrected.
+      if (COLUMN_WORDS[w]) return;
       var better = closestWord(w);
       if (better) fixed.push({ from: c.word, to: better });
     });
@@ -926,7 +969,7 @@ ul.task-list li input[type="checkbox"] {
 
     var hits = [];
     SECTIONS.forEach(function (sec) {
-      var total = 0, covered = 0;
+      var total = 0, covered = 0, tooEarly = 0;
       e.concepts.forEach(function (c) {
         var best = 0, rest = 0;
         c.terms.forEach(function (t) {
@@ -938,6 +981,26 @@ ul.task-list li input[type="checkbox"] {
           // and less: a long section should not win only by being long.
           var n = times(t.re, sec.body);
           if (n) s += BODY * (1 + Math.log(n));
+          // The columns count only for a word the section has nowhere else.
+          // They are there to find a register by a column its text never
+          // mentions, not to add to a word the text already has. DODSAARS
+          // shows three death registers with "death" in dozens of column
+          // labels, and without this rule it came first for "which register
+          // do I use for all-cause mortality as an outcome".
+          // Weak words are left out: "patient" is in the column labels of
+          // many health registers, and with it DODSAARS came before DOD for
+          // "hvordan finder jeg ud af om en patient er død".
+          if (!s && !c.weak && times(t.re, sec.columns)) s += COLUMN;
+          // A typed year in a section that shows a register's columns: the
+          // register covering that year counts at least as one mention in
+          // the text, even where the text does not print it. "Apgar 2010"
+          // belongs to MFR (1997 to 2018), not to Nyfoedte (2019 on), though
+          // Nyfoedte's text says more about Apgar. A year the register does
+          // not cover keeps whatever the text gives it: LMDB's text explains
+          // why it starts in 1995, not 1994, so "prescriptions 1994" must
+          // still find it. Sections without a register keep the plain word
+          // match.
+          if (c.year && sec.from && c.year >= sec.from && c.year <= sec.to) s = Math.max(s, BODY);
           s *= t.weight;
           if (s > best) { rest += best; best = s; } else rest += s;
         });
@@ -945,12 +1008,21 @@ ul.task-list li input[type="checkbox"] {
         // synonym found. Adding them all up let a concept with twelve
         // synonyms outweigh a typed word that has none.
         if (best > 0) { total += best + 0.25 * rest; if (!c.weak) covered++; }
+        // A register that starts after the typed year, in a section whose
+        // text does not print the year, is marked down as if it lacked a
+        // typed word (see share below): Nyfoedte for "apgar 2010". Only the
+        // start counts. For a register still running, the end in the schema
+        // is only the last year DST documented (schema/README.md), so a
+        // later year may well be in it.
+        if (c.year && c.weak && !best && sec.from && c.year < sec.from) tooEarly++;
       });
       if (!covered) return;  // nothing found, or only weak words
       // A section that covers every typed concept comes before one that
       // covers half of them, however often it repeats that half.
-      // Weak words are left out of this count (see WEAK).
-      var share = covered / strong.length;
+      // Weak words are left out of this count (see WEAK), except a year that
+      // comes before the register (tooEarly above). A query of nothing but
+      // years has no weak words, so there the year is already counted.
+      var share = covered / (strong.length + tooEarly);
       total *= share * share;
       if (phrase) {
         if (times(phrase, sec.head)) total += PHRASE_HEADING;
@@ -1091,8 +1163,16 @@ ul.task-list li input[type="checkbox"] {
           // The heading alone, or for the top of a page its title: what
           // HEADING_IS_TERM compares with.
           name: norm(s.heading || s.title),
-          body: norm(s.text), code: norm(s.code)
+          body: norm(s.text), code: norm(s.code), columns: norm(s.columns),
+          // The first and last year of the registers whose columns the
+          // section shows (from the schema); missing for other sections.
+          from: s.from, to: s.to
         };
+        // Everything the reader can see on the page. It is used to count how
+        // many sections use a word (see prepare() in search()) and to collect
+        // the words for the typing-error check. The columns are left out of
+        // it, so adding the column tables does not change how much an
+        // ordinary word counts.
         sec.all = sec.head + " " + sec.title + " " + sec.body + " " + sec.code;
         return sec;
       });
@@ -1106,11 +1186,16 @@ ul.task-list li input[type="checkbox"] {
       });
       // Every word the guide or the synonym list contains, with how many
       // sections use it. Used to tell a typing error from a real word.
+      // The column words are kept apart, in COLUMN_WORDS: a typed column name
+      // is a real word and must not be "corrected", but a column name is
+      // never offered as the correction. Column names are short and look
+      // alike, so "indexdato" was turned into the DRG column "inddato".
       SECTIONS.forEach(function (sec) {
         var seen = {};
         sec.all.split(/[ _]/).forEach(function (w) {
           if (w.length >= 4 && !seen[w]) { seen[w] = 1; VOCAB[w] = (VOCAB[w] || 0) + 1; }
         });
+        sec.columns.split(/[ _]/).forEach(function (w) { COLUMN_WORDS[w] = 1; });
       });
       GROUPS.forEach(function (group) {
         group.forEach(function (t) {
