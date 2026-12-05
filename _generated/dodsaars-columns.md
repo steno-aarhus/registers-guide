@@ -91,7 +91,7 @@
 | `kom` | Not listed here - see [DST's municipality classification](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/amt-kom) |
 | `icd10` | Not listed here - see [WHO ICD-10 browser](https://icd.who.int/browse10/) |
 | `atc` | Not listed here - see [WHO ATC/DDD Index](https://atcddd.fhi.no/atc/structure_and_principles/) |
-| `icd8` | Not listed here - see [Retired classification, no current DST page](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer) |
+| `icd8` | Not listed here - see [Sundhedsdatastyrelsen's ICD-8 list (SGDklass_ICD8.txt)](https://filer.sundhedsdata.dk/sks/data/skscomplete/SGDklass_ICD8.txt) |
 
 What these code systems are:
 
@@ -107,6 +107,6 @@ Where these values come from:
 - **`kom`:** [DST's municipality classification](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/amt-kom) ([the code list as CSV](https://www.dst.dk/klassifikationsbilag/e6e3c1d3-df3b-4e69-bc2b-c5d3f343833ccsv_da)).
 - **`icd10`:** [WHO ICD-10 browser](https://icd.who.int/browse10/).
 - **`atc`:** [WHO ATC/DDD Index](https://atcddd.fhi.no/atc/structure_and_principles/).
-- **`icd8`:** [Retired classification, no current DST page](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer).
+- **`icd8`:** [Sundhedsdatastyrelsen's ICD-8 list (SGDklass_ICD8.txt)](https://filer.sundhedsdata.dk/sks/data/skscomplete/SGDklass_ICD8.txt).
 
 </details>

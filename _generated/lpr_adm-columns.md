@@ -135,7 +135,7 @@
 | `c_senstat` | `0` Ja, samme afdeling, `1` Ja, anden afdeling, `2` Ja, andet sygehus, `3` Ja, alderdoms- eller plejehjem, `5` Ja, rekreationshjem, `6` Ja, andre institutioner, `7` Ingen, `8` Død, `9` Uoplyst |
 | `c_udtil` | `0` Hjemmet, `1` Hjemmet ekskl. døgnistitution, `2` Psykiatrisk hospital/sygehusafdeling, `3` Psykiatrisk dag/nathospital, `4` Somatisk afdeling, `5` Plejehjem/institution, `6` Andet, `8` Død, `9` Uoplyst, `A` Andet |
 | `c_ulykke` | `0` Nej, `1` Ja, trafikulykke, `2` Ja, arbejdsulykke, `3` Ja, idrætsulykke, `4` Ja, hjemmeulykke, `5` Ja, anden ulykke, `6` Uoplyst, `7` Uoplyst |
-| `icd8` | Not listed here - see [Retired classification, no current DST page](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer) |
+| `icd8` | Not listed here - see [Sundhedsdatastyrelsen's ICD-8 list (SGDklass_ICD8.txt)](https://filer.sundhedsdata.dk/sks/data/skscomplete/SGDklass_ICD8.txt) |
 
 What these code systems are:
 
@@ -183,6 +183,6 @@ Where these values come from:
 - **`c_senstat`:** [Kodeark for Landspatientregisteret](https://www.esundhed.dk/-/media/Files/Dokumentation/Landspatientregisteret/5_Kodeark_LPR---pdf.ashx), published on [www.esundhed.dk](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5).
 - **`c_udtil`:** [Kodeark for Landspatientregisteret](https://www.esundhed.dk/-/media/Files/Dokumentation/Landspatientregisteret/5_Kodeark_LPR---pdf.ashx), published on [www.esundhed.dk](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5).
 - **`c_ulykke`:** [Kodeark for Landspatientregisteret](https://www.esundhed.dk/-/media/Files/Dokumentation/Landspatientregisteret/5_Kodeark_LPR---pdf.ashx), published on [www.esundhed.dk](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5).
-- **`icd8`:** [Retired classification, no current DST page](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer).
+- **`icd8`:** [Sundhedsdatastyrelsen's ICD-8 list (SGDklass_ICD8.txt)](https://filer.sundhedsdata.dk/sks/data/skscomplete/SGDklass_ICD8.txt).
 
 </details>

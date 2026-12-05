@@ -112,10 +112,9 @@ note_line <- function(reg_id, x, schema) {
   # A column that held another classification in its early years. Find a
   # variable warns about this; without it here, a reader of this page runs an
   # ICD-10 code list over the ICD-8 years, gets no matches and no error. It sits
-  # outside the col-codes span so the column card shows it too. Left out when
-  # the column's coverage starts after the switch, as the warning would be false.
+  # outside the col-codes span so the column card shows it too.
   prev <- x$previous_code_system
-  if (!is.null(prev) && (is.null(x$coverage$from) || x$coverage$from <= prev$until)) {
+  if (!is.null(prev)) {
     prev_name <- schema$code_systems[[prev$id]]$name %||% prev$id
     txt <- paste0(txt, if (nzchar(txt)) " " else "",
                   "Before ", prev$until + 1, " it held [", prev_name, "](#",
