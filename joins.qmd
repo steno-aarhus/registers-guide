@@ -149,16 +149,19 @@ bef_akm <- bef %>%
   left_join(akm, by = c("pnr", "year")) # 2018 BEF joins only to 2018 AKM
 ```
 
-If instead you join two extracts that each have **one row per person** (e.g.
-finished person-level extracts onto the cohort), `pnr` alone is enough - there
-is no extra dimension to keep track of.
+If instead you join finished extracts onto the cohort, each with **one row per
+cohort row**, the key is `pnr` + `index_date`, or `pnr` alone for a value that
+belongs to the person, such as the date of death ([the join
+key](data-manipulation.qmd#join-key)).
 
 ::: {.callout-warning}
 **Do not assume "one row per person per year" - check it.** A BEF delivery can
 contain duplicate `(pnr, year)` rows (the delivery this guide was written from
 did), and adding the year as a key does not save you from those: a person with
-two 2018 rows still doubles. Count first, and reduce to one row per person per
-year if you find any.
+two 2018 rows still doubles. Count first, and if you find any, keep the row
+that applies on the date you need. For one row per person per year that is the
+latest snapshot in the year, the status at the end of the year ([DST pitfalls
+5](dst-pitfalls.qmd#bef-row-at-date) has the rule for any date).
 
 ```r
 # Are there duplicates? n > 1 means the same person appears twice in one year.
@@ -170,7 +173,11 @@ bef %>%
   count() %>%
   collect()
 
-bef <- bef %>% distinct(pnr, year, .keep_all = TRUE) # keep one row per person-year
+# One row per person-year: the latest snapshot in each year, not an arbitrary one
+bef <- bef %>%
+  group_by(pnr, year) %>%
+  slice_max(referencetid, n = 1, with_ties = FALSE) %>%
+  ungroup()
 ```
 
 `left_join()` will not warn you. It just returns more rows than you started
