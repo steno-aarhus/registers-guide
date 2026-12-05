@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-04">
+<meta name="dcterms.date" content="2026-12-05">
 <meta name="description" content="Set up fastreg’s read_register() on your DST project: check the file types, set the paths, test a read, convert SAS files to parquet, and read files it cannot find by name.">
 
 <title>Set up register reading (parquet and fastreg) – Register Guide</title>
@@ -588,6 +588,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">The code ran but the answer looks wrong (DST pitfalls)</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./good-coding-practice.html#mind-your-ram" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The code is slow or the session was closed</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item">
@@ -617,7 +623,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#how-often" id="toc-how-often" class="nav-link" data-scroll-target="#how-often">How often you do what</a></li>
   <li><a href="#convert-sas-to-parquet" id="toc-convert-sas-to-parquet" class="nav-link" data-scroll-target="#convert-sas-to-parquet">Convert SAS files to Parquet</a>
   <ul class="collapse">
-  <li><a href="#recommended-convert-with-fastreg" id="toc-recommended-convert-with-fastreg" class="nav-link" data-scroll-target="#recommended-convert-with-fastreg">Recommended: convert with <code>fastreg</code></a></li>
+  <li><a href="#choose-a-converter" id="toc-choose-a-converter" class="nav-link" data-scroll-target="#choose-a-converter">Choose a way to convert</a></li>
+  <li><a href="#recommended-convert-with-fastreg" id="toc-recommended-convert-with-fastreg" class="nav-link" data-scroll-target="#recommended-convert-with-fastreg">Convert with fastreg</a></li>
+  <li><a href="#convert-a-whole-file" id="toc-convert-a-whole-file" class="nav-link" data-scroll-target="#convert-a-whole-file">Convert a whole file with haven and arrow</a></li>
+  <li><a href="#other-converters" id="toc-other-converters" class="nav-link" data-scroll-target="#other-converters">Other tools</a></li>
   </ul></li>
   <li><a href="#when-read-register-fails" id="toc-when-read-register-fails" class="nav-link" data-scroll-target="#when-read-register-fails">When <code>read_register()</code> cannot find the register</a></li>
   <li><a href="#duckdb-views" id="toc-duckdb-views" class="nav-link" data-scroll-target="#duckdb-views">Several registers on one DuckDB connection</a></li>
@@ -647,7 +656,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 4, 2026</p>
+      <p class="date">December 5, 2026</p>
     </div>
   </div>
   
@@ -786,51 +795,52 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="convert-sas-to-parquet" class="level2">
 <h2 class="anchored" data-anchor-id="convert-sas-to-parquet">Convert SAS files to Parquet</h2>
 <p>Do <a href="#check-file-types">step 1</a> first. SAS files under <code>rawdata/</code> are the originals and do not show that nothing is converted: a parquet copy can be under <code>workdata/</code>. Ask in the project before you convert anything.</p>
-<p>Most projects on DST receive registers as SAS files (<code>.sas7bdat</code>). Before you can use them with <code>open_dataset()</code> and lazy evaluation, they must be converted to Parquet <strong>once</strong>. After that you use them exactly like any other register. If your project’s registers are already converted, skip this section. When you have converted them, go on with <a href="#fastreg-paths">step 3</a>.</p>
-<details>
-<summary>
-Why Parquet is worth it (SAS vs Parquet)
-</summary>
+<p>Most projects on DST receive registers as SAS files (<code>.sas7bdat</code>). A SAS file has to be read in whole before you can use any of it, so to read a register lazily (only the rows and columns you ask for), it must be converted to parquet <strong>once</strong>. After that you use it exactly like any other register. If your project’s registers are already converted, skip this section. When you have converted them, go on with <a href="#fastreg-paths">step 3</a>.</p>
+<section id="choose-a-converter" class="level3">
+<h3 class="anchored" data-anchor-id="choose-a-converter">Choose a way to convert</h3>
+<p>Any tool that writes parquet will do. What matters for the rest of this guide is how the result is laid out:</p>
+<ul>
+<li><strong>One folder per year</strong> (<code>&lt;register&gt;/year=2019/part-0.parquet</code>, <code>year=2020/...</code>): <code>read_register("name")</code> finds the register by name, and you get a <code>year</code> column to filter on.</li>
+<li><strong>Anything else</strong>, such as one large parquet file: you read the register by its path with <code>open_dataset("path/to/register")</code> (from the arrow package), and there is no <code>year</code> column, so you filter on a date column instead. Everything after the first line of your code is the same. The ways to open parquet are compared in <a href="./file-formats.html#three-ways-to-open-parquet">Three ways to open parquet</a>.</li>
+</ul>
+<p>The ways to convert, side by side:</p>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
 <thead>
 <tr class="header">
-<th></th>
-<th>SAS (.sas7bdat)</th>
-<th>Parquet</th>
+<th>Way</th>
+<th>RAM while it runs</th>
+<th>Result</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Read time</td>
-<td>Slow: the whole file is read</td>
-<td>Much faster: only the columns you ask for are read</td>
+<td><a href="#recommended-convert-with-fastreg">fastreg</a></td>
+<td>one chunk at a time (10 million rows by default)</td>
+<td>one folder per year, year from the file name</td>
 </tr>
 <tr class="even">
-<td>Disk space</td>
-<td>Large</td>
-<td>Smaller (compressed)</td>
+<td><a href="#convert-a-whole-file">Whole file with haven and arrow</a></td>
+<td>the whole register</td>
+<td>one folder per year, or one large file</td>
 </tr>
 <tr class="odd">
-<td>Requires package</td>
-<td><code>haven</code></td>
-<td><code>arrow</code></td>
+<td><a href="#other-converters">parquetize</a></td>
+<td>one chunk at a time</td>
+<td>several files in one folder, no year folders</td>
 </tr>
 <tr class="even">
-<td>Lazy evaluation</td>
-<td>No - all into RAM</td>
-<td>Yes - filter BEFORE collect</td>
+<td><a href="#other-converters">StatTransfer</a></td>
+<td>not documented</td>
+<td>a parquet file</td>
 </tr>
 </tbody>
 </table>
-</details>
+<p><strong>Why this guide uses fastreg.</strong> For the conversion itself. It reads the SAS file in chunks, so a large register never has to fit in the server’s shared RAM. It takes the year from the file name, so the yearly files DST delivers become one register with a <code>year</code> column. And its pipeline converts all of a project’s registers in one run, which can be run again when a register is updated. That you can then read a register by name is a convenience on top.</p>
+<p>Two things count against it. It is a young package that changes quickly: several notes on this page are about differences between its versions. And it is written at Steno Diabetes Center Aarhus, the same research centre as this guide, so we know it better than the alternatives. If your project already converts another way, that may serve you just as well: what matters is the layout above.</p>
+</section>
 <section id="recommended-convert-with-fastreg" class="level3">
-<h3 class="anchored" data-anchor-id="recommended-convert-with-fastreg">Recommended: convert with <code>fastreg</code></h3>
-<p>The recommended tool is the <a href="https://dp-next.github.io/fastreg/"><code>fastreg</code></a> package (dp-next, on the Comprehensive R Archive Network, where R packages are published, CRAN). It converts SAS registers to Parquet (partitioned by year) and lets you read them back by <strong>name</strong>.</p>
+<h3 class="anchored" data-anchor-id="recommended-convert-with-fastreg">Convert with fastreg</h3>
+<p>The <a href="https://dp-next.github.io/fastreg/"><code>fastreg</code></a> package (dp-next, on the Comprehensive R Archive Network, where R packages are published, CRAN) converts SAS registers to Parquet, one folder per year, and lets you read them back by <strong>name</strong>.</p>
 <div class="callout callout-style-simple callout-important">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -848,48 +858,72 @@ Why Parquet is worth it (SAS vs Parquet)
 <section id="convert-many-files-at-once" class="level4">
 <h4 class="anchored" data-anchor-id="convert-many-files-at-once">Convert many files at once</h4>
 <p>To convert a <strong>whole workspace</strong>, the fastreg team recommends its <strong><code>targets</code> pipeline</strong>: <code>use_template()</code> copies a ready-to-run pipeline that converts all your registers in parallel - reproducibly, and re-runnable when a register is updated. See <a href="https://dp-next.github.io/fastreg/articles/fastreg.html#converting-multiple-registers-in-parallel">Converting multiple registers in parallel</a>.</p>
-<details>
-<summary>
-If fastreg is not available on your project: convert manually with haven + arrow
-</summary>
-<p>If you cannot install fastreg, you can convert a single register yourself. This is essentially what fastreg does under the hood:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r dst-only code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(haven)    <span class="co"># read SAS file</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(arrow)    <span class="co"># write Parquet</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)    <span class="co"># %&gt;%, rename_with()</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>sas_file  <span class="ot">&lt;-</span> <span class="st">"E:/rawdata/[projectnumber]/rawdata/my_register.sas7bdat"</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>parq_path <span class="ot">&lt;-</span> <span class="st">"E:/workdata/[projectnumber]/[your-parquet-folder]/my_register/"</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Read the SAS file into R</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">read_sas</span>(sas_file)            <span class="co"># reads the entire file into RAM - we call it "df", but you can use any name</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Standardise column names</span></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower)</span>
+</section>
+</section>
+<section id="convert-a-whole-file" class="level3">
+<h3 class="anchored" data-anchor-id="convert-a-whole-file">Convert a whole file with haven and arrow</h3>
+<p>You can also read the whole SAS file into R and write it out as parquet. It needs no package beyond haven and arrow, but the whole register sits in the server’s shared RAM while it runs, both while it is read and while it is written. It has been done for a whole LMDB (the prescription register) delivery, and reading the SAS file alone took about half an hour. Start a fresh R session with nothing else loaded, and remove the table when you are done.</p>
+<p>The code writes one folder per year, so <code>read_register()</code> can find the register by name afterwards:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r dst-only code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(haven) <span class="co"># read_sas() - reads a SAS file</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(arrow) <span class="co"># write_dataset() - writes parquet</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># %&gt;%, rename_with(), mutate()</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lubridate) <span class="co"># year()</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>sas_file <span class="ot">&lt;-</span> <span class="st">"E:/rawdata/[projectnumber]/rawdata/my_register.sas7bdat"</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>out_dir <span class="ot">&lt;-</span> <span class="st">"E:/workdata/[projectnumber]/[your-parquet-folder]/my_register/"</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Read the whole SAS file into R - the whole register is now in RAM.</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co">#    We call it "df", but you can use any name.</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">read_sas</span>(sas_file) <span class="sc">%&gt;%</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="co"># column names in lower case, as in the rest of the guide</span></span>
 <span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Write as Parquet</span></span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(parq_path, <span class="at">recursive =</span> <span class="cn">TRUE</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="fu">write_parquet</span>(df, <span class="fu">file.path</span>(parq_path, <span class="st">"my_register.parquet"</span>))</span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Verify - open it lazily like any other register</span></span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="fu">open_dataset</span>(parq_path) <span class="sc">%&gt;%</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>This writes one flat file with no <code>year=</code> subfolders, so <code>read_register()</code> cannot see it (see <a href="#when-read-register-fails">below</a>). Open it with <code>open_dataset(parq_path)</code>, as in the last lines of the code above, or with fastreg’s <code>read_parquet_dataset(parq_path)</code>. Steps 3 and 4 on this page do not apply to a register converted this way.</p>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. A year column, made from one of the register's own date columns.</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="co">#    EDIT: eksd is the dispensing date in LMDB; use your register's date column.</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="co">#    If the date is stored as text (e.g. "20190316"), use</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="co">#    as.integer(substr(eksd, 1, 4)) instead of year(eksd).</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">year =</span> <span class="fu">year</span>(eksd))</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Write one folder per year: my_register/year=2019/part-0.parquet, ...</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="co">#    This is the layout read_register() looks for.</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a><span class="fu">write_dataset</span>(df, out_dir, <span class="at">partitioning =</span> <span class="st">"year"</span>)</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Give the RAM back to the other users</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span>(df)</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a><span class="fu">gc</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Here <code>year</code> is the year of the date you chose, not the year in DST’s file name, which is what fastreg uses. For a register that DST delivers as one file per year, fastreg is the simpler tool.</p>
+<p><strong>Already saved a register as one large parquet file?</strong> You do not have to read the SAS file again. Arrow can split the parquet file into one folder per year without loading it into R. This has been tested on synthetic data, not yet on a full-size register on DST:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r dst-only code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(arrow) <span class="co"># open_dataset(), write_dataset()</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># %&gt;%, mutate()</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lubridate) <span class="co"># year()</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">open_dataset</span>(<span class="st">"E:/workdata/[projectnumber]/[your-parquet-folder]/my_register.parquet"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">year =</span> <span class="fu">year</span>(eksd)) <span class="sc">%&gt;%</span> <span class="co"># EDIT: the register's own date column</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">write_dataset</span>(</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"E:/workdata/[projectnumber]/[your-parquet-folder]/my_register/"</span>,</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">partitioning =</span> <span class="st">"year"</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>If you keep the single file instead, open it with <code>open_dataset("path/to/my_register.parquet")</code> and filter on a date column, since there is no <code>year</code> column.</p>
 <div class="callout callout-style-simple callout-tip">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Read only what you need.</strong> Even before converting you can save RAM by limiting what is read in:</p>
+<p><strong>Read only what you need.</strong> You can save RAM by reading fewer columns or rows from the SAS file:</p>
 <ul>
-<li><code>read_sas()</code> (<code>haven</code>) takes <code>col_select = c(pnr, alder, civst)</code> (pick columns), <code>n_max = 10000</code> (first rows only - good for testing) and <code>skip =</code>.</li>
-<li><code>heaven::importSAS()</code> (pre-installed on DST) is even more efficient for large files and can filter on values - e.g.&nbsp;<code>keep = c("pnr","atc")</code>, <code>where = "..."</code> (filter rows) or <code>obs = 1000</code>.</li>
+<li><code>read_sas()</code> (<code>haven</code>) takes <code>col_select = c(pnr, eksd, atc)</code> (pick columns), <code>n_max = 10000</code> (first rows only - good for testing) and <code>skip =</code>.</li>
+<li><code>heaven::importSAS()</code> (heaven is installed on DST) lets SAS itself pick the columns (<code>keep = c("pnr", "atc")</code>) and rows (<code>where =</code>, written in SAS’s own syntax) before the data reach R, so only your selection uses R’s memory. It runs a SAS program in the background, so it only works where SAS is installed.</li>
 </ul>
-<p>You can also convert to Parquet (or <code>.dta</code>) in <strong>StatTransfer</strong>, available on every server in the shared environment.</p>
 </div>
 </div>
 </div>
-</details>
 </section>
+<section id="other-converters" class="level3">
+<h3 class="anchored" data-anchor-id="other-converters">Other tools</h3>
+<ul>
+<li><strong><a href="https://ddotta.github.io/parquetize/">parquetize</a></strong> (an R package on CRAN): <code>table_to_parquet()</code> reads a SAS file in chunks, like fastreg (set <code>max_rows =</code> or <code>max_memory =</code>), and writes the chunks as several parquet files in one folder. It does not make year folders when it reads in chunks, so you read the result with <code>open_dataset("path/to/folder")</code>.</li>
+<li><strong>StatTransfer</strong>, a program on every server in the shared environment, converts between file formats from a menu, and parquet is one of the formats it writes (<a href="https://stattransfer.com/overview/formats/">its list of formats</a>). You read the result with <code>open_dataset()</code>.</li>
+</ul>
 </section>
 </section>
 <section id="when-read-register-fails" class="level2">
@@ -942,68 +976,68 @@ If fastreg is not available on your project: convert manually with haven + arrow
 </div>
 </div>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r dst-only code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Find the register when read_register() cannot look the name up</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg)</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Which names does read_register() know? It lists the datasets it can find</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="co">#    under the paths you set with options() - always start here.</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="fu">list_parquet_datasets</span>()</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. If the register is not on the list, point at the folder with the full path</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>lmdb <span class="ot">&lt;-</span> <span class="fu">read_parquet_dataset</span>(</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">"E:/workdata/[projectnumber]/[your-parquet-folder]/lmdb"</span></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. If it is a single file rather than a folder, use read_parquet_file()</span></span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>table <span class="ot">&lt;-</span> <span class="fu">read_parquet_file</span>(</span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  <span class="st">"E:/workdata/[projectnumber]/[your-parquet-folder]/my_table.parquet"</span></span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a><span class="co"># From there the code is the same as after read_register()</span></span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>lmdb <span class="sc">%&gt;%</span></span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(eksd <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"2010-01-01"</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, atc, eksd) <span class="sc">%&gt;%</span></span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r dst-only code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Find the register when read_register() cannot look the name up</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Which names does read_register() know? It lists the datasets it can find</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co">#    under the paths you set with options() - always start here.</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="fu">list_parquet_datasets</span>()</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. If the register is not on the list, point at the folder with the full path</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>lmdb <span class="ot">&lt;-</span> <span class="fu">read_parquet_dataset</span>(</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">"E:/workdata/[projectnumber]/[your-parquet-folder]/lmdb"</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. If it is a single file rather than a folder, use read_parquet_file()</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>table <span class="ot">&lt;-</span> <span class="fu">read_parquet_file</span>(</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>  <span class="st">"E:/workdata/[projectnumber]/[your-parquet-folder]/my_table.parquet"</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="co"># From there the code is the same as after read_register()</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>lmdb <span class="sc">%&gt;%</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(eksd <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"2010-01-01"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, atc, eksd) <span class="sc">%&gt;%</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="duckdb-views" class="level2">
 <h2 class="anchored" data-anchor-id="duckdb-views">Several registers on one DuckDB connection</h2>
 <p><code>read_register()</code> is the right tool for most extractions in this guide: a cohort-sized filter, a few columns, <code>collect()</code>. Some steps are different. They work on <strong>the whole Danish population</strong> and join two large registers before anything can be reduced, for example the income cutpoints in <a href="./socioeconomic-variables.html#faik-income">Socioeconomic variables</a>. For those, open the registers yourself as <strong>views on one plain DuckDB connection</strong>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r dst-only code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(DBI) <span class="co"># dbConnect, dbExecute</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(duckdb) <span class="co"># the DuckDB database engine</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Open an empty DuckDB database in memory</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>con <span class="ot">&lt;-</span> <span class="fu">dbConnect</span>(<span class="fu">duckdb</span>())</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Optional: cap how much RAM DuckDB may use (its default is 80% of the</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co">#    machine) and give it a folder to spill to when it needs more. Without</span></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="co">#    these, a big query can fill the machine's memory; with them it slows</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="co">#    down instead. Use a folder in your own project.</span></span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="fu">dbExecute</span>(con, <span class="st">"SET memory_limit = '8GB'"</span>)</span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="fu">dbExecute</span>(con, <span class="st">"SET temp_directory = 'E:/workdata/[projectnumber]/duckdb_tmp'"</span>)</span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. One view per register. A view stores no data - it is a saved query that</span></span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="co">#    reads the parquet files when you use it.</span></span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="co">#    **         = this folder and every subfolder</span></span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="co">#    *.parquet  = every file ending in .parquet</span></span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="co">#    hive_partitioning = true reads the year from folder names like year=2015/</span></span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a><span class="fu">dbExecute</span>(con, <span class="st">"CREATE VIEW bef AS SELECT * FROM read_parquet(</span></span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="st">  'E:/workdata/[projectnumber]/[your-parquet-folder]/bef/**/*.parquet',</span></span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="st">  hive_partitioning = true)"</span>)</span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a><span class="fu">dbExecute</span>(con, <span class="st">"CREATE VIEW faik AS SELECT * FROM read_parquet(</span></span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a><span class="st">  'E:/workdata/[projectnumber]/[your-parquet-folder]/faik/**/*.parquet',</span></span>
-<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a><span class="st">  hive_partitioning = true)"</span>)</span>
-<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Lazy dplyr tables - nothing is loaded into R yet</span></span>
-<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> <span class="fu">tbl</span>(con, <span class="st">"bef"</span>) <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower)</span>
-<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>faik <span class="ot">&lt;-</span> <span class="fu">tbl</span>(con, <span class="st">"faik"</span>) <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower)</span>
-<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a><span class="co"># ... filter(), left_join(), summarise() as usual, collect() at the end ...</span></span>
-<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. When finished</span></span>
-<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a><span class="fu">dbDisconnect</span>(con, <span class="at">shutdown =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r dst-only code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(DBI) <span class="co"># dbConnect, dbExecute</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(duckdb) <span class="co"># the DuckDB database engine</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Open an empty DuckDB database in memory</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>con <span class="ot">&lt;-</span> <span class="fu">dbConnect</span>(<span class="fu">duckdb</span>())</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Optional: cap how much RAM DuckDB may use (its default is 80% of the</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co">#    machine) and give it a folder to spill to when it needs more. Without</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co">#    these, a big query can fill the machine's memory; with them it slows</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="co">#    down instead. Use a folder in your own project.</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="fu">dbExecute</span>(con, <span class="st">"SET memory_limit = '8GB'"</span>)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="fu">dbExecute</span>(con, <span class="st">"SET temp_directory = 'E:/workdata/[projectnumber]/duckdb_tmp'"</span>)</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. One view per register. A view stores no data - it is a saved query that</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="co">#    reads the parquet files when you use it.</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="co">#    **         = this folder and every subfolder</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="co">#    *.parquet  = every file ending in .parquet</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="co">#    hive_partitioning = true reads the year from folder names like year=2015/</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="fu">dbExecute</span>(con, <span class="st">"CREATE VIEW bef AS SELECT * FROM read_parquet(</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="st">  'E:/workdata/[projectnumber]/[your-parquet-folder]/bef/**/*.parquet',</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="st">  hive_partitioning = true)"</span>)</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a><span class="fu">dbExecute</span>(con, <span class="st">"CREATE VIEW faik AS SELECT * FROM read_parquet(</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a><span class="st">  'E:/workdata/[projectnumber]/[your-parquet-folder]/faik/**/*.parquet',</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a><span class="st">  hive_partitioning = true)"</span>)</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Lazy dplyr tables - nothing is loaded into R yet</span></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> <span class="fu">tbl</span>(con, <span class="st">"bef"</span>) <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower)</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>faik <span class="ot">&lt;-</span> <span class="fu">tbl</span>(con, <span class="st">"faik"</span>) <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower)</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a><span class="co"># ... filter(), left_join(), summarise() as usual, collect() at the end ...</span></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. When finished</span></span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a><span class="fu">dbDisconnect</span>(con, <span class="at">shutdown =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Edit the paths to your own project. If a register sits in one flat folder with no year subfolders, use <code>'.../faik/*.parquet'</code> and leave out <code>hive_partitioning</code>.</p>
 <p><strong>Why this, and not <code>read_register()</code>, for these steps:</strong></p>
 <ul>
