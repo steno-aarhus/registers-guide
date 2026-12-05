@@ -621,12 +621,17 @@ information.
     // matched through "død".
     // Only a group the typed word itself starts with counts here: "dødsdato"
     // reaches "død", but "mor" must not reach "mortality" and pull doddato up.
+    // A word that is itself in a group reaches only that group: "fødselsdato"
+    // is in the group for age, and reaching "fødsel" as well showed the birth
+    // register above foed_dag.
     var named = {};
-    Object.keys(EXPAND).forEach(function (s) {
-      var reached = terms.some(function (w) {
-        return w === s || (s.length >= 3 && w.indexOf(s) === 0 && w.length - s.length <= 6);
+    terms.forEach(function (w) {
+      var reach = EXPAND[w] ? [w] : Object.keys(EXPAND).filter(function (s) {
+        return s.length >= 3 && w.indexOf(s) === 0 && w.length - s.length <= 6;
       });
-      if (reached) EXPAND[s].forEach(function (x) { named[x] = true; });
+      reach.forEach(function (s) {
+        EXPAND[s].forEach(function (x) { named[x] = true; });
+      });
     });
     // Registers the typed words point to: a register typed by its own name
     // ("lmdb"), or one the synonym list names for a typed word ("medicin" is
@@ -684,9 +689,15 @@ information.
     // another register: "medicin" put MEDICINSK_PARITET (a birth-order column)
     // above every column in LMDB. Among those key columns the order above
     // still holds, so "dødsdato" keeps doddato before pnr.
+    // A column the synonym list names outright comes before those key
+    // columns: the list names it on purpose, and without this "kommune" put
+    // kom fifth. Only when one thing was searched for (one word, or one phrase
+    // from the list such as "date of birth"): in "gestational age" the word
+    // "age" names alder, which is not what the two words together mean.
     function rel(name) {
       var r = nameRank(name);
       if (r === 0) return 0;
+      if (terms.length === 1 && named[name.toLowerCase()]) return 0.25;
       var key = groups[name].some(function (v) {
         return v.key && pointed.indexOf(v.register) !== -1;
       });
@@ -785,16 +796,40 @@ information.
         esc(id) + "</button> " + esc(REG[id].holds || REG[id].name || "") +
         (REG[id].deprecated ? ' <span class="vf-tag vf-warn">closed</span>' : "") + "</li>";
     }
-    var more = suggested.length - 8;
-    var suggest = suggested.length
+    // What goes above the columns. A reader who typed a column name exactly
+    // gets that column first: no register cards or suggestions above it, only
+    // a card for a register code that was typed as well. The column's own
+    // card already says which register it is in. Before, "hfaudd" put the
+    // card for udda above hfaudd.
+    var exactName = order.some(function (name) { return nameRank(name) === 0; });
+    var cardIds = exactName
+      ? pointed.filter(function (id) { return terms.indexOf(id) !== -1; })
+      : pointed;
+    // The suggested registers are for a search that no column answers by
+    // itself. When one of the first eight columns has every typed word (or a
+    // synonym of it) in its name or label, the columns come first and nothing
+    // is suggested above them. Without this, "parity" put three registers
+    // above paritet. "HbA1c results" and "dentist and physiotherapist
+    // services" still get their register suggested: no column says all that,
+    // so the register is the answer.
+    var answered = order.slice(0, 8).some(function (name) {
+      return groups[name].some(function (v) {
+        var own = (v.name + " " + (v.label || "")).toLowerCase();
+        return terms.every(function (t) { return fieldMatch(own, [t], expanded); });
+      });
+    });
+    var shownSuggested = (exactName || answered) ? [] : suggested;
+    var more = shownSuggested.length - 8;
+    var suggest = shownSuggested.length
       ? '<p class="vf-lead">Registers with these words in their description</p>' +
-        '<ul class="vf-suggest">' + suggested.slice(0, 8).map(regLineSuggest).join("") + "</ul>" +
+        '<ul class="vf-suggest">' + shownSuggested.slice(0, 8).map(regLineSuggest).join("") +
+        "</ul>" +
         (more > 0 ? '<p class="vf-note">' + more + " more in the list of all registers " +
           "above.</p>" : "")
       : "";
-    var cards = (pointed.length || suggested.length)
-      ? (pointed.length ? '<p class="vf-lead">Registers to look in</p>' +
-          pointed.map(regCard).join("") : "") +
+    var cards = (cardIds.length || shownSuggested.length)
+      ? (cardIds.length ? '<p class="vf-lead">Registers to look in</p>' +
+          cardIds.map(regCard).join("") : "") +
         suggest + '<p class="vf-lead">Columns</p>'
       : "";
 
