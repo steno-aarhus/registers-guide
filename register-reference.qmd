@@ -60,7 +60,9 @@ by Sundhedsdatastyrelsen on [esundhed.dk](https://www.esundhed.dk/Dokumentation)
 instead, which is also the only source that publishes data types.
 
 Each register links to its own source, and every value set says underneath where
-its codes come from.
+its codes come from. When this page calls a column *confirmed* or *verified*,
+its name was found in one of these published sources; it has not been checked
+against a real delivery.
 
 Those sources change. Registers are extended, columns are added and retired, and
 a code can change meaning without changing its name. Names here are shown after
@@ -626,55 +628,13 @@ One record per person per year - updated when the education level changes.
 {{< include _generated/udda-columns.md >}}
 
 ::: {.callout-important title="`hfaudd` is not an education level - do not read the digits"}
-This is the single easiest mistake to make with UDDA, and it produces wrong
-numbers without any error message. There are **two different code systems**, and
-they look confusingly alike:
-
-  |                               | What it identifies                                | Example                            |
-  | ----------------------------- | ------------------------------------------------- | ---------------------------------- |
-  | **Education code** (`hfaudd`) | *Which* education, as a four-digit DISCED-15 code | `4272` = electrician               |
-  | **Level code**                | *How long/high* the education is, two digits      | `30` = vocational, `70` = master's |
-
-`hfaudd` is an **identifier**, not a scale. The first two digits are simply the
-start of a serial number, and there is no arithmetic relationship between the
-two systems. Taking `substr(hfaudd, 1, 2)` and treating it as the level is
-wrong, and it fails in both directions:
-
-- `hfaudd = 4272` is an **electrician** - vocational, level 30. Reading `42` and
-  comparing it to 40 makes it a *long higher education*.
-- `hfaudd = 0141` is genuinely level 40, *short cycle higher education*.
-  Reading `01` (or `14`, if the column is numeric and the leading zero is gone)
-  matches no level at all, so a real education becomes *missing data*.
-
-**UDDA does not contain the level.** DST's education register holds only
-`HFAUDD`, `HF_KILDE`, `HF_VFRA`, `HF_VTIL` and `INSTNR` - there is no level
-column to read. The level has to come from a **lookup table** that maps each
-education code to its level. See [Socioeconomic
-variables](socioeconomic-variables.qmd#education) for how to do it.
-:::
-
-<details>
-<summary>How often the `substr()` shortcut is actually wrong</summary>
-
-Tested against the full DISCED-15 list, the rule gets **58% of the 4,621 codes
-right**, and 1,149 of them land in a confidently wrong category rather than in
-"unknown". So it is not a rule that fails loudly on odd cases: it is right often
-enough to look like it works, and wrong often enough to move real numbers.
-
-It looks plausible because the level codes (10, 15, 20, 30, 40, 70, 90) have the
-same shape as the first two digits of an education code. That resemblance is a
-coincidence of how the serial numbers were assigned, not a mapping.
-
-</details>
-
-::: {.callout-note}
-**`AUDD` or `UDD` - pick the right lookup.** DISCED-15 has one code for an
-education that is **ongoing or interrupted** (`UDD`) and one for a **completed**
-education (`AUDD`), and DST publishes format tables for both. `hfaudd` is
-*højest fuldførte AUDD*, the highest **completed** education, so an `audd`
-lookup is the one that fits. A `udd` table will still join - it will just match
-some rows, miss others, and never tell you. Naming and paths are in [What a code
-means: DST's format tables](formatting-tables.qmd#education-level).
+`hfaudd` identifies *which* education a person has completed (a four-digit
+DISCED-15 code, `4272` = electrician), not *how long* it is. UDDA has no level
+column, and the first two digits are not the level: `substr(hfaudd, 1, 2)`
+gives wrong numbers without an error. The level comes from DST's `audd` format
+table: [Education level](formatting-tables.qmd#education-level) shows why and
+which file, and [Socioeconomic variables](socioeconomic-variables.qmd#education)
+has the recipe.
 :::
 
 ### UDDF - Education Register, spells {#uddf}
@@ -761,32 +721,13 @@ per child, so a mother of three has three rows; the register is keyed on the
 child through `cpr_barn`.
 
 ::: {.callout-important}
-**Three eras, three different data models, not one register with minor
-revisions.** 1973-1996 was paper form reports; not an "MFR" table, but not
-undocumented either - DST's own **`ftbarn`**/**`ftforael`**/**`ftnaevn`**
-("Fertilitet - børn/forælder/Nævner") datasets cover **1973-2025** and
-explicitly incorporate MFR content (`ftbarn`'s weight/length columns are
-documented as matching MFR, alongside its own `MFR_OPLYSNING` column). These
-are demography datasets (parity, birth spacing, fertility-rate denominators),
-not a clinical birth-event table - see below. 1997-2018 is the wide DST
-table below (`mfr`), marked closed by DST with **no successor named on
-DST's own overview**. The 2019+ register is nonetheless delivered by DST as
-grunddata, as `mfr_nyfoedte` plus ten satellite tables ([Nyt om grunddata, 1st
-quarter
-2025](https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-1-kvartal-2025),
-in Danish). Nineteen of `mfr`'s own columns are flags backed by their
-own separate DST datasets, plus a full stillbirth detail table - see [MFR
-marker sub-cuts](#mfr-markers) and [`MFRDFOED`](#mfrdfoed) below. From 2019
-onwards the register was fully restructured into
-a main table (`Nyfoedte`) plus ten LPR3-style satellite tables per mother
-and child (`Barn_Forloeb`/`Kontakter`/`Diagnoser`/`Procedurer`/`Resultater`
-and the same five `Mor_*` tables) - see [`mfr_nyfoedte`](#mfr-nyfoedte)
-below.
-
-The 2019+ population also differs from the two older eras: 1973-2018
-required the **mother** to have a Danish CPR-number, 2019+ does not ([Danish Health Data Authority (SDS),
-documentation from 2019](https://sundhedsdatastyrelsen.dk/Media/638650989728109987/Dokumentation_Foedselsregisteret_2019_og_frem.xlsx), sheet "Register"). A study spanning this
-boundary is comparing two different populations, not only two table shapes.
+**Three eras, three different data models.** 1973-1996 has no MFR table, only
+DST's fertility datasets [`ftbarn`/`ftforael`/`ftnaevn`](#ftbarn); 1997-2018 is
+the `mfr` table below, with [marker sub-cuts](#mfr-markers) and stillbirths in
+[`mfrdfoed`](#mfrdfoed); 2019 onwards is [`mfr_nyfoedte`](#mfr-nyfoedte) plus ten
+satellite tables. The population changes in 2019 as well. What that means for
+an analysis is on [Pregnancy and birth
+variables](pregnancy-and-birth.qmd#tables).
 :::
 
 `gestationsalder_dage` is in **days**, not weeks. `paritet` counts this birth
@@ -840,28 +781,32 @@ before you pick one for an analysis.
 Supplementary clinical detail for the home-birth subset of `mfr`, joined via
 `FK_MFR` - **not** a separate population: `mfr` already includes home
 births, flagged via its own `FOEDESTED` and `MARKOER_HJEMMEFOEDSEL_BEREGNET`
-columns. This is the DST-native counterpart to a data-management convention
-of splitting the 1997-2018 era into "home" and "not-home" deliveries.
+columns.
 
 ::: {.callout-warning}
 **DST's page gives no Danish label at all for any column here**, not even
 the partial labelling `ftbarn`/`ftforael`/`ftnaevn` have - the thinnest
-documentation of any register in this schema. Every reader_note on this
-register's columns is an informed guess from the variable name alone
-(Danish administrative/clinical vocabulary), not a sourced fact.
+documentation of any register on this page. The notes on its columns below are
+guesses from the Danish variable names alone, not sourced facts.
 :::
 
 {{< include _generated/mfrhjmfo-columns.md >}}
 
 ### Nyfoedte - Medical Birth Register, 2019 onwards {#mfr-nyfoedte}
 
-The current MFR. One row per newborn, live-born or stillborn, in one table
+The current MFR, delivered by DST as grunddata ([Nyt om grunddata, 1st quarter
+2025](https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-1-kvartal-2025),
+in Danish). One row per newborn, live-born or stillborn, in one table
 (for 1997-2018 DST delivers two datasets, see [`MFRDFOED`](#mfrdfoed)).
 Join `Barn_*` satellite tables via `DW_EK_Nyfoedt`, `Mor_*` satellite tables
 via `DW_EK_Foedsel` (see the ten satellite tables below). `Nyfoedte` itself
 already carries a curated subset of medical facts (diagnosis, weight, Apgar
 score, smoking status) that Sundhedsdatastyrelsen resolves from the
 underlying LPR3 contacts.
+
+Unlike the rest of this page, the 2019 tables are shown with the mixed-case
+names Sundhedsdatastyrelsen uses. After `rename_with(tolower)` they are lower
+case: `Vaegt_Barn` becomes `vaegt_barn`.
 
 ::: {.callout-warning}
 **Numeric fields use -1 as "not stated", not `NA`.** `Vaegt_Barn`,
@@ -937,9 +882,9 @@ two tables. Branch on `ResultatType` before parsing `ResultatVaerdi`.
 
 Nineteen of `mfr`'s own `MARKOER_*` columns above are flags only - the actual
 SKS-coded finding behind each one is published as its own separate DST
-dataset, joined back to `mfr` via `FK_MFR`. Confirmed against DST's full
-531-register order list (Bestillingsliste.xlsx) on 2026-09-12, the same
-"home births" relationship `MFRHJMFO` already has to `mfr` (see above).
+dataset, joined back to `mfr` via `FK_MFR`, the same way `MFRHJMFO` is (see
+above). The list is from DST's order list (Bestillingsliste.xlsx), read on 12
+September 2026.
 
 ::: {.callout-warning}
 **DST publishes no labels or value definitions for any column in any of
@@ -999,7 +944,7 @@ your own delivery before you count births.
 **DST gives no label or value definition for any column here**, the same
 thinness as `MFRHJMFO`. Do not confuse this with `LPRMFRDF` ("Dødfødte ud
 fra LPR"), a separate DST register deriving stillbirth data from LPR rather
-than MFR - not modelled in this schema.
+than MFR, and not covered on this page.
 :::
 
 {{< include _generated/mfrdfoed-columns.md >}}
@@ -1117,68 +1062,21 @@ stated, and `sysi` is the table for anything at service level
 ### Laboratory results - Laboratoriedatabasens Forskertabel {#lab-forsker}
 
 Laboratory and blood test results: HbA1c, lipids, creatinine. A **very large
-register**, so filter **before** you `collect()` into R.
+register**, so filter **before** you `collect()` into R. Four things to know,
+each explained on [Laboratory results](laboratory-results.qmd):
 
-::: {.callout-important}
-**It is not a DST register.** This is Laboratoriedatabasens Forskertabel (LAB_F),
-held by Sundhedsdatastyrelsen and reached through Forskerservice. It is not in
-DST's register list. The exact table name can still differ by project: `lab_forsker`
-and `laboratorieproevesvar` are narrower cuts of the same delivery as
-`lab_dm_forsker` (fewer columns, some renamed - see the reader notes on the
-columns below for the exact differences), not separate registers. In the
-clinical epidemiology literature it is usually called RLRR, Register of
-Laboratory Results for Research (see e.g. [Arendt et al.
-2020](https://doi.org/10.2147/CLEP.S245060), Clinical Epidemiology 12:469-475).
-The columns are named in English: `patient_cpr`, `analysiscode`,
-`samplingdate`, `value`, `unit`. NPU (Nomenclature for Properties and Units, the code system for laboratory analyses) is the *coding system* used in
-`analysiscode`, not a column name.
-:::
-
-::: {.callout-warning}
-**Sundhedsdatastyrelsen updated the laboratory delivery on 3 October 2025**
-([announcement
-→](https://sundhedsdatastyrelsen.dk/data-og-registre/forskerservice/om-forskerservice/nyheder-fra-forskerservice/2025/data_laboratoriedatabasen_031025)):
-"Det nye LAB erstatter den tidligere version af LAB." The announcement names
-four tables - `laboratorieproevesvar`, `Dimlaboratoriekoder`, `DimNPU` and
-`Proevesvar_optaelling` - but never mentions `lab_dm_forsker` by name, and does
-not say what happens to projects already using it. The official data
-dictionary this page and the schema are built from
-([PDF](https://sundhedsdatastyrelsen.dk/Media/638651043236441510/Dokumentation%20af%20Labdatabasens%20Forskertabel.pdf))
-is Version 4, dated 1 December 2023 - nearly two years *before* this
-announcement - and documents `lab_dm_forsker` only. So `lab_dm_forsker` is not
-a new "common data model" superseding the older tables; if anything the
-evidence points the other way, with `laboratorieproevesvar` being the one that
-just got new companion tables. Whether `lab_dm_forsker` is being retired, and
-what `laboratorieproevesvar`'s real columns are after the October 2025 change,
-is not resolved here - check the order sheet ("bestillingsark") on
-Sundhedsdatastyrelsen's site, or your own delivery, before relying on either
-name. If you know more about this, please use the feedback box on this page.
-:::
-
-**`value` is text, not a number.** Alongside numeric results it holds a fixed
-set of words - `POSITIV`, `NEGATIV`, `IKKE PÅVIST`, `INGEN VÆKST` and the blood
-type codes. `as.numeric()` turns every one of them into `NA` without warning,
-which drops exactly the samples where something was found.
-
-**Coverage starts in 2008, not the 1990s**, and complete coverage arrives per
-laboratory between 2010 and 2016. Only NPU- and DNK-coded results reach the
-table, about 95 per cent; results with a laboratory's own local code are absent,
-as are patients who declined consent (Sundhedsdatastyrelsen's [documentation of
-the research
-table](https://cdn1.gopublic.dk/sundhedsdatastyrelsen/Media/638651043236441510/Dokumentation%20af%20Labdatabasens%20Forskertabel.pdf)).
-See also [Laboratoriedatabasen
-→](https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/laboratoriedatabasen).
-
-**Need data from before 2008?** [Arendt et al.
-2020](https://doi.org/10.2147/CLEP.S245060) describes a separate regional
-database, LABKA (held by Aarhus University Hospital's Department of Clinical
-Epidemiology, not DST or Forskerservice), with coverage back to 1997 in two
-regions. It is not documented on this page: neither Arendt et al. 2020 nor
-[Grann et al. 2011](https://doi.org/10.2147/CLEP.S17901), the original LABKA
-paper, gives literal column names, only prose descriptions of what the
-database holds, so there is nothing here to check a real delivery against.
-If you have LABKA access, contact the Department of Clinical Epidemiology
-directly for the actual variable list.
+- It is not a DST register but Laboratoriedatabasens Forskertabel (LAB_F,
+  Sundhedsdatastyrelsen's research table, reached through Forskerservice), and
+  the table name differs by project ([why](laboratory-results.qmd#one-delivery-several-names)).
+  The October 2025 delivery may change the names again
+  ([details](laboratory-results.qmd#the-october-2025-delivery-is-unresolved)).
+- `value` is text, not a number: `as.numeric()` silently turns words such as
+  `POSITIV` into `NA` ([how to convert](laboratory-results.qmd#value-is-text)).
+- Coverage starts in 2008 and is complete per laboratory only between 2010 and
+  2016 ([coverage](laboratory-results.qmd#coverage)).
+- Only NPU-coded results (Nomenclature for Properties and Units, the code
+  system in `analysiscode`) and DNK-coded results reach the table ([which
+  results](laboratory-results.qmd#what-reaches-the-table)).
 
 {{< include _generated/lab_dm_forsker-columns.md >}}
 
@@ -1231,8 +1129,5 @@ validity. Cite the profile for each register you use.
   | sysi/sssy (National Health Service Register)                          | [Sahl Andersen et al. 2011](https://doi.org/10.1177/1403494810394718), *Scand J Public Health*     |
   | Laboratory results (overview of Danish laboratory databases)          | [Arendt et al. 2020](https://doi.org/10.2147/CLEP.S245060), *Clin Epidemiol*                           |
 
-**Reporting:** report observational studies following
-[STROBE (Strengthening the Reporting of Observational Studies in Epidemiology)](https://www.strobe-statement.org/checklists/). For register-based /
-routinely-collected-data studies, **RECORD** (Reporting of studies Conducted using Observational Routinely-collected health Data) extends STROBE, and **RECORD-PE**
-covers pharmacoepidemiology specifically - see [RECORD-PE (EQUATOR
-Network)](https://www.equator-network.org/reporting-guidelines/record-pe/).
+**Reporting:** which reporting guideline to follow (STROBE, RECORD,
+RECORD-PE) is on [Plan your study](plan-your-study.qmd#write-an-analysis-plan).
