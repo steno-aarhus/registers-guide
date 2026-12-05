@@ -54,46 +54,24 @@ costs](healthcare-costs.qmd#drg-lpr2-dates)). A value that
 is measured **relative to the index date** (the first outcome after index,
 socioeconomic position, a comorbidity score) is joined on `pnr` + `index_date`, so it still lands on the
 right row when the same person is in the cohort with more than one index date.
-The ER (entity-relationship) diagram below shows both - extracts joined onto the cohort:
+The table shows both kinds of key, for the extracts this page joins onto the
+cohort:
 
-```{mermaid}
-erDiagram
-    full_cohort ||--o| extract_hip_fracture : "pnr + index_date"
-    full_cohort ||--o| extract_ses : "pnr + index_date"
-    full_cohort ||--o| extract_nmi : "pnr + index_date"
-    full_cohort {
-        string pnr PK
-        date index_date PK
-        int exposed
-        string sex
-        date foed_dag
-    }
-    extract_hip_fracture {
-        string pnr FK
-        date index_date FK
-        date event_date
-    }
-    extract_ses {
-        string pnr FK
-        date index_date FK
-        string education_cat
-        string occupation_cat
-        string income_cat
-    }
-    extract_nmi {
-        string pnr FK
-        date index_date FK
-        int nmi
-    }
-```
+  | Extract                 | Joined on            | At most one row per        | Made on                                                    |
+  | ----------------------- | -------------------- | -------------------------- | ---------------------------------------------------------- |
+  | `extract_death`         | `pnr`                | person                     | [Death and emigration](death-and-emigration.qmd#date-of-death) |
+  | `extract_emigration`    | `pnr` + `index_date` | person and index date      | [Death and emigration](death-and-emigration.qmd#emigration) |
+  | `extract_hip_fracture`  | `pnr` + `index_date` | person and index date      | [Outcomes](outcomes.qmd)                                   |
+  | `extract_ses`           | `pnr` + `index_date` | person and index date      | [Socioeconomic variables](socioeconomic-variables.qmd)     |
+  | `extract_nmi`           | `pnr` + `index_date` | person and index date      | [Nordic Multimorbidity Index](nmi.qmd)                     |
 
-The key is marked PK (primary key) in the cohort and FK (foreign key) in each
-extract. The symbol `||--o|` is standard ER notation ("crow's foot"): `||` =
-exactly one, `o|` = zero or one. So the line reads: each person in the cohort
-matches **zero or one** row in the extract.
+The date of death belongs to the person, so it is joined on `pnr` alone, and a
+person with two index dates gets the same date of death on both rows. The other
+extracts depend on the index date, so the same person can have a different
+value on each row.
 
-This describes the **shape you must ensure before the join** - not something
-`left_join()` checks or fixes. If an extract has several rows per `pnr`,
+The third column is the **shape you must ensure before the join** - not something
+`left_join()` checks or fixes. If an extract has several rows per key,
 `left_join()` happily proceeds and duplicates the cohort rows (row explosion).
 That is why the callout above tells you to get each extract down to one row per
 person *first*, and why check 1 in [Validate your join](#validate-your-join)
