@@ -149,13 +149,15 @@ online. The project uses `%>%`, but if you write `|>` that is perfectly fine.
 
 ## Data loading {#data-loading}
 
-### `open_dataset("path")` <small>- `arrow`</small>
+### `read_register("name")` <small>- `fastreg`</small> {#read-register}
 
-**What it does:** opens a lazy connection to a parquet file or folder.
+**What it does:** opens a lazy connection to a register stored as parquet. Without
+fastreg, `open_dataset("path")` from `arrow` does the same from a path (the
+other tabs below).
 
 **Analogy:** Imagine calling the library and asking them to find all books about
 cardiac surgery from 1990 to 2020. The librarian says "yes, I'll find those" -
-but they have not arrived yet. That is exactly what `open_dataset()` does: it
+but they have not arrived yet. That is exactly what `read_register()` does: it
 tells the computer *what* you want, but the data has not been fetched into
 memory yet. The rest of your commands (`filter`, `select`) add further
 instructions, before you finally say "send them now" - that is `collect()`.
@@ -169,8 +171,9 @@ bef <- read_register("bef") %>% rename_with(tolower) # by name - fastreg knows t
 ```
 
 `read_register()` finds the path from your project config (set once) - see
-[Point fastreg at your registers](parquet-and-fastreg.qmd#fastreg-paths). It returns a DuckDB
-connection.
+[Point fastreg at your registers](parquet-and-fastreg.qmd#fastreg-paths). It returns a lazy
+DuckDB table; which kind depends on the [fastreg
+version](parquet-and-fastreg.qmd#fastreg-versions).
 
 It can only find registers in fastreg's own format
 (`<register>/year=YYYY/part-XXX.parquet`). If it does not know the name, list
@@ -218,8 +221,8 @@ bef <- open_dataset("path/to/bef/") %>%
   rename_with(tolower)
 ```
 
-You do not need this step with `read_register()` (fastreg) - they hand you a
-DuckDB connection already, so the `to_duckdb()` conversion is built in. For when
+You do not need this step with `read_register()` (fastreg) - it hands you a
+DuckDB-backed table already, so the `to_duckdb()` conversion is built in. For when
 to use which, see [Read a register: Arrow vs.
 DuckDB](extraction-step-by-step.qmd#arrow-vs-duckdb).
 :::
@@ -631,15 +634,11 @@ icd3 %in% c("G30", "F00", "F03") # TRUE for these three codes, FALSE for everyth
 atc %in% !!my_atc # TRUE for all ATC codes on your local list (!! - see below)
 ```
 
-You will see `%in%` in almost every `filter()` call in the project.
-
-On a register opened with `read_register()` from fastreg 0.14.1 (the version on
-CRAN), `%in%` on a text column stops with the error "filter pushdown ... not
-supported yet" before anything is collected. There, keep the rows with
-`semi_join(tibble(atc = my_atc), by = "atc", copy = TRUE)` instead, as the
-guide's extraction examples do; see [Extract from
-LPR](extract-from-lpr.qmd#before-you-run). After `collect()`, `%in%` works as
-usual.
+On a register opened with `read_register()` from fastreg 0.14.1, `%in%` on a
+text column such as `atc` stops before anything is collected. Keep the rows
+with `semi_join(tibble(atc = my_atc), by = "atc", copy = TRUE)` instead, or use
+`%in%` after `collect()` ([why, and which forms
+work](extraction-step-by-step.qmd#in-text-column)).
 
 ::: {.callout-note}
 **Sending a local list into a lazy query - two ways.** The register is not in R
@@ -650,8 +649,8 @@ that name, the column wins and you quietly get the wrong rows.
 - **`!!`** forces the vector's contents into the query:
   `filter(c_diag %in% !!my_codes)`. Explicit, guards against that name clash,
   and what this guide uses for number columns and for the result of a function
-  such as `substr()`. Directly on a text column it stops on fastreg 0.14.1, as
-  described above.
+  such as `substr()`. Directly on a text column it stops on fastreg 0.14.2 and
+  older, as described above.
 - **`semi_join()`** sends the list over as a temporary table:
   `semi_join(tibble(c_diag = my_codes), by = "c_diag", copy = TRUE)`. Needs no
   `!!`, and holds up better for very long lists, where `!!` writes the whole
@@ -932,6 +931,9 @@ the list up. `!!` is the equivalent of holding the list up.
 ```r {.fragment}
 filter(atc %in% !!my_atc) # !! says: "my_atc is an R vector, not a column name"
 ```
+
+`atc` is a text column, so on a lazy register from fastreg 0.14.1 run this line
+after `collect()` ([why](extraction-step-by-step.qmd#in-text-column)).
 
 You will see `!!` in front of local R variables (typically code and year lists)
 inside `filter()` calls.
@@ -1217,7 +1219,7 @@ fine but the answer is wrong," see [DST pitfalls](dst-pitfalls.qmd).
 ```r
 class(my_object)
 # "tbl_df" "data.frame"        -> data is in R's memory
-# "duckplyr_df" "tbl_df" ...   -> duckplyr frame (newer fastreg): looks like a tibble, but may still be lazy
+# "prudent_duckplyr_df" ...    -> lazy duckplyr table (fastreg 0.14.3 or newer): says "data.frame", but nothing is fetched yet
 # "tbl_duckdb_connection"      -> lazy DuckDB query, not yet fetched
 # "arrow_dplyr_query"          -> lazy Arrow query, not yet fetched
 # "FileSystemDataset" ...      -> Arrow dataset straight from open_dataset()
