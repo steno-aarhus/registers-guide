@@ -16,14 +16,13 @@ If you would rather not match and instead adjust for confounders in the
 analysis, go to [Without matching](#without-matching-an-unmatched-comparison-group)
 near the end of the page.
 
-**Before this page:** from [Build your study
-population](build-study-population.qmd), in the same R session: `exposed` (after
-Steps 3 and 4, with `pnr`, `index_date`, `exposed = 1`, `foed_dag` and `koen`),
-the person table `persons`, `migrations`, the function `residence_spells()`,
-`diagnoses`, `OUTCOME_CODES`, and the exposure tables `exp_lpr2` and
-`exp_lpr3` from Example A. Example B makes no such tables: with it, or another
-exposure, use the table of every exposure event you had before one row per
-person was taken.
+**Before this page:** four files from [Build your study
+population](build-study-population.qmd): `00_population.R` (the person table,
+migrations and residence functions, [Step 1](build-study-population.qmd#person-table));
+`path/to/exposure_events.rds` (every exposure event, Step 2);
+`path/to/outcome_diagnoses.rds` (Step 3); and `path/to/exposed.rds` (the
+exposed after [Step 4](build-study-population.qmd#step-4), with `pnr`,
+`index_date`, `exposed = 1`, `foed_dag` and `koen`).
 
 ::: {.callout-warning title="Structural guidance, not verified code"}
 The examples show the shape of each step. They have **not yet been run end to end
@@ -181,9 +180,11 @@ follow-up](joins.qmd#derived-variables-create-new-columns).
 library(dplyr)     # mutate, distinct
 library(lubridate) # year()
 
+source("00_population.R")  # persons, migrations, residence_spells(), eligible_on() (Build your study population, Step 1)
+
 RATIO <- 5L        # comparison persons per exposed
 
-exposed <- exposed %>%
+exposed <- readRDS("path/to/exposed.rds") %>%   # the exposed after Step 4 on Build your study population
   mutate(
     birth_year = year(foed_dag),                          # matching variable
     sex        = if_else(koen == 1L, "Male", "Female")    # the sex code (1/2) as readable text (matching variable)
@@ -231,22 +232,25 @@ Each date table ends up as one row per person (just the date eligibility
 depends on), so the pool join below keys on `pnr` (the pseudonymised person ID): these dates belong to the
 person, not to an index date.
 
-`diagnoses` is the table you built on [Build your study
+`diagnoses` is the table you saved on [Build your study
 population](build-study-population.qmd) in Step 3 with `get_lpr_diagnoses()`:
 every contact with an outcome code, for everyone in [BEF](register-reference.qmd#bef) (the population register) and not only the
 exposed, with the columns `pnr`, `date_contact` and `icd3`. It is not a raw
 register: the diagnosis registers (`lpr_diag`, `lpr_a_diagnose`) have neither
 `pnr` nor a date, which is why [Extract from LPR](extract-from-lpr.qmd) joins
-and combines them first. `exposure_raw` is built in 2.2 below from the
-procedure tables in Example A on that page.
+and combines them first. `exposure_events.rds` holds every exposure event saved
+in Step 2 on that page, before one row per person was taken.
 
 ```r
 # Extract eligibility dates for the WHOLE population ---------------------------
 library(dplyr)
 
+OUTCOME_CODES <- c("S72")   # the same outcome codes as on Build your study population, Step 3
+
 # 2.1 First outcome date for EVERYONE ------------------------------------------
-# 'diagnoses' is the table from Build your study population, Step 3 (see the note above): outcome contacts for everyone in BEF.
+# outcome_diagnoses.rds is from Build your study population, Step 3 (see the note above): outcome contacts for everyone in BEF.
 # Filter on the outcome codes -> all persons with the diagnosis, regardless of exposure.
+diagnoses <- readRDS("path/to/outcome_diagnoses.rds")
 outcome <- diagnoses %>%
   filter(icd3 %in% OUTCOME_CODES) %>%                # the same outcome codes you used to exclude prevalent cases
   group_by(pnr) %>%
@@ -258,10 +262,9 @@ outcome <- diagnoses %>%
 # 2.2 First exposure date for EVERYONE -----------------------------------------
 # Same source you used to DEFINE exposure in Build your study population, but without restricting to the exposed -
 # future-exposed people (crossover) also need a date.
-# exp_lpr2 and exp_lpr3 are the procedure tables from Build your study population, Example A, BEFORE one row
-# per person was taken and before prevalent cases were excluded. With another exposure
-# (e.g. Example B), use the table you had at that same point.
-exposure_raw <- bind_rows(exp_lpr2, exp_lpr3) %>%     # every exposure event, LPR2 and LPR3
+# exposure_events.rds holds every exposure event from Build your study population, Step 2,
+# BEFORE one row per person was taken and before prevalent cases were excluded.
+exposure_raw <- readRDS("path/to/exposure_events.rds") %>% # every exposure event
   select(pnr, exposure_date = index_date)             # the event date, renamed to exposure_date
 
 exp_dt <- exposure_raw %>%                            # one row per exposure event
