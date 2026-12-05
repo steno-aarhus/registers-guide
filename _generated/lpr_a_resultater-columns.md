@@ -15,7 +15,7 @@
 | **`DW_EK_KONTAKT`** | character | join key | Contact identifier |
 | **`DW_EK_PROCEDUREREGISTRERING`** | character | join key | Procedure registration identifier |
 | `DW_EK_RESULTATINDBERETNING` | character | identifier | Result report identifier |
-| `LPRINDBERETNINGSSYSTEM` | character | code | Reporting system |
+| [`LPRINDBERETNINGSSYSTEM`](#var-lpr_a_resultater-lprindberetningssystem) | character | code | Reporting system |
 | [`RES_INDB_ANS`](#var-lpr_a_resultater-res_indb_ans) | character | code | Result reported by code |
 | `RES_INDB_ANS_INST` | character | code | Responsible institution code |
 | `RES_INDB_LPR_ENTITY_ID` | character | code | Result report LPR entity ID |
@@ -35,6 +35,7 @@
 | `TRIGGERTYPE` | character | code | Trigger type code |
 
 - []{#var-lpr_a_resultater-dw_ek_forloeb}**`DW_EK_FORLOEB`:** A result report is always tied to at least a course, per LPR3_F's guidance (section 3.7) - dw_ek_forloeb should be the most reliably populated of the three join keys here.
+- []{#var-lpr_a_resultater-lprindberetningssystem}**`LPRINDBERETNINGSSYSTEM`:** Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-lpr_a_resultater-lprindberetningssystem).
 - []{#var-lpr_a_resultater-res_indb_ans}**`RES_INDB_ANS`:** Reads as the responsible (ansvarlig) reporter of the result - not confirmed by DST documentation beyond the column name.
 - []{#var-lpr_a_resultater-res_type}**`RES_TYPE`:** Marks which of the four RES_VAERDI_* typed columns is actually populated for this row - not confirmed by DST documentation, inferred from the four parallel typed value columns below.
 - []{#var-lpr_a_resultater-res_udfoert_tidspunkt}**`RES_UDFOERT_TIDSPUNKT`:** When the underlying clinical event happened, distinct from res_indb_tidspunkt (when the report was submitted).
@@ -59,7 +60,9 @@
 | --- | --- |
 | `lprindberetningssystem` | `LPR3`, `MiniPAS`, `LPR2`, `LPR1` |
 
-- **`lprindberetningssystem`:** Confirm the exact strings with `count(lprindberetningssystem)` before relying on "LPR2" or "LPR1" in a filter: they are well-established as concepts in this guide, but nobody has confirmed the literal value on a delivery the way it was done for "LPR3". "MiniPAS" is safe to rely on, since kont_type.yaml's coalescing logic already depends on it being exactly that string. This column is unrelated to LPR_F vs LPR_A: that choice is made before you open a file, this one lives inside the file you already chose.
+What these code systems are:
+
+- []{#cs-lpr_a_resultater-lprindberetningssystem}**`lprindberetningssystem`, Reporting system (LPR_A lprindberetningssystem):** Which historical reporting-system generation a lpr_a_kontakt, lpr_a_diagnose or lpr_a_procregistrering row was originally reported through. Do not confuse this with LPR_F vs LPR_A: that is a choice of DELIVERY FORMAT (which files you even read, kontakter/diagnoser/forloeb vs lpr_a_kontakt/lpr_a_diagnose), decided before you open a file. This column is a value INSIDE the LPR_A files, telling you which of several older reporting systems' migrated history a given row within LPR_A came from, since lpr_a_kontakt is a single consolidated table holding migrated history as well as current LPR3 reporting. See "LPR_A vs LPR_F" on the Understand LPR page. Confirm the exact strings with `count(lprindberetningssystem)` before relying on "LPR2" or "LPR1" in a filter: they are well-established as concepts in this guide, but nobody has confirmed the literal value on a delivery the way it was done for "LPR3". "MiniPAS" is safe to rely on, since kont_type.yaml's coalescing logic already depends on it being exactly that string. This column is unrelated to LPR_F vs LPR_A: that choice is made before you open a file, this one lives inside the file you already chose.
 
 Where these values come from:
 

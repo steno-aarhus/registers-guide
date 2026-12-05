@@ -7,7 +7,7 @@
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **[`dw_ek_kontakt`](#var-lpr_a_procregistrering-dw_ek_kontakt)** | character | join key | Contact identifier |
-| `proc_kode` | character | code | Procedure code |
+| [`proc_kode`](#var-lpr_a_procregistrering-proc_kode) | character | code | Procedure code |
 | [`proc_starttidspunkt`](#var-lpr_a_procregistrering-proc_starttidspunkt) | datetime | date | Procedure start |
 | [`proc_kode_type`](#var-lpr_a_procregistrering-proc_kode_type) | character | code | Procedure code type |
 | `proc_sluttidspunkt` | datetime | date | Procedure end |
@@ -19,12 +19,13 @@
 **Worth knowing about the columns above:**
 
 - []{#var-lpr_a_procregistrering-dw_ek_kontakt}**`dw_ek_kontakt`:** The key to lpr_a_kontakt, which is where pnr lives. This table carries no person identifier of its own. Empty by design for course procedures, which are done without the patient present (conferences, statements, analyses, assessments). Those carry dw_ek_forloeb instead. Sundhedsdatastyrelsen expects relatively few of them among the surgical procedures (Vejledning til LPR3_F, section 3.4).
+- []{#var-lpr_a_procregistrering-proc_kode}**`proc_kode`:** Codes: [SKS procedure codes](#cs-lpr_a_procregistrering-sks).
 - []{#var-lpr_a_procregistrering-proc_starttidspunkt}**`proc_starttidspunkt`:** A datetime, not a date. as.Date() it before comparing with an index date.
 - []{#var-lpr_a_procregistrering-proc_kode_type}**`proc_kode_type`:** "P" marks a procedure, "+" an add-on code. An add-on code modifies the procedure above it and is not a procedure in its own right, so counting all rows overcounts. LPR3 also has a third type, "I" for indication: the overall aim of the treatment or the specific indication for a procedure. Reporting it is voluntary, it is not a procedure, and the data do not say which of the other procedures on the contact or course it refers to. In Sundhedsdatastyrelsen's LPR3_F model the "I" rows sit only with the non-surgical procedures. Check whether your LPR_A table has them before counting (Vejledning til LPR3_F, sections 3.4-3.5).
-- []{#var-lpr_a_procregistrering-proc_parent_kode}**`proc_parent_kode`:** LPR3 nests procedures the same way it nests diagnoses: an add-on code points at the procedure it belongs to.
+- []{#var-lpr_a_procregistrering-proc_parent_kode}**`proc_parent_kode`:** Codes: [SKS procedure codes](#cs-lpr_a_procregistrering-sks). LPR3 nests procedures the same way it nests diagnoses: an add-on code points at the procedure it belongs to.
 - []{#var-lpr_a_procregistrering-dw_ek_forloeb}**`dw_ek_forloeb`:** One level above the contact. Where dw_ek_kontakt is empty, this is the only route back to a person, and it reaches a whole course of treatment rather than a single contact.
 - []{#var-lpr_a_procregistrering-flag_proc_uden_kont}**`flag_proc_uden_kont`:** Flags a procedure with no contact attached. Those rows cannot be joined to lpr_a_kontakt at all, so a plain inner join drops them silently.
-- []{#var-lpr_a_procregistrering-lprindberetningssystem}**`lprindberetningssystem`:** Filter to "LPR3" when combining with LPR2, or contacts reported under both systems are counted twice. See: [Pitfall: the lpr_a tables are not pure LPR3](dst-pitfalls.qmd#lpr-a-not-pure-lpr3).
+- []{#var-lpr_a_procregistrering-lprindberetningssystem}**`lprindberetningssystem`:** Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-lpr_a_procregistrering-lprindberetningssystem). Filter to "LPR3" when combining with LPR2, or contacts reported under both systems are counted twice. See: [Pitfall: the lpr_a tables are not pure LPR3](dst-pitfalls.qmd#lpr-a-not-pure-lpr3).
 
 <details>
 <summary>All other columns (11)</summary>
@@ -66,8 +67,10 @@
 | `sks` | Not listed here - see [DST's classification](https://medinfo.dk/sks/brows.php) |
 | `lprindberetningssystem` | `LPR3`, `MiniPAS`, `LPR2`, `LPR1` |
 
-- **`sks`:** The codes are hierarchical, so a prefix match selects a whole branch. That also makes it easy to select more than you meant: check how many characters your intended group actually needs before filtering with starts_with().
-- **`lprindberetningssystem`:** Confirm the exact strings with `count(lprindberetningssystem)` before relying on "LPR2" or "LPR1" in a filter: they are well-established as concepts in this guide, but nobody has confirmed the literal value on a delivery the way it was done for "LPR3". "MiniPAS" is safe to rely on, since kont_type.yaml's coalescing logic already depends on it being exactly that string. This column is unrelated to LPR_F vs LPR_A: that choice is made before you open a file, this one lives inside the file you already chose.
+What these code systems are:
+
+- []{#cs-lpr_a_procregistrering-sks}**`sks`, SKS procedure codes:** Sundhedsvaesenets Klassifikations System. The procedure branch of the same classification that supplies diagnosis codes, used in LPR_SKSOPR and LPR_SKSUBE. Surgical procedures sit under K, examinations and other non-surgical procedures under the remaining letters. The codes are hierarchical, so a prefix match selects a whole branch. That also makes it easy to select more than you meant: check how many characters your intended group actually needs before filtering with starts_with().
+- []{#cs-lpr_a_procregistrering-lprindberetningssystem}**`lprindberetningssystem`, Reporting system (LPR_A lprindberetningssystem):** Which historical reporting-system generation a lpr_a_kontakt, lpr_a_diagnose or lpr_a_procregistrering row was originally reported through. Do not confuse this with LPR_F vs LPR_A: that is a choice of DELIVERY FORMAT (which files you even read, kontakter/diagnoser/forloeb vs lpr_a_kontakt/lpr_a_diagnose), decided before you open a file. This column is a value INSIDE the LPR_A files, telling you which of several older reporting systems' migrated history a given row within LPR_A came from, since lpr_a_kontakt is a single consolidated table holding migrated history as well as current LPR3 reporting. See "LPR_A vs LPR_F" on the Understand LPR page. Confirm the exact strings with `count(lprindberetningssystem)` before relying on "LPR2" or "LPR1" in a filter: they are well-established as concepts in this guide, but nobody has confirmed the literal value on a delivery the way it was done for "LPR3". "MiniPAS" is safe to rely on, since kont_type.yaml's coalescing logic already depends on it being exactly that string. This column is unrelated to LPR_F vs LPR_A: that choice is made before you open a file, this one lives inside the file you already chose.
 
 Where these values come from:
 

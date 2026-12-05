@@ -14,7 +14,7 @@
 
 **Worth knowing about the columns above:**
 
-- []{#var-udda-hfaudd}**`hfaudd`:** A code for which education, not for its level. UDDA carries no level column at all, so the level has to come from a lookup table. See: [Socioeconomic variables: education](socioeconomic-variables.qmd#education); [Format tables: education level](formatting-tables.qmd#education-level).
+- []{#var-udda-hfaudd}**`hfaudd`:** Codes: [DISCED-15 AUDD (completed education)](#cs-udda-hfaudd). A code for which education, not for its level. UDDA carries no level column at all, so the level has to come from a lookup table. See: [Socioeconomic variables: education](socioeconomic-variables.qmd#education); [Format tables: education level](formatting-tables.qmd#education-level).
 - []{#var-udda-udd}**`udd`:** Not the same code system as hfaudd. Under DISCED-15, AUDD codes describe a completed education and UDD codes one that is ongoing or was interrupted, so a lookup table built for one will not fit the other. DST flags a data break within this variable. A UDD code normally stays with the same programme, which is why DST names it as the code to follow a programme over time, but DST has occasionally merged two codes into one or split one into two. The 8-digit classification code attached to a UDD code can change (nursing, for example, moved from short to medium-length higher education), so DST advises keeping the UDD code in historical data and applying the latest classification to every year. DST stores the codes as numbers, so leading zeros are dropped.
 - []{#var-udda-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).
 
@@ -59,7 +59,9 @@
 | --- | --- |
 | `hfaudd` | Not listed here - see [DST's classification](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/disced15-audd) |
 
-- **`hfaudd`:** This is an identifier, not a scale. The level (short, medium, long) has to be looked up in a separate table, and cannot be read off the digits: 4112 is an electrician, and taking the first two digits as a level code makes it a long higher education. DST documents the ongoing-education codes separately as DISCED-15 UDD.
+What these code systems are:
+
+- []{#cs-udda-hfaudd}**`hfaudd`, DISCED-15 AUDD (completed education):** The code for a completed education under DISCED-15. Four digits identifying which education, not how long or how high it is. DISCED-15 has a separate code for an ongoing or interrupted education (UDD). This is an identifier, not a scale. The level (short, medium, long) has to be looked up in a separate table, and cannot be read off the digits: 4112 is an electrician, and taking the first two digits as a level code makes it a long higher education. DST documents the ongoing-education codes separately as DISCED-15 UDD.
 
 Where these values come from:
 

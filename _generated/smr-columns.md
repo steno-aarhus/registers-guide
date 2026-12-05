@@ -21,7 +21,7 @@
 - []{#var-smr-d_adm}**`d_adm`:** A datetime, not a date. For a continuous infusion some regions report the start and some the take-down time, and this changed over time; see the region tables in section 4.1.11.
 - []{#var-smr-v_cpr}**`v_cpr`:** The patient's CPR number or a replacement CPR number. Replacement numbers are not unique across regions, so SDS says to read this column together with `k_region_id`. Check the name in your delivery with `colnames()` before joining to `bef`.
 - []{#var-smr-v_adm_dosis}**`v_adm_dosis`:** The dose given, or the total amount dispensed. Before reporting guide 2.0 several regions also reported dose 0 for administrations that were planned but not given, and the components of a mixture may carry no dose. Read it with `v_adm_dosis_enhed`.
-- []{#var-smr-c_atc}**`c_atc`:** The ATC code valid at the time of administration, at level 5 where possible. WHO revises ATC every year, so a drug can change code during your study period: filter on the old and the new code. Some rows from Midtjylland and Syddanmark have "ÅÅ" instead of an ATC code.
+- []{#var-smr-c_atc}**`c_atc`:** Codes: [ATC (Anatomical Therapeutic Chemical)](#cs-smr-atc). The ATC code valid at the time of administration, at level 5 where possible. WHO revises ATC every year, so a drug can change code during your study period: filter on the old and the new code. Some rows from Midtjylland and Syddanmark have "ÅÅ" instead of an ATC code.
 - []{#var-smr-c_slettet}**`c_slettet`:** 1 for a row that was reported and later deleted in the hospital system. Deleted rows stay in the register, so drop them before counting.
 
 <details>
@@ -93,7 +93,9 @@
 | --- | --- |
 | `atc` | Not listed here - see [DST's classification](https://atcddd.fhi.no/atc/structure_and_principles/) |
 
-- **`atc`:** As a rule, filter on the full 7-character code rather than on the level columns: `atc2` holds three characters, so a longer pattern matched against it can never match, and it returns nothing at all with no error. The level columns are well suited to grouping, and to filtering when every code you want is the same length as the column.
+What these code systems are:
+
+- []{#cs-smr-atc}**`atc`, ATC (Anatomical Therapeutic Chemical):** The WHO classification of medicines. Five cumulative levels: 1 character (anatomical main group), 3 (therapeutic subgroup), 4 (pharmacological subgroup), 5 (chemical subgroup), 7 (chemical substance). Each level repeats the levels above it and adds characters, so C09AA05 contains C, C09, C09A and C09AA. As a rule, filter on the full 7-character code rather than on the level columns: `atc2` holds three characters, so a longer pattern matched against it can never match, and it returns nothing at all with no error. The level columns are well suited to grouping, and to filtering when every code you want is the same length as the column.
 
 Where these values come from:
 

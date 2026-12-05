@@ -5,7 +5,11 @@
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`recnum`** | character | join key | Contact identifier |
-| `c_opr` | character | code | Procedure code |
+| [`c_opr`](#var-t_psyk_sksube-c_opr) | character | code | Procedure code |
+
+**Worth knowing about the columns above:**
+
+- []{#var-t_psyk_sksube-c_opr}**`c_opr`:** Codes: [SKS procedure codes](#cs-t_psyk_sksube-sks).
 
 <details>
 <summary>All other columns (7)</summary>
@@ -15,12 +19,13 @@
 | `c_oafd` | character | code | Performing department |
 | [`c_oprart`](#var-t_psyk_sksube-c_oprart) | character | code | Procedure code type |
 | `c_osgh` | character | code | Performing hospital |
-| `c_tilopr` | character | code | Supplementary procedure code |
+| [`c_tilopr`](#var-t_psyk_sksube-c_tilopr) | character | code | Supplementary procedure code |
 | `d_odto` | date | date | Procedure date |
 | `v_ominut` | numeric | value | Procedure time, minutes |
 | `v_otime` | numeric | value | Procedure time, hour |
 
 - []{#var-t_psyk_sksube-c_oprart}**`c_oprart`:** Same '+' add-on mechanism as t_psyk_sksopr.yaml's c_oprart.
+- []{#var-t_psyk_sksube-c_tilopr}**`c_tilopr`:** Codes: [SKS procedure codes](#cs-t_psyk_sksube-sks).
 
 </details>
 
@@ -37,7 +42,9 @@
 | --- | --- |
 | `sks` | Not listed here - see [DST's classification](https://medinfo.dk/sks/brows.php) |
 
-- **`sks`:** The codes are hierarchical, so a prefix match selects a whole branch. That also makes it easy to select more than you meant: check how many characters your intended group actually needs before filtering with starts_with().
+What these code systems are:
+
+- []{#cs-t_psyk_sksube-sks}**`sks`, SKS procedure codes:** Sundhedsvaesenets Klassifikations System. The procedure branch of the same classification that supplies diagnosis codes, used in LPR_SKSOPR and LPR_SKSUBE. Surgical procedures sit under K, examinations and other non-surgical procedures under the remaining letters. The codes are hierarchical, so a prefix match selects a whole branch. That also makes it easy to select more than you meant: check how many characters your intended group actually needs before filtering with starts_with().
 
 Where these values come from:
 

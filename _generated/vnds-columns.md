@@ -13,7 +13,7 @@
 
 **Worth knowing about the columns above:**
 
-- []{#var-vnds-indud_kode}**`indud_kode`:** See: [Build your study population: use BEF and VNDS together](build-study-population.qmd#use-bef-and-vnds-together); [Death and emigration: the first emigration after index](death-and-emigration.qmd#emigration).
+- []{#var-vnds-indud_kode}**`indud_kode`:** Codes: [Indud_kode (migration direction)](#cs-vnds-indud_kode). See: [Build your study population: use BEF and VNDS together](build-study-population.qmd#use-bef-and-vnds-together); [Death and emigration: the first emigration after index](death-and-emigration.qmd#emigration).
 - []{#var-vnds-haend_dato}**`haend_dato`:** See: [Death and emigration: the first emigration after index](death-and-emigration.qmd#emigration).
 - []{#var-vnds-indud_land}**`indud_land`:** Not listed in the guide's own table. The country code set has not been sourced.
 
@@ -42,7 +42,9 @@
 | --- | --- |
 | `indud_kode` | `I` Indvandring, `U` Udvandring |
 
-- **`indud_kode`:** Use `U` for censoring at emigration. People who never emigrated have no `U` event at all, so they are simply absent rather than carrying a missing date. Two caveats from the guide: CPR only has complete immigration and emigration data from 1971, so someone who immigrated before that has no event and looks resident since birth; and a move to Greenland is a status of its own in CPR rather than an emigration. Confirm the values on your own delivery.
+What these code systems are:
+
+- []{#cs-vnds-indud_kode}**`indud_kode`, Indud_kode (migration direction):** Whether a migration event is an immigration or an emigration. Use `U` for censoring at emigration. People who never emigrated have no `U` event at all, so they are simply absent rather than carrying a missing date. Two caveats from the guide: CPR only has complete immigration and emigration data from 1971, so someone who immigrated before that has no event and looks resident since birth; and a move to Greenland is a status of its own in CPR rather than an emigration. Confirm the values on your own delivery.
 
 Where these values come from:
 

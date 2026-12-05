@@ -8,9 +8,14 @@
 | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier |
 | `doedsdato` | date | date | Date of death |
-| `doedsaarsag_tilgrundliggende` | character | code | Underlying cause of death |
-| `doedsaarsag_kode_1` | character | code | Cause of death, code 1 |
+| [`doedsaarsag_tilgrundliggende`](#var-dodsaarsager-doedsaarsag_tilgrundliggende) | character | code | Underlying cause of death |
+| [`doedsaarsag_kode_1`](#var-dodsaarsager-doedsaarsag_kode_1) | character | code | Cause of death, code 1 |
 | `doedsmaade_kode` | character | code | Manner of death |
+
+**Worth knowing about the columns above:**
+
+- []{#var-dodsaarsager-doedsaarsag_tilgrundliggende}**`doedsaarsag_tilgrundliggende`:** Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).
+- []{#var-dodsaarsager-doedsaarsag_kode_1}**`doedsaarsag_kode_1`:** Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).
 
 <details>
 <summary>All other columns (34)</summary>
@@ -30,13 +35,13 @@
 | `cprtype` | character | code |  |
 | `doedsaarsag_gruppering_a_kode` | character | code |  |
 | `doedsaarsag_gruppering_b_kode` | character | code |  |
-| `doedsaarsag_kode_2` | character | code |  |
-| `doedsaarsag_kode_3` | character | code |  |
-| `doedsaarsag_kode_4` | character | code |  |
-| `doedsaarsag_kode_a` | character | code |  |
-| `doedsaarsag_kode_b` | character | code |  |
-| `doedsaarsag_kode_c` | character | code |  |
-| `doedsaarsag_kode_d` | character | code |  |
+| [`doedsaarsag_kode_2`](#var-dodsaarsager-doedsaarsag_kode_2) | character | code |  |
+| [`doedsaarsag_kode_3`](#var-dodsaarsager-doedsaarsag_kode_3) | character | code |  |
+| [`doedsaarsag_kode_4`](#var-dodsaarsager-doedsaarsag_kode_4) | character | code |  |
+| [`doedsaarsag_kode_a`](#var-dodsaarsager-doedsaarsag_kode_a) | character | code |  |
+| [`doedsaarsag_kode_b`](#var-dodsaarsager-doedsaarsag_kode_b) | character | code |  |
+| [`doedsaarsag_kode_c`](#var-dodsaarsager-doedsaarsag_kode_c) | character | code |  |
+| [`doedsaarsag_kode_d`](#var-dodsaarsager-doedsaarsag_kode_d) | character | code |  |
 | `doedsstatusdato` | date | date |  |
 | `doedssted_praecisering_kode` | character | code |  |
 | `doedstidspunkt` | date | date |  |
@@ -53,6 +58,13 @@
 | `sygehus_sorkode` | character | code |  |
 
 - []{#var-dodsaarsager-dw_ek_borger}**`dw_ek_borger`:** An LPR3-style surrogate key alongside pnr. Not present in the two older cause-of-death registers.
+- []{#var-dodsaarsager-doedsaarsag_kode_2}**`doedsaarsag_kode_2`:** Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).
+- []{#var-dodsaarsager-doedsaarsag_kode_3}**`doedsaarsag_kode_3`:** Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).
+- []{#var-dodsaarsager-doedsaarsag_kode_4}**`doedsaarsag_kode_4`:** Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).
+- []{#var-dodsaarsager-doedsaarsag_kode_a}**`doedsaarsag_kode_a`:** Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).
+- []{#var-dodsaarsager-doedsaarsag_kode_b}**`doedsaarsag_kode_b`:** Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).
+- []{#var-dodsaarsager-doedsaarsag_kode_c}**`doedsaarsag_kode_c`:** Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).
+- []{#var-dodsaarsager-doedsaarsag_kode_d}**`doedsaarsag_kode_d`:** Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).
 
 </details>
 
@@ -73,7 +85,9 @@
 | --- | --- |
 | `icd10` | Not listed here - see [DST's classification](https://icd.who.int/browse10/) |
 
-- **`icd10`:** Do not strip a leading D from these codes. The habit comes from LPR, where the D is really there, and applying it here removes the first character of a real code: E119 becomes 119, which matches nothing and raises no error. The danger is worst where a code genuinely begins with D. ICD-10 chapter D covers in-situ and benign neoplasms, so D46 is myelodysplastic syndrome, a whole code. Strip its "prefix" and you get 46, which looks like a code and is not one.
+What these code systems are:
+
+- []{#cs-dodsaarsager-icd10}**`icd10`, ICD-10 (WHO form):** Diagnosis codes in the plain WHO form, letter followed by digits, with no prefix: E119 rather than DE119. This is what the cause-of-death registers hold. The patient registers hold the D-prefixed SKS form instead, which is `icd10_sks`. Do not strip a leading D from these codes. The habit comes from LPR, where the D is really there, and applying it here removes the first character of a real code: E119 becomes 119, which matches nothing and raises no error. The danger is worst where a code genuinely begins with D. ICD-10 chapter D covers in-situ and benign neoplasms, so D46 is myelodysplastic syndrome, a whole code. Strip its "prefix" and you get 46, which looks like a code and is not one.
 
 Where these values come from:
 

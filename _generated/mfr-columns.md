@@ -27,7 +27,7 @@
 - []{#var-mfr-flerfoldsfoedsel_beregnet}**`flerfoldsfoedsel_beregnet`:** See: [Pregnancy and birth: how multiple births appear](pregnancy-and-birth.qmd#multiples-records).
 - []{#var-mfr-gestationsalder_dage}**`gestationsalder_dage`:** Gestational age in days, not weeks. Divide by 7 for the usual clinical scale. See: [Pregnancy and birth: gestational age and preterm birth](pregnancy-and-birth.qmd#gestational-age).
 - []{#var-mfr-paritet}**`paritet`:** Parity. Counts previous births, so it is not the same as the number of children currently alive. See: [Pregnancy and birth: what the parity variable means](pregnancy-and-birth.qmd#parity-definition).
-- []{#var-mfr-rygerstatus_moder}**`rygerstatus_moder`:** A two-digit code (00, 10, 11, 20-23, 29, 99) without the DUT or RGAB prefix the same categories carry elsewhere, plus empty strings for nothing recorded. Convert those with na_if(rygerstatus_moder, "") before anything else: is.na("") is FALSE. This table starts in 1997, the year the nine categories were introduced. In 1991-1996 the Medical Birth Register recorded smoking only as smoker or non-smoker (Lindbo et al. 2022, doi:10.2147/CLEP.S368826), and those years are not in this table.
+- []{#var-mfr-rygerstatus_moder}**`rygerstatus_moder`:** Codes: [Rygerstatus moder (MFR 1997-2018, two-digit code)](#cs-mfr-mfr_rygerstatus). A two-digit code (00, 10, 11, 20-23, 29, 99) without the DUT or RGAB prefix the same categories carry elsewhere, plus empty strings for nothing recorded. Convert those with na_if(rygerstatus_moder, "") before anything else: is.na("") is FALSE. This table starts in 1997, the year the nine categories were introduced. In 1991-1996 the Medical Birth Register recorded smoking only as smoker or non-smoker (Lindbo et al. 2022, doi:10.2147/CLEP.S368826), and those years are not in this table.
 - []{#var-mfr-vaegt_moder}**`vaegt_moder`:** Sundhedsdatastyrelsen's documentation of the birth register for 1997-2018 (Dokumentation_Foedselsregisteret_1997_2018.xlsx) gives the unit as grams, but for an adult's weight that may be an error in the documentation; check the range in your data before converting.
 
 <details>
@@ -161,7 +161,9 @@
 | --- | --- |
 | `mfr_rygerstatus` | `00` Moder ryger ikke, `10` Moder ophørt med rygning i 1. trimester, `11` Moder ophørt med rygning efter 1. trimester, `20` Moder ryger op til 5 cigaretter dagligt, `21` Moder ryger fra 6-10 cigaretter dagligt, `22` Moder ryger fra 11-20 cigaretter dagligt, `23` Moder ryger over 20 cigaretter dagligt, `29` Moder ryger, mængde ikke oplyst, `99` Moders rygestatus uoplyst |
 
-- **`mfr_rygerstatus`:** Two kinds of missing, and R only sees one of them. 99 means the status was reported as unknown. An empty string ("") means nothing was recorded at all. is.na("") is FALSE, so empty strings pass every filter(!is.na(...)) and end up as their own category: convert them first with na_if(rygerstatus_moder, ""). Whether 99 and "" should be one missing category or two is a choice for the analysis.
+What these code systems are:
+
+- []{#cs-mfr-mfr_rygerstatus}**`mfr_rygerstatus`, Rygerstatus moder (MFR 1997-2018, two-digit code):** The mother's smoking status in pregnancy as it arrives in DST's MFR (Levendefoedte) column rygerstatus_moder: a bare two-digit code. The nine categories are the same as in the tobaksforbrug code system, which keys them with the SKS prefix (DUT20, RGAB20). Here the prefix is absent, so a lookup against tobaksforbrug matches nothing unless the prefix is added or removed first. Two kinds of missing, and R only sees one of them. 99 means the status was reported as unknown. An empty string ("") means nothing was recorded at all. is.na("") is FALSE, so empty strings pass every filter(!is.na(...)) and end up as their own category: convert them first with na_if(rygerstatus_moder, ""). Whether 99 and "" should be one missing category or two is a choice for the analysis.
 
 Where these values come from:
 

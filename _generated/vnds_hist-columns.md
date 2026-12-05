@@ -7,9 +7,13 @@
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier |
-| `indud_kode` | character | code | Immigration or emigration |
+| [`indud_kode`](#var-vnds_hist-indud_kode) | character | code | Immigration or emigration |
 | `haend_dato` | date | date | Date of the migration event |
 | `indud_land` | character | code | Country migrated from or to |
+
+**Worth knowing about the columns above:**
+
+- []{#var-vnds_hist-indud_kode}**`indud_kode`:** Codes: [Indud_kode (migration direction)](#cs-vnds_hist-indud_kode).
 
 <details>
 <summary>All other columns (2)</summary>
@@ -36,7 +40,9 @@
 | --- | --- |
 | `indud_kode` | `I` Indvandring, `U` Udvandring |
 
-- **`indud_kode`:** Use `U` for censoring at emigration. People who never emigrated have no `U` event at all, so they are simply absent rather than carrying a missing date. Two caveats from the guide: CPR only has complete immigration and emigration data from 1971, so someone who immigrated before that has no event and looks resident since birth; and a move to Greenland is a status of its own in CPR rather than an emigration. Confirm the values on your own delivery.
+What these code systems are:
+
+- []{#cs-vnds_hist-indud_kode}**`indud_kode`, Indud_kode (migration direction):** Whether a migration event is an immigration or an emigration. Use `U` for censoring at emigration. People who never emigrated have no `U` event at all, so they are simply absent rather than carrying a missing date. Two caveats from the guide: CPR only has complete immigration and emigration data from 1971, so someone who immigrated before that has no event and looks resident since birth; and a move to Greenland is a status of its own in CPR rather than an emigration. Confirm the values on your own delivery.
 
 Where these values come from:
 
