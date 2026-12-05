@@ -162,6 +162,14 @@ Step 4 uses `eligible_on()` for the exposed. [Comparison
 cohort](comparison-cohort.qmd) and [Case-control](case-control.qmd) reuse the
 first three to build their pools.
 
+Save the block below as its own file, `00_population.R`, in your project
+folder. Those pages start with `source("00_population.R")`, which makes the
+four again in a new R session without reading the registers into memory (see
+[Share functions across scripts with a separate
+file](good-coding-practice.qmd#functions-file)). If your project has the
+registers that replaced VNDS, put the `migrations` code from the fold-out below
+in place of 1.2 before you save the file.
+
 ```r
 # Step 1: the person table, migrations and residence ---------------------------
 library(fastreg) # read_register()
@@ -383,8 +391,11 @@ exp_lpr3 <- proc %>%
   mutate(index_date = as.Date(index_date))                  # datetime → date
 
 # 1A.3 Combine and take one procedure per person (the first) -------------------
+exposure_events <- bind_rows(exp_lpr2, exp_lpr3)           # every bariatric procedure, LPR2 and LPR3
+saveRDS(exposure_events, "path/to/exposure_events.rds")   # Comparison cohort reads every event, not only the first
+
 # The result is called "exposed" - only the exposed group, NOT the full cohort yet
-exposed <- bind_rows(exp_lpr2, exp_lpr3) %>%
+exposed <- exposure_events %>%
   group_by(pnr) %>%                                        # group per person
   arrange(index_date) %>%                                   # oldest date first
   slice(1) %>%                                              # one procedure per person (the first)
@@ -413,7 +424,7 @@ lpr_diag <- read_register("lpr_diag") %>%
 lpr_adm  <- read_register("lpr_adm") %>%
   rename_with(tolower)
 
-exposed <- lpr_adm %>%
+exposure_events <- lpr_adm %>%
   inner_join(
     lpr_diag %>%
       semi_join(tibble(c_diagtype = c("A", "B")), by = "c_diagtype", copy = TRUE) %>%
@@ -422,7 +433,10 @@ exposed <- lpr_adm %>%
     by = "recnum"
   ) %>%
   select(pnr, index_date = d_inddto) %>%
-  collect() %>%
+  collect()                                                 # every T2D contact
+saveRDS(exposure_events, "path/to/exposure_events.rds")   # Comparison cohort reads every event, not only the first
+
+exposed <- exposure_events %>%
   group_by(pnr) %>%
   arrange(index_date) %>%
   slice(1) %>%                                              # first diagnosis per person
@@ -483,6 +497,7 @@ diagnoses <- get_lpr_diagnoses(
   icd_codes  = OUTCOME_CODES       # only the outcome codes are fetched
 )
 # Columns: source | pnr | c_pattype | date_contact | date_end | c_diag | c_diagtype | icd3
+saveRDS(diagnoses, "path/to/outcome_diagnoses.rds") # Comparison cohort and Case-control read it
 
 # We make our OWN function (a reusable block of code). It takes three arguments:
 #   diagnoses = your LPR diagnosis extract (columns: pnr, date_contact, icd3)
@@ -541,6 +556,8 @@ cat("After inclusion criteria:", nrow(exposed),
     "| excluded:", n_before - nrow(exposed), "\n")
 
 stopifnot(n_distinct(exposed$pnr) == nrow(exposed))   # check: one row per person
+
+saveRDS(exposed, "path/to/exposed.rds") # Comparison cohort starts from this file
 ```
 
 <details>
