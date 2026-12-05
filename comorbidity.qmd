@@ -95,7 +95,8 @@ define hypertension differently are not measuring the same variable.
 ## Extract diagnoses before index for your cohort {#the-extraction-pattern}
 
 Filter LPR to your cohort and to the time before index, then reduce to one row
-per person per condition. The code below keeps everything on or before the
+per person and index date per condition ([the join
+key](data-manipulation.qmd#join-key)). The code below keeps everything on or before the
 index date; add a lower limit if your definition uses a fixed lookback. `read_register()` assumes [fastreg is pointed at your
 registers](parquet-and-fastreg.qmd#fastreg-paths).
 
@@ -243,30 +244,28 @@ lookback <- bind_rows(
     mutate(date_contact = as.Date(date_contact))   # datetime -> date, now in R
 )
 
-charlson <- charlson_score(data = lookback, Person_ID = pnr, diagnosis_variable = c_diag) %>%
-  rename(any_of(c(pnr = "ID"))) %>%               # older EpiForsk versions call the id column ID
-  select(pnr, charlson = CCI_Christiensen)
+# charlson_score() groups by ONE id column, and the score belongs to a person AND
+# an index date (the lookback window). So give each (pnr, index_date) its own id:
+# with pnr alone, a pnr in the cohort twice would get the diagnoses from both
+# windows pooled into one score.
+keys <- cohort %>%
+  distinct(pnr, index_date) %>%
+  mutate(row_id = row_number())                   # one id per person and index date
+
+charlson <- lookback %>%
+  inner_join(keys, by = c("pnr", "index_date")) %>%
+  charlson_score(Person_ID = row_id, diagnosis_variable = c_diag) %>%
+  rename(any_of(c(row_id = "ID"))) %>%            # older EpiForsk versions call the id column ID
+  select(row_id, charlson = CCI_Christiensen) %>%
+  inner_join(keys, by = "row_id") %>%             # back to pnr + index_date
+  select(pnr, index_date, charlson)
 
 # charlson_score() only returns people who had a diagnosis in the window.
 # Everyone else has a Charlson score of 0, not a missing value.
 cohort_charlson <- cohort %>%
-  left_join(charlson, by = "pnr") %>%
+  left_join(charlson, by = c("pnr", "index_date")) %>%
   mutate(charlson = coalesce(charlson, 0))
 ```
-
-
-::: {.callout-warning}
-**`Person_ID = pnr` alone is not enough if your cohort has repeated `pnr`.**
-`lookback` above is correctly windowed per `(pnr, index_date)`, but
-`charlson_score()` itself only groups by the single `Person_ID` column you give it -
-it has no way to know about `index_date`. For a comparison cohort matched
-with replacement, that means diagnoses from *all* of a person's
-`index_date` windows get pooled into one Charlson score, silently reattached
-to every occurrence of their `pnr`. If this applies to you, build a single
-combined key first (e.g. `mutate(pnr_index = paste(pnr, index_date))`) and
-pass `Person_ID = pnr_index` instead, then split the two columns back apart from
-the result afterwards.
-:::
 
 ## `regmorbidity`: many conditions from editable code lists {#regmorbidity}
 

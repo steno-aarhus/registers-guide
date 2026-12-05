@@ -15,8 +15,10 @@ decide when the baseline setup is enough, shows how to build start/stop data for
 a time-varying covariate with `survival::tmerge()`, and tells you when the
 problem is beyond a reshaping.
 
-**Before this page:** `df`, the analysis-ready dataset saved as
-`path/to/analysis.rds` ([Join extracts and define follow-up](joins.qmd)).
+**Before this page:** `path/to/analysis.rds`, the analysis-ready dataset
+([Join extracts and define follow-up](joins.qmd)), and `measurements`, your
+repeated measurements of the covariate with the columns `pnr`, `meas_date` and
+`value`.
 
 This is a short orientation to a hard topic. Time-varying analysis ranges from
 a simple reshaping of the data (what we show here) to the causal methods for
@@ -75,38 +77,48 @@ analyse it with an ordinary Cox model.
 A person with two measurements becomes two rows, each with its own
 `tstart`/`tstop` interval and the value that applies within it:
 
-  | pnr | tstart | tstop | measure | outcome |
-  | --- | ------ | ----- | ------- | ------- |
-  | 001 | 0      | 180   | 5.2     | 0       |
-  | 001 | 180    | 365   | 6.8     | 1       |
+  | row_id | tstart | tstop | measure | outcome |
+  | ------ | ------ | ----- | ------- | ------- |
+  | 1      | 0      | 180   | 5.2     | 0       |
+  | 1      | 180    | 365   | 6.8     | 1       |
 
 ### Build start/stop data with tmerge()
 
 ```r
 library(survival) # tmerge(), tdc(), event()
-library(dplyr) # transmute(), left_join(), mutate()
+library(dplyr) # mutate(), transmute(), inner_join()
+
+# df = the analysis-ready dataset (Join extracts and define follow-up).
+# tmerge() needs ONE id column, and a pnr can be in df more than once (matching
+# with replacement), each time with its own index date. So each row gets its own
+# id: row_id (see the join key on Assemble and prepare the dataset).
+df <- readRDS("path/to/analysis.rds") %>%
+  mutate(row_id = row_number())
 
 # tmerge() needs ONE time scale: days since index, for both the exit and the measurements
-# base         = one row per person: pnr, exit_day (end of follow-up), status (1 = outcome)
-base <- df %>% # df = analysis-ready dataset (Join extracts and define follow-up)
-  transmute(pnr, age, exit_day = as.numeric(censor_date - index_date), status = outcome)
+# base = one row per cohort row: row_id, exit_day (end of follow-up), status (1 = outcome)
+base <- df %>%
+  transmute(row_id, pnr, age, exit_day = as.numeric(censor_date - index_date), status = outcome)
 
-# measurements = many rows per person: pnr, day (time of the measurement), value
-measurements <- measurements %>% # pnr, meas_date, value
-  left_join(df %>% select(pnr, index_date), by = "pnr") %>%
-  mutate(day = as.numeric(meas_date - index_date)) # a negative day (before index) sets the baseline value
+# measurements = your repeated measurements, many rows per person: pnr, meas_date, value.
+# Each measurement is attached to every row of that pnr and timed from that row's index date.
+measurements_tv <- measurements %>%
+  inner_join(df %>% select(row_id, pnr, index_date), by = "pnr",
+             relationship = "many-to-many") %>%
+  mutate(day = as.numeric(meas_date - index_date)) %>% # a negative day (before index) sets the baseline value
+  select(row_id, day, value)
 
 d <- tmerge(
   base,
   base,
-  id = pnr, # initialise start/stop data from base
+  id = row_id, # initialise start/stop data from base
   outcome = event(exit_day, status)
 ) # define the event at the exit time
 
 d <- tmerge(
   d,
-  measurements,
-  id = pnr, # add the time-varying variable
+  measurements_tv,
+  id = row_id, # add the time-varying variable
   measure = tdc(day, value)
 ) # tdc = time-dependent covariate
 # -> d now has tstart, tstop, outcome and measure (one row per interval)
@@ -118,7 +130,9 @@ d <- tmerge(
 ### Analyse in a Cox model
 
 ```r
-coxph(Surv(tstart, tstop, outcome) ~ measure + age, data = d) # time-varying Cox model
+# cluster = pnr: with matching with replacement the same pnr is on several cohort
+# rows, which are not independent (see Robust standard errors on Regression)
+coxph(Surv(tstart, tstop, outcome) ~ measure + age, data = d, cluster = pnr) # time-varying Cox model
 ```
 
 The time-to-event analysis itself (Kaplan-Meier, Cox, assumptions) is in
