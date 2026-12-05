@@ -893,7 +893,7 @@ ul.task-list li input[type="checkbox"] {
     "af alle at blev bliver brug bruge da de den der det dette du eller en er et " +
     "finde finder for forbrug fra få gør har hvad hvem hvis hvor hvordan hvorfor " +
     "hvornår hvilke hvilken i ikke jeg kan man med mig min mine og om på selv " +
-    "skal som til ved vi").split(" ");
+    "skal som til ved vi").split(" ").map(fold);
   var q = document.getElementById("vf-q"), reg = document.getElementById("vf-reg"),
       role = document.getElementById("vf-role"), onlyKey = document.getElementById("vf-key"),
       onlyInf = document.getElementById("vf-inf"), onlyPart = document.getElementById("vf-part"),
@@ -911,12 +911,19 @@ ul.task-list li input[type="checkbox"] {
   function haystack(v) {
     if (v._hay) return v._hay;
     var r = REG[v.register] || {}, cs = CS[v.code_system];
-    v._hay = (v.name + " " + (v.label || "") + " " + v.register + " " +
+    v._hay = fold(v.name + " " + (v.label || "") + " " + v.register + " " +
       (v.register_name || "") + " " + (v.code_system || "") + " " +
       (v.note || "") + " " + (v.derivation || "") + " " +
       (r.description || "") + " " + (r.holds || "") + " " +
-      (cs ? cs._text : "")).toLowerCase();
+      (cs ? cs._text : ""));
     return v._hay;
+  }
+
+  // Lower case, with æ, ø and å written as ae, oe and aa, as Search by meaning
+  // does. Column names and many labels use the spelled-out letters, so
+  // "højde" found nothing while hoejde_moder was there.
+  function fold(s) {
+    return String(s).toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "oe").replace(/å/g, "aa");
   }
 
   // Whether a word is in a text. A word of four letters or more may sit
@@ -989,14 +996,14 @@ ul.task-list li input[type="checkbox"] {
   // it should not outrank hfaudd, whose own label IS "Highest completed
   // education".
   function matchDepth(v, terms, expanded) {
-    var label = (v.label || "").toLowerCase();
+    var label = fold(v.label || "");
     if (terms.some(function (t) { return has(label, t); })) return 0;
-    var own = (v.name + " " + (v.label || "") + " " + v.register + " " +
-               (v.register_name || "")).toLowerCase();
+    var own = fold(v.name + " " + (v.label || "") + " " + v.register + " " +
+                   (v.register_name || ""));
     if (fieldMatch(own, terms, expanded)) return 1;
     var r = REG[v.register] || {};
-    var mid = ((v.note || "") + " " + (v.derivation || "") + " " +
-               (r.description || "")).toLowerCase();
+    var mid = fold((v.note || "") + " " + (v.derivation || "") + " " +
+                   (r.description || ""));
     if (fieldMatch(mid, terms, expanded)) return 2;
     return 3;
   }
@@ -1212,8 +1219,13 @@ ul.task-list li input[type="checkbox"] {
       out.innerHTML = "";
       return;
     }
-    var words =q.value.toLowerCase().replace(/[^\p{L}\p{N}_ -]/gu, " ")
+    // The words as typed, and the same words with æ, ø and å spelled out.
+    // Only the first can be a column name typed exactly: "fødselsdato" is not
+    // a reader typing foedselsdato (the child's birth date in MFR) but a
+    // reader looking for a date of birth.
+    var asTyped = q.value.toLowerCase().replace(/[^\p{L}\p{N}_ -]/gu, " ")
                   .split(/\s+/).filter(Boolean);
+    var words = asTyped.map(fold);
     var terms = words.filter(function (w) { return STOP.indexOf(w) === -1 && w.length > 1; });
     if (!terms.length) terms = words;
     // A phrase from the synonym list, such as "egen læge" or "cause of death",
@@ -1228,7 +1240,11 @@ ul.task-list li input[type="checkbox"] {
       if (terms.indexOf(s) === -1) terms.push(s);
     });
     var expanded = {};
-    terms.forEach(function (t) { expanded[t] = expand([t]); });
+    // A word ending in s is also tried without it, so "tariffs" finds
+    // "tariff" and "newborns" finds "newborn".
+    terms.forEach(function (t) {
+      expanded[t] = expand(t.length > 3 && /s$/.test(t) ? [t, t.slice(0, -1)] : [t]);
+    });
     // A reader may type a phrase or a question, not only a column name. A
     // word that no column has ("hvornår døde patienten" has two) is left out,
     // so it cannot empty the whole result. The count line says which words.
@@ -1295,7 +1311,7 @@ ul.task-list li input[type="checkbox"] {
     //      does not get this boost: appearing in 26 tables is not more
     //      relevant than appearing in one, when it is the same fact 26 times.
     //   5. alphabetical, so the order is stable.
-    var typed = q.value.trim().toLowerCase();
+    var typed = fold(q.value.trim());
     // Column names that a synonym group lists outright, such as doddato in the
     // group for "død". The synonym list names a column on purpose, so it ranks
     // as if the typed word were in its label. Without this, "dødsdato" put
@@ -1330,13 +1346,17 @@ ul.task-list li input[type="checkbox"] {
     // Registers whose code or one-line holds: text has every typed word
     // ("caesarean" finds mfrkjsnt). Shown as a short list above the columns,
     // so a reader who does not know the code can still get to the register.
-    // Only the words as typed, no synonyms, and not the Danish register name:
-    // with either, "medicin" also matched the birth register (Medicinsk
-    // Foedselsregister) and the list stopped meaning anything.
+    // Not the Danish register name: with it, "medicin" also matched the birth
+    // register (Medicinsk Foedselsregister) and the list stopped meaning
+    // anything. A word may match through a synonym, because the holds lines
+    // are in English and many readers type Danish ("psykiatriske diagnoser").
+    // With three words or more, one may be missing: "since" in "stillborn and
+    // live-born children since 1973" is not in the holds line of ftbarn.
     var suggested = (reg.value || !terms.length) ? [] : Object.keys(REG).filter(function (id) {
       if (pointed.indexOf(id) !== -1) return false;
-      var hay = (id + " " + (REG[id].holds || "")).toLowerCase();
-      return terms.every(function (t) { return has(hay, t); });
+      var hay = fold(id + " " + (REG[id].holds || ""));
+      var n = terms.filter(function (t) { return fieldMatch(hay, [t], expanded); }).length;
+      return n === terms.length || (terms.length >= 3 && n === terms.length - 1);
     });
     // The registers on the overview page first, as the ones most studies use,
     // then registers still delivered before closed ones.
@@ -1353,7 +1373,7 @@ ul.task-list li input[type="checkbox"] {
     }
     function nameRank(name) {
       var n = name.toLowerCase();
-      if (n === typed || terms.indexOf(n) !== -1) return 0;              // exact
+      if (asTyped.indexOf(n) !== -1) return 0;                           // exact
       if (startsWith(n, typed)) return 1;                                // prefix
       if (terms.some(function (t) { return startsWith(n, t); })) return 1;
       if (has(n, typed)) return 2;                                       // inside
@@ -1409,7 +1429,11 @@ ul.task-list li input[type="checkbox"] {
       " in " + order.length + " name" + (order.length === 1 ? "" : "s") +
       " (of " + DATA.length + " columns in " + Object.keys(byName).length + " registers)." +
       (dropped.length && hits.length
-        ? " Left out, because no column has it: " + dropped.join(", ") + "." : "") +
+        ? " Left out, because no column has it: " + dropped.map(function (t) {
+            // The word as the reader typed it, "før" and not "foer".
+            var i = words.indexOf(t);
+            return i === -1 ? t : asTyped[i];
+          }).join(", ") + "." : "") +
       (hits.length && most < terms.length
         ? " No column has all the words, so these have " + most + " of the " +
           terms.length + "." : "");
@@ -1496,7 +1520,7 @@ ul.task-list li input[type="checkbox"] {
     // so the register is the answer.
     var answered = order.slice(0, 8).some(function (name) {
       return groups[name].some(function (v) {
-        var own = (v.name + " " + (v.label || "")).toLowerCase();
+        var own = fold(v.name + " " + (v.label || ""));
         return terms.every(function (t) { return fieldMatch(own, [t], expanded); });
       });
     });
@@ -1550,7 +1574,7 @@ ul.task-list li input[type="checkbox"] {
       DATA = d.columns; CS = d.code_systems || {}; REG = d.registers || {};
       (d.synonyms || []).forEach(function (g) {
         g.forEach(function (t) {
-          EXPAND[t.toLowerCase()] = g.map(function (x) { return x.toLowerCase(); });
+          EXPAND[fold(t)] = g.map(fold);
         });
       });
       // The value labels are searchable too: "ugift" should find civst. So is
@@ -1559,10 +1583,9 @@ ul.task-list li input[type="checkbox"] {
       // as hfaudd, has nothing else to search but its name.
       Object.keys(CS).forEach(function (id) {
         var v = CS[id].values || [];
-        CS[id]._text = v.map(function (x) {
+        CS[id]._text = fold(v.map(function (x) {
           return x.code + " " + (x.en || "") + " " + (x.da || "");
-        }).join(" ").toLowerCase() + " " + (CS[id].name || "").toLowerCase() +
-          " " + (CS[id].note || "").toLowerCase();
+        }).join(" ") + " " + (CS[id].name || "") + " " + (CS[id].note || ""));
       });
       DATA.forEach(function (v) {
         byName[v.register] = v.register_name || v.register;
