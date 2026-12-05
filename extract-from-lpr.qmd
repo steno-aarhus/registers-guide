@@ -453,21 +453,22 @@ outcome <- all_dx %>%
   #    (convention: on or before index = prevalent, after index = outcome).
   filter(date_contact > index_date) %>%
 
-  # 4. Reduce to the FIRST event per person:
-  group_by(pnr) %>%              #    handle each person separately
+  # 4. Reduce to the FIRST event per person and index date (a person matched
+  #    with replacement is in the cohort once per index date):
+  group_by(pnr, index_date) %>%  #    handle each person and index date separately
   arrange(date_contact) %>%      #    oldest contact first
   slice(1) %>%                   #    keep row 1 of each person = earliest contact
   ungroup() %>%                  #    remove the grouping again (see note below)
 
   # 5. Rename the surviving date to something that says what it is
-  select(pnr, event_date = date_contact)
+  select(pnr, index_date, event_date = date_contact)
 
 # Back onto the full cohort. left_join keeps EVERYONE, so people with no
 # diagnosis get NA in event_date - that is the correct value for "no event",
 # and they are censored at end of follow-up rather than dropped.
 result <- cohort %>%
-  distinct(pnr) %>%   # one row per person, also if a pnr is in the cohort more than once
-  left_join(outcome, by = "pnr")
+  distinct(pnr, index_date) %>%   # one row per person and index date
+  left_join(outcome, by = c("pnr", "index_date"))
 
 saveRDS(result, "path/to/extract_hip_fracture.rds")   # change filename for each new outcome
 ```
@@ -791,10 +792,10 @@ hip_fracture <- all_dx %>%
   filter(icd3 %in% CODES) %>%
   inner_join(cohort %>% select(pnr, index_date), by = "pnr") %>%
   filter(date_contact > index_date) %>%
-  group_by(pnr) %>% arrange(date_contact) %>% slice(1) %>% ungroup() %>%
-  select(pnr, event_date = date_contact)
+  group_by(pnr, index_date) %>% arrange(date_contact) %>% slice(1) %>% ungroup() %>%
+  select(pnr, index_date, event_date = date_contact)
 
-result <- cohort %>% distinct(pnr) %>% left_join(hip_fracture, by = "pnr") # one row per person
+result <- cohort %>% distinct(pnr, index_date) %>% left_join(hip_fracture, by = c("pnr", "index_date")) # one row per person and index date
 saveRDS(result, "path/to/extract_hip_fracture.rds")
 ```
 

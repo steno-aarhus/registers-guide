@@ -51,14 +51,14 @@ diagnosis in LPR, for instance, happens on `recnum` or `dw_ek_kontakt`, not
 `pnr` (see [the overview of LPR join keys](understand-lpr.qmd)). `recnum` does
 not join LPR2 to the DRG cost registers, although both carry it ([Healthcare
 costs](healthcare-costs.qmd#drg-lpr2-dates)). A value that
-is measured **relative to the index date** (socioeconomic position, a
-comorbidity score) is joined on `pnr` + `index_date`, so it still lands on the
+is measured **relative to the index date** (the first outcome after index,
+socioeconomic position, a comorbidity score) is joined on `pnr` + `index_date`, so it still lands on the
 right row when the same person is in the cohort with more than one index date.
 The ER (entity-relationship) diagram below shows both - extracts joined onto the cohort:
 
 ```{mermaid}
 erDiagram
-    full_cohort ||--o| extract_hip_fracture : "pnr"
+    full_cohort ||--o| extract_hip_fracture : "pnr + index_date"
     full_cohort ||--o| extract_ses : "pnr + index_date"
     full_cohort ||--o| extract_nmi : "pnr + index_date"
     full_cohort {
@@ -70,6 +70,7 @@ erDiagram
     }
     extract_hip_fracture {
         string pnr FK
+        date index_date FK
         date event_date
     }
     extract_ses {
@@ -373,10 +374,10 @@ end of study period. `death_date` and `emigration_date` were joined on
 
 ```r
 # Calculate follow-up time, censoring date and event variable ------------------
-# The outcome extract (Extract from LPR, Extract variables): pnr + event_date, one row per person
+# The outcome extract (Outcomes): pnr + index_date + event_date, one row per person and index date
 hip_fracture <- readRDS("path/to/extract_hip_fracture.rds") %>%
-  distinct(pnr, event_date)
-cohort <- cohort %>% left_join(hip_fracture, by = "pnr") # NA = no event
+  distinct(pnr, index_date, event_date)
+cohort <- cohort %>% left_join(hip_fracture, by = c("pnr", "index_date")) # NA = no event
 
 study_end <- as.Date("2022-12-31") # replace with your actual study end date (the same date as STUDY_END on the Comparison cohort page, if you matched a comparison cohort)
 # format: "yyyy-mm-dd" (ISO 8601 - R's standard)
@@ -538,9 +539,9 @@ cohort <- readRDS("path/to/full_cohort.rds") %>%
          any_of(c("match_id", "crossover_date"))) # any_of(): kept if the column exists
 n_start <- nrow(cohort)   # to check below that no join adds or loses rows
 
-# THE JOIN KEY. A date that belongs to the person (outcome, death) is joined on
-# pnr. Anything measured RELATIVE TO THE INDEX DATE (emigration after index, SES,
-# NMI) is joined on pnr + index_date: with a comparison group matched with
+# THE JOIN KEY. A date that belongs to the person whatever the index date (death)
+# is joined on pnr. Anything measured RELATIVE TO THE INDEX DATE (the first outcome
+# after index, emigration after index, SES, NMI) is joined on pnr + index_date: with a comparison group matched with
 # replacement the same pnr has several rows, one per index date, and a join on
 # pnr alone would then silently multiply the rows.
 
@@ -556,9 +557,9 @@ n_start <- nrow(cohort)   # to check below that no join adds or loses rows
 # One row per person with the FIRST event date after index, or no row at all.
 # left_join keeps everyone, so people with no event get NA - which is exactly
 # what "no event" means here, and what the outcome indicator in step 4 reads.
-hip_fracture <- readRDS("path/to/extract_hip_fracture.rds") %>%   # pnr + event_date
-  distinct(pnr, event_date)                                       # one row per person
-cohort <- cohort %>% left_join(hip_fracture, by = "pnr")
+hip_fracture <- readRDS("path/to/extract_hip_fracture.rds") %>%   # pnr + index_date + event_date
+  distinct(pnr, index_date, event_date)                           # one row per person and index date
+cohort <- cohort %>% left_join(hip_fracture, by = c("pnr", "index_date"))
 
 # 3. Link censoring: death date and emigration ---------------------------------
 # Both files are made on Death and emigration (death-and-emigration.qmd).

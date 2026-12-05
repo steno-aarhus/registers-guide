@@ -51,17 +51,20 @@ CODES <- c("S72") # hip fracture (example study) - change to your outcome
 outcome <- get_lpr_diagnoses(unique(cohort$pnr), icd_codes = CODES) %>%
   inner_join(cohort %>% select(pnr, index_date), by = "pnr") %>%
   filter(date_contact > index_date) %>% # AFTER index only = outcome
-  group_by(pnr) %>%
+  group_by(pnr, index_date) %>% # pnr + index_date: a person matched with replacement has several index dates
   arrange(date_contact) %>%
   slice(1) %>%
-  ungroup() %>% # keep only first event per person
-  select(pnr, event_date = date_contact)
+  ungroup() %>% # keep only first event per person and index date
+  select(pnr, index_date, event_date = date_contact)
 
 saveRDS(outcome, "path/to/extract_hip_fracture.rds") # read again in Join extracts and define follow-up
 ```
 
-`group_by(pnr)`, `arrange()` and `slice(1)` keep only the first event per
-person, which is what most outcome definitions need. The pattern is explained
+`group_by(pnr, index_date)`, `arrange()` and `slice(1)` keep only the first event per
+person and index date, which is what most outcome definitions need. Grouping on
+`pnr` alone would give a person who is in the cohort with several index dates
+(matched with replacement) the first event after any of them, also at an index
+date that comes after that event. The pattern is explained
 in [Long ↔ wide format](long-wide.qmd).
 
 The join inside `get_lpr_diagnoses()` assembles one extract: it puts LPR's
