@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -617,7 +617,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#ram-is-shared---clean-up-after-large-extractions" id="toc-ram-is-shared---clean-up-after-large-extractions" class="nav-link" data-scroll-target="#ram-is-shared---clean-up-after-large-extractions">2. RAM is shared - clean up after large extractions</a></li>
   <li><a href="#tolower" id="toc-tolower" class="nav-link" data-scroll-target="#tolower">3. <code>rename_with(tolower)</code> must be called on each register</a></li>
   <li><a href="#4-date-columns-are-not-always-in-date-format" id="toc-4-date-columns-are-not-always-in-date-format" class="nav-link" data-scroll-target="#4-date-columns-are-not-always-in-date-format">4. Date columns are not always in Date format</a></li>
-  <li><a href="#bef-snapshot" id="toc-bef-snapshot" class="nav-link" data-scroll-target="#bef-snapshot">5. BEF is a status snapshot - not a live register</a></li>
+  <li><a href="#bef-snapshot" id="toc-bef-snapshot" class="nav-link" data-scroll-target="#bef-snapshot">5. BEF is a status snapshot - not a live register</a>
+  <ul class="collapse">
+  <li><a href="#bef-row-at-date" id="toc-bef-row-at-date" class="nav-link" data-scroll-target="#bef-row-at-date">Which row applies on a date</a></li>
+  </ul></li>
   <li><a href="#lpr-a-not-a-diagnoses" id="toc-lpr-a-not-a-diagnoses" class="nav-link" data-scroll-target="#lpr-a-not-a-diagnoses">6. The “a” in <code>lpr_a_diagnose</code> does not mean A-type diagnoses</a></li>
   <li><a href="#categorical-codes-are-not-consistent-across-registers" id="toc-categorical-codes-are-not-consistent-across-registers" class="nav-link" data-scroll-target="#categorical-codes-are-not-consistent-across-registers">7. Categorical codes are not consistent across registers</a></li>
   <li><a href="#bang-bang" id="toc-bang-bang" class="nav-link" data-scroll-target="#bang-bang">8. <code>!!</code> (bang-bang) forgotten in lazy evaluation</a></li>
@@ -1020,40 +1023,44 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="bef-snapshot" class="level2">
 <h2 class="anchored" data-anchor-id="bef-snapshot">5. BEF is a status snapshot - not a live register</h2>
-<p>BEF (the population register) is a status register: it records the population on a reference date, not continuously. DST classifies every register as one of four <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/registre-og-referencetyper">reference types</a>: Status (a snapshot on one date, which is BEF), Statusperiode (population fixed on a date, values accumulated over a period), Forløb (rows with a start and an end date) and Hændelse (one row per event, with one date). The type tells you what a row means. BEF’s reference date is the last day of a quarter (31 December for the annual file). Since 2008, BEF is also delivered quarterly (March, June, September, December).</p>
-<div class="callout callout-style-simple callout-note">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-body-container">
-<p><strong><code>year == 2020</code> meaning 1 January 2020 is a project convention.</strong> In many projects BEF snapshots are renamed so that <code>year == 2020</code> refers to the population composition as of 1 January 2020, but that does not follow from DST’s delivery naming. Confirm the convention in your project guide.</p>
-<p>See DST’s official BEF documentation: <a href="https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/befolkningen">statistikdokumentation/befolkningen →</a></p>
-</div>
-</div>
-</div>
-<p>A person is in a BEF file only if they were alive and living in Denmark on that file’s reference date. DST’s file <code>BEF202012</code> is the status on 31 December 2020, so a person who died in June 2020 is in <code>BEF201912</code> and <code>BEF202003</code>, but not in <code>BEF202006</code> or any later file. Which file your project calls <code>year == 2020</code> depends on the convention above, so a filter on <code>year</code> cannot tell you who was alive on a given date.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># WRONG: do not use BEF to check "alive on a specific date"</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>bef_2020 <span class="ot">&lt;-</span> bef <span class="sc">%&gt;%</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2020</span>) <span class="co"># everyone alive and resident on that file's reference date</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># - including those who die after that date</span></span>
+<p>BEF (the population register) is a status register: it records the population on a reference date, not continuously. DST classifies every register as one of four <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/registre-og-referencetyper">reference types</a>: Status (a snapshot on one date, which is BEF), Statusperiode (population fixed on a date, values accumulated over a period), Forløb (rows with a start and an end date) and Hændelse (one row per event, with one date). The type tells you what a row means. BEF’s reference date is the last day of a quarter (31 December for the annual file). Since 2008, BEF is also delivered quarterly (March, June, September, December), so one <code>year</code> can hold four rows per person.</p>
+<p>A person is in a BEF file only if they were alive and living in Denmark on that file’s reference date. DST’s file <code>BEF202012</code> is the status on 31 December 2020, so a person who died in June 2020 is in <code>BEF201912</code> and <code>BEF202003</code>, but not in <code>BEF202006</code> or any later file. The <code>year</code> column does not say which of these files a row came from (<a href="#year-is-not-a-date">pitfall 11</a>), so a filter on <code>year</code> can tell you neither who was alive on a date nor which snapshot you have.</p>
+<section id="bef-row-at-date" class="level3">
+<h3 class="anchored" data-anchor-id="bef-row-at-date">Which row applies on a date</h3>
+<p>The rule this guide uses everywhere a page asks for a person’s status on a date (municipality, family, origin, anything BEF holds on that date):</p>
+<p><strong>The status on date X is the row with the latest <code>referencetid</code> on or before X.</strong></p>
+<p><code>referencetid</code> is the snapshot’s reference date. DST’s variable list gives it as a date, but check <code>class()</code> after <code>collect()</code> in your own delivery (<a href="#4-date-columns-are-not-always-in-date-format">pitfall 4</a>).</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># filter, semi_join, group_by, slice_max, collect</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># One date for everyone: the status on 30 June 2020 -----------------------------</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>status_date <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">"2020-06-30"</span>)</span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co"># CORRECT: combine with dod (not dodsaars - see pitfall 1) to exclude deaths</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>index_date <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">"2020-06-30"</span>) <span class="co"># your index date</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>deaths <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"dod"</span>) <span class="sc">%&gt;%</span> <span class="co"># without fastreg: open_dataset("path/to/dod/")</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> cohort_pnrs), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, doddato) <span class="sc">%&gt;%</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>bef_status <span class="ot">&lt;-</span> bef <span class="sc">%&gt;%</span>                                         <span class="co"># bef = read_register("bef") %&gt;% rename_with(tolower)</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> cohort_pnrs), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(referencetid <span class="sc">&lt;=</span> <span class="sc">!!</span>status_date) <span class="sc">%&gt;%</span>                   <span class="co"># snapshots on or before the date</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(referencetid, <span class="at">n =</span> <span class="dv">1</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span>       <span class="co"># the latest of them</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, referencetid, kom) <span class="sc">%&gt;%</span>                          <span class="co"># kom (municipality) as the example</span></span>
 <span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span>
 <span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>bef_alive <span class="ot">&lt;-</span> bef_2020 <span class="sc">%&gt;%</span></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> cohort_pnrs), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr) <span class="sc">%&gt;%</span></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>() <span class="sc">%&gt;%</span> <span class="co"># one row per person (BEF is quarterly)</span></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(deaths, <span class="at">by =</span> <span class="st">"pnr"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">is.na</span>(doddato) <span class="sc">|</span> doddato <span class="sc">&gt;</span> index_date) <span class="co"># alive at index date</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Each person's own index date: the status at index -----------------------------</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="co"># The cohort's rows are collected first (only the cohort's pnr), then each row is</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="co"># matched to its own snapshots. pnr + index_date is the key, because the status</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="co"># belongs to the date (see the join key on Assemble and prepare the dataset).</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>bef_at_index <span class="ot">&lt;-</span> bef <span class="sc">%&gt;%</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> cohort_pnrs), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, referencetid, kom) <span class="sc">%&gt;%</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(cohort <span class="sc">%&gt;%</span> <span class="fu">distinct</span>(pnr, index_date), <span class="at">by =</span> <span class="st">"pnr"</span>,</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>             <span class="at">relationship =</span> <span class="st">"many-to-many"</span>) <span class="sc">%&gt;%</span>               <span class="co"># every snapshot x every index date of that pnr</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(referencetid <span class="sc">&lt;=</span> index_date) <span class="sc">%&gt;%</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr, index_date) <span class="sc">%&gt;%</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(referencetid, <span class="at">n =</span> <span class="dv">1</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The latest row on or before the date is the status as last registered, not proof that the person was alive or living in Denmark on the date. Someone who died or emigrated keeps their last snapshot. Use DOD (the register of deaths) for death, not <code>dodsaars</code> (<a href="#death-registers">pitfall 1</a>), and the residence rule on <a href="./build-study-population.html#step-1">Build your study population</a> for residence.</p>
+<p>Three pages ask a different question and use another rule, each for a reason given on the page: <a href="./build-study-population.html#person-table">Build your study population</a> takes the latest snapshot overall (the corrected date of birth), <a href="./socioeconomic-variables.html">Socioeconomic variables</a> the December snapshot (the family a person belongs to on 31 December, as FAIK income does), and <a href="./family-links.html#step-1">Family links</a> the first snapshot with a parent’s id.</p>
+</section>
 </section>
 <section id="lpr-a-not-a-diagnoses" class="level2">
 <h2 class="anchored" data-anchor-id="lpr-a-not-a-diagnoses">6. The “a” in <code>lpr_a_diagnose</code> does not mean A-type diagnoses</h2>
@@ -1178,7 +1185,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="year-is-not-a-date" class="level2">
 <h2 class="anchored" data-anchor-id="year-is-not-a-date">11. <code>year</code> is a folder name, not a date</h2>
-<p>In a register converted to parquet with fastreg, <code>year</code> says which yearly file a row came from. Filtering on it is fast, because only the files for those years are read, but it does not tell you when anything happened. <code>year == 2020</code> in BEF does not say which quarterly snapshot you have. When the timing matters, use the register’s own date column (<code>hf_vfra</code> in the education register, UDDA, <code>d_inddto</code> in <code>lpr_adm</code>, <code>referencetid</code> in BEF). The two uses look identical in the code.</p>
+<p>In a register converted to parquet with fastreg, <code>year</code> says which yearly file a row came from. Filtering on it is fast, because only the files for those years are read, but it does not tell you when anything happened. <code>year == 2020</code> in BEF does not say which quarterly snapshot you have. When the timing matters, use the register’s own date column (<code>hf_vfra</code> in the education register, UDDA, <code>d_inddto</code> in <code>lpr_adm</code>, <code>referencetid</code> in BEF, with <a href="#bef-row-at-date">the rule in pitfall 5</a>). The two uses look identical in the code.</p>
 <p>It is only a year at all if the register arrived as one file per year. Some registers arrive as a single file covering everything, and then every row carries the same <code>year</code> whatever its date. In the delivery this guide was written from, <code>dodsaars</code> spans 1970 to 2001 and says 2024 on every row, and <code>lpr_a_kontakt</code> is one file holding every contact that ended in 2017 or later, so counting by <code>year</code> puts LPR1 (the oldest format of the National Patient Register), LPR2, MiniPAS (records from private hospitals) and LPR3 contacts in the same single year.</p>
 <p>Check with <code>count(year)</code> before you filter on it. One value means the column labels the delivery, not the data, and a year filter will return everything or nothing. Use the register’s own date column instead, <code>kont_starttidspunkt</code> in <code>lpr_a_kontakt</code>. It is per register: <code>lpr_diag</code> in the same delivery really is split by year and filters correctly.</p>
 <p>Why four reporting systems end up in one file, and how to filter them, is explained in <a href="./understand-lpr.html#lpr-a-format">Understand LPR</a>. How the <code>year</code> column is made is in <a href="./file-formats.html#year-column">Reading a register that is split by year</a>.</p>
