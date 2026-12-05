@@ -109,6 +109,19 @@ note_line <- function(reg_id, x, schema) {
     # leave this pointer out: the card shows the explanation itself.
     txt <- paste0("[Codes: [", cs_name, "](#", cs_id(reg_id, x$code_system), ").]{.col-codes}")
   }
+  # A column that held another classification in its early years. Find a
+  # variable warns about this; without it here, a reader of this page runs an
+  # ICD-10 code list over the ICD-8 years, gets no matches and no error. It sits
+  # outside the col-codes span so the column card shows it too. Left out when
+  # the column's coverage starts after the switch, as the warning would be false.
+  prev <- x$previous_code_system
+  if (!is.null(prev) && (is.null(x$coverage$from) || x$coverage$from <= prev$until)) {
+    prev_name <- schema$code_systems[[prev$id]]$name %||% prev$id
+    txt <- paste0(txt, if (nzchar(txt)) " " else "",
+                  "Before ", prev$until + 1, " it held [", prev_name, "](#",
+                  cs_id(reg_id, prev$id), "), so a code list for the later system ",
+                  "finds nothing in those years.")
+  }
   if (!is.null(x$reader_note)) {
     txt <- paste0(txt, if (nzchar(txt)) " " else "", gsub("\\s+", " ", x$reader_note))
   }
