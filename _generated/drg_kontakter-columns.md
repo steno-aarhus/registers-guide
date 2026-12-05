@@ -10,7 +10,7 @@
 | [`dia01`](#var-drg_kontakter-dia01) | character | code | Action diagnosis |
 | [`drg`](#var-drg_kontakter-drg) | character | code | DRG group after settlement rules |
 | **[`drgsghforlob_id`](#var-drg_kontakter-drgsghforlob_id)** | character | join key | Hospital course identifier |
-| `drg_grouper` | character | code | DRG group from the grouper, for the single contact |
+| [`drg_grouper`](#var-drg_kontakter-drg_grouper) | character | code | DRG group from the grouper, for the single contact |
 | **[`id`](#var-drg_kontakter-id)** | character | join key | Unique row identifier |
 | `indtidspunkt_drgkontakt` | datetime | date | Contact start |
 | [`liggedage`](#var-drg_kontakter-liggedage) | integer | value | Bed days the contact spans |
@@ -27,6 +27,7 @@
 - []{#var-drg_kontakter-dia01}**`dia01`:** [Codes: [ICD-10, Danish SKS form (D-prefixed)](#cs-drg_kontakter-icd10_sks).]{.col-codes} SDS: the action diagnosis of the contact, from the diagnosis table where the type is ALGA01. Blank if the contact has no action diagnosis.
 - []{#var-drg_kontakter-drg}**`drg`:** SDS: equals the grouper's DRG (`drg_grouper`) unless the research marker `d90ua05` is 1, in which case the settlement rule replaces the group and the price is set to zero.
 - []{#var-drg_kontakter-drgsghforlob_id}**`drgsghforlob_id`:** Points to `id` in DRG_SGHFORLOB: one hospital course holds one or more contacts, and a contact belongs to exactly one course (SDS section 6.1.1).
+- []{#var-drg_kontakter-drg_grouper}**`drg_grouper`:** The DRG group that Sundhedsdatastyrelsen's grouper software assigned to this contact, six characters long. The full list of DRG groups is published on [drg.dk](https://www.drg.dk). `drg` beside it is the same group unless a settlement rule replaced it.
 - []{#var-drg_kontakter-id}**`id`:** SDS lists this as the unique ID of the contact table. DRG_SGHFORLOB has its own `id` for the course, so a join between the two tables goes through `drgsghforlob_id`, not through `id` on both sides.
 - []{#var-drg_kontakter-liggedage}**`liggedage`:** SDS: end date minus start date, at least 1, in days.
 - []{#var-drg_kontakter-pnr}**`pnr`:** DST's name for the person key. SDS calls the same variable CPR and says it may be pseudonymised.

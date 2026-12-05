@@ -15,7 +15,7 @@
 | [`lprindberetningssystem`](#var-lpr_a_kontakt-lprindberetningssystem) | character | code | Reporting system |
 | [`adiag`](#var-lpr_a_kontakt-adiag) | character | code | Primary diagnosis |
 | [`prioritet`](#var-lpr_a_kontakt-prioritet) | character | code | Priority |
-| `kont_ans_hovedspec` | character | code | Responsible main specialty |
+| [`kont_ans_hovedspec`](#var-lpr_a_kontakt-kont_ans_hovedspec) | character | code | Responsible main specialty |
 | [`year`](#var-lpr_a_kontakt-year) | integer | date | Register year |
 
 **Worth knowing about the columns above:**
@@ -27,6 +27,7 @@
 - []{#var-lpr_a_kontakt-lprindberetningssystem}**`lprindberetningssystem`:** [Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-lpr_a_kontakt-lprindberetningssystem).]{.col-codes} Filter to "LPR3". The table reaches back to 2017, and the outpatient contacts from before March 2019 are also in LPR2, so combining the two without this filter counts the same contact twice. This is a different thing from LPR_F vs LPR_A: those are two file formats, a choice made before you even open a file, not a value this column can hold. See the lprindberetningssystem code system for the full value set and its confidence levels. See: [Pitfall: the lpr_a tables are not pure LPR3](dst-pitfalls.qmd#lpr-a-not-pure-lpr3).
 - []{#var-lpr_a_kontakt-adiag}**`adiag`:** [Codes: [ICD-10, Danish SKS form (D-prefixed)](#cs-lpr_a_kontakt-icd10_sks).]{.col-codes} The contact's action diagnosis, repeated here so simple analyses need not join lpr_a_diagnose. Secondary diagnoses are only in the diagnosis table, so filtering on this column alone misses them.
 - []{#var-lpr_a_kontakt-prioritet}**`prioritet`:** The code ATA1 marks an acute contact. Together with the contact's duration this is how LPR3 substitutes for LPR2's c_pattype. See: [Understand LPR: inpatient, outpatient or emergency](understand-lpr.qmd#patienttype).
+- []{#var-lpr_a_kontakt-kont_ans_hovedspec}**`kont_ans_hovedspec`:** The main specialty of the unit responsible for the contact, as that unit is registered in the health service's organisation register (SOR). In LPR3 a contact counts as psychiatric when that main specialty is psychiatry or child and adolescent psychiatry. DST documents neither a label nor a value set for this column. The column beside it, `kont_ans_hovedspec_shak`, is by its name the specialty in the older SHAK coding, for which DST lists two-digit codes ([TIMES: SPEC](https://www.dst.dk/da/Statistik/dokumentation/Times/moduldata-for-sociale-forhold--sundhedsvaesen--retsvaesen/spec)). Check on your own delivery which form each column holds.
 - []{#var-lpr_a_kontakt-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).
 
 <details>

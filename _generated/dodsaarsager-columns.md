@@ -10,12 +10,13 @@
 | `doedsdato` | date | date | Date of death |
 | [`doedsaarsag_tilgrundliggende`](#var-dodsaarsager-doedsaarsag_tilgrundliggende) | character | code | Underlying cause of death |
 | [`doedsaarsag_kode_1`](#var-dodsaarsager-doedsaarsag_kode_1) | character | code | Cause of death, code 1 |
-| `doedsmaade_kode` | character | code | Manner of death |
+| [`doedsmaade_kode`](#var-dodsaarsager-doedsmaade_kode) | character | code | Manner of death |
 
 **Worth knowing about the columns above:**
 
 - []{#var-dodsaarsager-doedsaarsag_tilgrundliggende}**`doedsaarsag_tilgrundliggende`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).]{.col-codes}
 - []{#var-dodsaarsager-doedsaarsag_kode_1}**`doedsaarsag_kode_1`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).]{.col-codes}
+- []{#var-dodsaarsager-doedsmaade_kode}**`doedsmaade_kode`:** Natural death, accident, homicide or violence, suicide, or not stated. Do not reuse code written for `dodsaasg` (2002-2021) without checking: Sundhedsdatastyrelsen's two documents for this table disagree. The code sheet gives 1 natural, 2 accident, 3 homicide or violence, 4 suicide, 5 not stated and 0 not selected; the table description still gives the 2002-2021 coding, where 5 is natural death, 0 accident, 1 violence, 2 suicide and 4 not known. The description also says the manner of death is aligned with the underlying cause of death, so tabulate this column against `doedsaarsag_tilgrundliggende` on your own delivery: suicides (X60-X84) carry 4 under the first coding and 2 under the second.
 
 <details>
 <summary>All other columns (34)</summary>
