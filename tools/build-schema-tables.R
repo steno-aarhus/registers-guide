@@ -482,6 +482,12 @@ build_variable_index <- function(schema = load_schema()) {
           paste0('"register":', json_string(id)),
           paste0('"register_name":', json_string(r$name)),
           paste0('"label":', json_string(cl$label$en %||% cl$label$da)),
+          # DST's own Danish label as well, for the search only: many readers
+          # type Danish ("lønindkomst"), and most labels above are English.
+          # Not when it only repeats the column name, as in HOEJDE_MODER.
+          paste0('"label_da":', json_string(
+            if (is.null(cl$label$da) || identical(toupper(cl$label$da), toupper(cl$name)) ||
+                identical(cl$label$da, cl$label$en)) NULL else cl$label$da)),
           paste0('"type":', json_string(cl$type)),
           paste0('"role":', json_string(cl$role)),
           paste0('"key":', if (isTRUE(cl$key)) "true" else "false"),
