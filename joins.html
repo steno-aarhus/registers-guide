@@ -113,10 +113,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
-<meta name="mermaid-theme" content="neutral">
-<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 <script data-goatcounter="https://dsthelp.goatcounter.com/count" async="" src="//gc.zgo.at/count.js"></script>
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/favicon-192.png">
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
@@ -685,49 +681,51 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="joins-link-two-tables" class="level2">
 <h2 class="anchored" data-anchor-id="joins-link-two-tables">Joins - link two registers or tables on a shared key such as pnr</h2>
 <p>In register-based research you almost always work with data from <strong>two or more tables</strong> that need to be linked. All joins in <code>dplyr</code> take two tables and one key column they share (e.g.&nbsp;<code>pnr</code>).</p>
-<p>When you join your <strong>finished person-level extracts onto the cohort</strong>, the key is usually <code>pnr</code>. Inside a register it is other keys: joining contact and diagnosis in LPR, for instance, happens on <code>recnum</code> or <code>dw_ek_kontakt</code>, not <code>pnr</code> (see <a href="./understand-lpr.html">the overview of LPR join keys</a>). <code>recnum</code> does not join LPR2 to the DRG cost registers, although both carry it (<a href="./healthcare-costs.html#drg-lpr2-dates">Healthcare costs</a>). A value that is measured <strong>relative to the index date</strong> (the first outcome after index, socioeconomic position, a comorbidity score) is joined on <code>pnr</code> + <code>index_date</code>, so it still lands on the right row when the same person is in the cohort with more than one index date. The ER (entity-relationship) diagram below shows both - extracts joined onto the cohort:</p>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-
-<pre class="mermaid mermaid-js">erDiagram
-    full_cohort ||--o| extract_hip_fracture : "pnr + index_date"
-    full_cohort ||--o| extract_ses : "pnr + index_date"
-    full_cohort ||--o| extract_nmi : "pnr + index_date"
-    full_cohort {
-        string pnr PK
-        date index_date PK
-        int exposed
-        string sex
-        date foed_dag
-    }
-    extract_hip_fracture {
-        string pnr FK
-        date index_date FK
-        date event_date
-    }
-    extract_ses {
-        string pnr FK
-        date index_date FK
-        string education_cat
-        string occupation_cat
-        string income_cat
-    }
-    extract_nmi {
-        string pnr FK
-        date index_date FK
-        int nmi
-    }
-</pre>
-</div>
-<p></p></figure><p></p>
-</div>
-</div>
-</div>
-<p>The key is marked PK (primary key) in the cohort and FK (foreign key) in each extract. The symbol <code>||--o|</code> is standard ER notation (“crow’s foot”): <code>||</code> = exactly one, <code>o|</code> = zero or one. So the line reads: each person in the cohort matches <strong>zero or one</strong> row in the extract.</p>
-<p>This describes the <strong>shape you must ensure before the join</strong> - not something <code>left_join()</code> checks or fixes. If an extract has several rows per <code>pnr</code>, <code>left_join()</code> happily proceeds and duplicates the cohort rows (row explosion). That is why the callout above tells you to get each extract down to one row per person <em>first</em>, and why check 1 in <a href="#validate-your-join">Validate your join</a> afterwards (did the row count grow?). Do not wait for a warning: on data frames in R, dplyr gives a <code>many-to-many relationship</code> warning only when both tables repeat the key, and none when only the extract does. A join made before <code>collect()</code> gives no warning in either case.</p>
+<p>When you join your <strong>finished person-level extracts onto the cohort</strong>, the key is usually <code>pnr</code>. Inside a register it is other keys: joining contact and diagnosis in LPR, for instance, happens on <code>recnum</code> or <code>dw_ek_kontakt</code>, not <code>pnr</code> (see <a href="./understand-lpr.html">the overview of LPR join keys</a>). <code>recnum</code> does not join LPR2 to the DRG cost registers, although both carry it (<a href="./healthcare-costs.html#drg-lpr2-dates">Healthcare costs</a>). A value that is measured <strong>relative to the index date</strong> (the first outcome after index, socioeconomic position, a comorbidity score) is joined on <code>pnr</code> + <code>index_date</code>, so it still lands on the right row when the same person is in the cohort with more than one index date. The table shows both kinds of key, for the extracts this page joins onto the cohort:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Extract</th>
+<th>Joined on</th>
+<th>At most one row per</th>
+<th>Made on</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>extract_death</code></td>
+<td><code>pnr</code></td>
+<td>person</td>
+<td><a href="./death-and-emigration.html#date-of-death">Death and emigration</a></td>
+</tr>
+<tr class="even">
+<td><code>extract_emigration</code></td>
+<td><code>pnr</code> + <code>index_date</code></td>
+<td>person and index date</td>
+<td><a href="./death-and-emigration.html#emigration">Death and emigration</a></td>
+</tr>
+<tr class="odd">
+<td><code>extract_hip_fracture</code></td>
+<td><code>pnr</code> + <code>index_date</code></td>
+<td>person and index date</td>
+<td><a href="./outcomes.html">Outcomes</a></td>
+</tr>
+<tr class="even">
+<td><code>extract_ses</code></td>
+<td><code>pnr</code> + <code>index_date</code></td>
+<td>person and index date</td>
+<td><a href="./socioeconomic-variables.html">Socioeconomic variables</a></td>
+</tr>
+<tr class="odd">
+<td><code>extract_nmi</code></td>
+<td><code>pnr</code> + <code>index_date</code></td>
+<td>person and index date</td>
+<td><a href="./nmi.html">Nordic Multimorbidity Index</a></td>
+</tr>
+</tbody>
+</table>
+<p>The date of death belongs to the person, so it is joined on <code>pnr</code> alone, and a person with two index dates gets the same date of death on both rows. The other extracts depend on the index date, so the same person can have a different value on each row.</p>
+<p>The third column is the <strong>shape you must ensure before the join</strong> - not something <code>left_join()</code> checks or fixes. If an extract has several rows per key, <code>left_join()</code> happily proceeds and duplicates the cohort rows (row explosion). That is why the callout above tells you to get each extract down to one row per person <em>first</em>, and why check 1 in <a href="#validate-your-join">Validate your join</a> afterwards (did the row count grow?). Do not wait for a warning: on data frames in R, dplyr gives a <code>many-to-many relationship</code> warning only when both tables repeat the key, and none when only the extract does. A join made before <code>collect()</code> gives no warning in either case.</p>
 <section id="the-joins-you-will-use" class="level3">
 <h3 class="anchored" data-anchor-id="the-joins-you-will-use">The joins you will use</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># left_join, inner_join, semi_join, anti_join</span></span>
