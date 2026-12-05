@@ -74,9 +74,11 @@ SETUP_DIR <- file.path(ROOT, "tools", "fiktive-setup")
 # Settings for the synthetic data. Changing any of them changes the data.
 SEED <- 2026
 N_PEOPLE <- 2000
-# From 1994: LPR2 used ICD-8 before 1994, and fiktive has no published ICD-8
-# list to draw from, so earlier windows stop with a SCHEMA GAP.
-FROM <- as.Date("1994-01-01")
+# From 1977, when LPR2 starts, so code that reads diagnoses from before 1994
+# meets ICD-8 as it would in a real delivery. fiktive draws ICD-8 from
+# Sundhedsdatastyrelsen's list, which it downloads only when asked (see
+# generate_data() below).
+FROM <- as.Date("1977-01-01")
 TO <- as.Date("2023-12-31")
 
 # The codes the guide's examples look for. fiktive draws codes evenly from the
@@ -88,6 +90,11 @@ EXAMPLE_CODES <- list(
   diagnoses = list(
     columns = c("lpr_diag.c_diag", "lpr_a_diagnose.diag_kode", "uaf_diag.c_diag", "t_psyk_diag.c_diag"),
     codes = c("DS720", "DS721", "DE100", "DE110", "DE119", "DI210", "DI219", "DI250"), # hip fracture, diabetes, IHD
+    # The same conditions in ICD-8, for rows from before 1994, all valid from
+    # 1977 to 1993 in Sundhedsdatastyrelsen's list: 82000 and 82001 hip
+    # fracture, 25000 and 25009 diabetes (non-insulin-dependent only from
+    # 1987), 41099 acute myocardial infarction, 41399 angina pectoris.
+    icd8_codes = c("82000", "82001", "25000", "25009", "41099", "41399"),
     share = 0.15
   ),
   procedures = list(
@@ -131,6 +138,10 @@ generate_data <- function() {
   dir.create(DATA_DIR, recursive = TRUE)
 
   schema <- load_registers_schema(source = file.path(ROOT, "schema"))
+  # Lets fiktive download Sundhedsdatastyrelsen's ICD-8 list (the url in
+  # schema/code-systems/icd8.yaml) into its cache; without it, years before
+  # 1994 stop with a SCHEMA GAP.
+  options(fiktive.fetch_icd8 = TRUE)
   pop <- generate_background_population(N_PEOPLE, seed = SEED, schema = schema)
 
   # Every register in the schema is tried; the ones fiktive cannot make yet are
@@ -154,8 +165,17 @@ generate_data <- function() {
     }
     for (ex in EXAMPLE_CODES) {
       for (col in sub("^.*\\.", "", ex$columns[startsWith(ex$columns, paste0(id, "."))])) {
-        rows <- which(stats::runif(nrow(tbl)) < ex$share)
-        tbl[[col]][rows] <- sample(ex$codes, length(rows), replace = TRUE)
+        rows <- stats::runif(nrow(tbl)) < ex$share
+        # A diagnosis column holds ICD-8 before 1994 and ICD-10 (with a D in
+        # front) after, as fiktive drew it, so an example code replaces a code
+        # of its own kind: an ICD-10 code in 1985 would be a row no real
+        # delivery has.
+        if (!is.null(ex$icd8_codes)) {
+          icd8 <- rows & !is.na(tbl[[col]]) & !startsWith(tbl[[col]], "D")
+          tbl[[col]][icd8] <- sample(ex$icd8_codes, sum(icd8), replace = TRUE)
+          rows <- rows & !icd8
+        }
+        tbl[[col]][rows] <- sample(ex$codes, sum(rows), replace = TRUE)
       }
     }
     write_register(add_year(tbl), file.path(DATA_DIR, id), format = "parquet", hive_year = TRUE)
