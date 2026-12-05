@@ -13,7 +13,7 @@
 
 **Worth knowing about the columns above:**
 
-- []{#var-vnds_hist-indud_kode}**`indud_kode`:** Codes: [Indud_kode (migration direction)](#cs-vnds_hist-indud_kode).
+- []{#var-vnds_hist-indud_kode}**`indud_kode`:** [Codes: [Indud_kode (migration direction)](#cs-vnds_hist-indud_kode).]{.col-codes}
 
 <details>
 <summary>All other columns (2)</summary>

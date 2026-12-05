@@ -26,7 +26,7 @@
 | [`MARKOER_TIDSPUNKT`](#var-lpr_a_forloebsmarkoer-markoer_tidspunkt) | datetime | date | Marker event time |
 
 - []{#var-lpr_a_forloebsmarkoer-dw_ek_helbredsforloeb}**`DW_EK_HELBREDSFORLOEB`:** A level above dw_ek_forloeb, not documented anywhere else in this schema - a helbredsforloeb can group several forloeb rows. Not confirmed to match any single row in lpr_a_forloeb.yaml one-to-one.
-- []{#var-lpr_a_forloebsmarkoer-lprindberetningssystem}**`LPRINDBERETNINGSSYSTEM`:** Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-lpr_a_forloebsmarkoer-lprindberetningssystem). Filter to 'LPR3' when combining with LPR2, or the same marker risks being counted under both systems.
+- []{#var-lpr_a_forloebsmarkoer-lprindberetningssystem}**`LPRINDBERETNINGSSYSTEM`:** [Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-lpr_a_forloebsmarkoer-lprindberetningssystem).]{.col-codes} Filter to 'LPR3' when combining with LPR2, or the same marker risks being counted under both systems.
 - []{#var-lpr_a_forloebsmarkoer-markoer_indb_tidspunkt}**`MARKOER_INDB_TIDSPUNKT`:** When the marker was reported to LPR3, not necessarily when the event happened - see markoer_tidspunkt for that.
 - []{#var-lpr_a_forloebsmarkoer-markoer_tekst}**`MARKOER_TEKST`:** The text label for markoer - the practical way to read this column without a SKS browser lookup.
 - []{#var-lpr_a_forloebsmarkoer-markoer_tidspunkt}**`MARKOER_TIDSPUNKT`:** By LPR3_F's own definition (section 3.9) a marker IS its timestamp - this is the actual event time, distinct from markoer_indb_tidspunkt (when it was reported).

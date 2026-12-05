@@ -102,7 +102,9 @@ note_line <- function(reg_id, x, schema) {
   txt <- ""
   if (!is.null(x$code_system)) {
     cs_name <- schema$code_systems[[x$code_system]]$name %||% x$code_system
-    txt <- paste0("Codes: [", cs_name, "](#", cs_id(reg_id, x$code_system), ").")
+    # In a span with a class, so the column card (assets/_column-card.html) can
+    # leave this pointer out: the card shows the explanation itself.
+    txt <- paste0("[Codes: [", cs_name, "](#", cs_id(reg_id, x$code_system), ").]{.col-codes}")
   }
   if (!is.null(x$reader_note)) {
     txt <- paste0(txt, if (nzchar(txt)) " " else "", gsub("\\s+", " ", x$reader_note))

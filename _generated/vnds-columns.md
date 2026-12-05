@@ -13,7 +13,7 @@
 
 **Worth knowing about the columns above:**
 
-- []{#var-vnds-indud_kode}**`indud_kode`:** Codes: [Indud_kode (migration direction)](#cs-vnds-indud_kode). See: [Build your study population: use BEF and VNDS together](build-study-population.qmd#use-bef-and-vnds-together); [Death and emigration: the first emigration after index](death-and-emigration.qmd#emigration).
+- []{#var-vnds-indud_kode}**`indud_kode`:** [Codes: [Indud_kode (migration direction)](#cs-vnds-indud_kode).]{.col-codes} See: [Build your study population: use BEF and VNDS together](build-study-population.qmd#use-bef-and-vnds-together); [Death and emigration: the first emigration after index](death-and-emigration.qmd#emigration).
 - []{#var-vnds-haend_dato}**`haend_dato`:** See: [Death and emigration: the first emigration after index](death-and-emigration.qmd#emigration).
 - []{#var-vnds-indud_land}**`indud_land`:** Not listed in the guide's own table. The country code set has not been sourced.
 

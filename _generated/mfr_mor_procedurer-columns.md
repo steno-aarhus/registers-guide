@@ -11,7 +11,7 @@
 **Worth knowing about the columns above:**
 
 - []{#var-mfr_mor_procedurer-procedurekode}**`ProcedureKode`:** No `code_system` attached, same reasoning as mfr_barn_procedurer.yaml's ProcedureKode.
-- []{#var-mfr_mor_procedurer-proceduretype}**`ProcedureType`:** Codes: [ProcedureType (MFR 2019+ satellite tables)](#cs-mfr_mor_procedurer-mfr_procedure_type).
+- []{#var-mfr_mor_procedurer-proceduretype}**`ProcedureType`:** [Codes: [ProcedureType (MFR 2019+ satellite tables)](#cs-mfr_mor_procedurer-mfr_procedure_type).]{.col-codes}
 
 <details>
 <summary>All other columns (34)</summary>
@@ -53,10 +53,10 @@
 | `DW_EK_Forloeb` | character | code | LPR course-element key |
 | `DW_ID_Hjem` | character | code | Home/clinic birth paper-form key |
 
-- []{#var-mfr_mor_procedurer-proceduretype_parent}**`ProcedureType_Parent`:** Codes: [ProcedureType (MFR 2019+ satellite tables)](#cs-mfr_mor_procedurer-mfr_procedure_type). Narrower set, same as mfr_barn_procedurer.yaml's ProcedureType_Parent.
+- []{#var-mfr_mor_procedurer-proceduretype_parent}**`ProcedureType_Parent`:** [Codes: [ProcedureType (MFR 2019+ satellite tables)](#cs-mfr_mor_procedurer-mfr_procedure_type).]{.col-codes} Narrower set, same as mfr_barn_procedurer.yaml's ProcedureType_Parent.
 - []{#var-mfr_mor_procedurer-producerenderegion_geo_kode}**`ProducerendeRegion_Geo_Kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode.
 - []{#var-mfr_mor_procedurer-producerendeinstitution_kode}**`ProducerendeInstitution_Kode`:** SHAK before the LPR3 cutover, SOR from it, local code for paper-form procedures - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode for the SHAK/SOR half.
-- []{#var-mfr_mor_procedurer-aktionsdiagnose}**`AktionsDiagnose`:** Codes: [ICD-10 (WHO form)](#cs-mfr_mor_procedurer-icd10).
+- []{#var-mfr_mor_procedurer-aktionsdiagnose}**`AktionsDiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_mor_procedurer-icd10).]{.col-codes}
 - []{#var-mfr_mor_procedurer-indberetningssystem}**`IndberetningsSystem`:** Unlike mfr_barn_procedurer.yaml's IndberetningsSystem (examples only LPR2/LPR3), this column's examples include paper-form sources, so no `code_system` is attached - not confirmed to share `lprindberetningssystem`'s exact value set.
 - []{#var-mfr_mor_procedurer-prioriteretfoedselsanmeldelse}**`PrioriteretFoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice, same logic as the other satellite tables.
 

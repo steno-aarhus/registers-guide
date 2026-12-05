@@ -45,10 +45,10 @@
 | [`PrioriteretFoedselsanmeldelse`](#var-mfr_mor_forloeb-prioriteretfoedselsanmeldelse) | numeric | code | Priority birth-record indicator |
 | `DW_EK_Forloeb` | character | code | LPR course-element key |
 
-- []{#var-mfr_mor_forloeb-henvisningsdiagnose}**`HenvisningsDiagnose`:** Codes: [ICD-10 (WHO form)](#cs-mfr_mor_forloeb-icd10).
+- []{#var-mfr_mor_forloeb-henvisningsdiagnose}**`HenvisningsDiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_mor_forloeb-icd10).]{.col-codes}
 - []{#var-mfr_mor_forloeb-ansvarligregion_geo_kode}**`AnsvarligRegion_Geo_Kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode.
 - []{#var-mfr_mor_forloeb-ansvarliginstitution_kode}**`AnsvarligInstitution_Kode`:** SHAK before the LPR3 cutover, SOR from it - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode.
-- []{#var-mfr_mor_forloeb-indberetningssystem}**`IndberetningsSystem`:** Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-mfr_mor_forloeb-lprindberetningssystem).
+- []{#var-mfr_mor_forloeb-indberetningssystem}**`IndberetningsSystem`:** [Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-mfr_mor_forloeb-lprindberetningssystem).]{.col-codes}
 - []{#var-mfr_mor_forloeb-prioriteretfoedselsanmeldelse}**`PrioriteretFoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice of birth contact, same logic as mfr_barn_forloeb.yaml.
 
 </details>

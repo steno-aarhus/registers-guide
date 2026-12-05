@@ -52,7 +52,7 @@
 - []{#var-mfr_mor_resultater-resultatvaerdi}**`ResultatVaerdi`:** Branch on `ResultatType` before parsing, same trap as mfr_barn_resultater.yaml's ResultatVaerdi.
 - []{#var-mfr_mor_resultater-ansvarligregion_geo_kode}**`AnsvarligRegion_Geo_Kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode.
 - []{#var-mfr_mor_resultater-ansvarliginstitution_kode}**`AnsvarligInstitution_Kode`:** SHAK before the LPR3 cutover, SOR from it, local code for paper-form results - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode.
-- []{#var-mfr_mor_resultater-aktionsdiagnose}**`AktionsDiagnose`:** Codes: [ICD-10 (WHO form)](#cs-mfr_mor_resultater-icd10).
+- []{#var-mfr_mor_resultater-aktionsdiagnose}**`AktionsDiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_mor_resultater-icd10).]{.col-codes}
 - []{#var-mfr_mor_resultater-indberetningssystem}**`IndberetningsSystem`:** No `code_system` attached, same reasoning as mfr_barn_resultater.yaml's IndberetningsSystem.
 - []{#var-mfr_mor_resultater-prioriteretfoedselsanmeldelse}**`PrioriteretFoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice, same logic as the other satellite tables.
 

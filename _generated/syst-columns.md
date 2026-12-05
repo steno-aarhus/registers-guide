@@ -25,7 +25,7 @@
 | [`kommune`](#var-syst-kommune) | character | code | Municipality of residence |
 
 - []{#var-syst-barnmak}**`barnmak`:** Until 1 January 1996, services to a child under 16 were reported under the parent's CPR-number (Sahl Andersen et al. 2011, Scand J Public Health 39(Suppl 7):34-37). See the same column in SYSI.
-- []{#var-syst-kommune}**`kommune`:** Codes: [Kommunekode (municipality code)](#cs-syst-kom). All years are before the 2007 municipal reform, so these are the old municipality codes. The same number can mean a different municipality after 2007.
+- []{#var-syst-kommune}**`kommune`:** [Codes: [Kommunekode (municipality code)](#cs-syst-kom).]{.col-codes} All years are before the 2007 municipal reform, so these are the old municipality codes. The same number can mean a different municipality after 2007.
 
 </details>
 

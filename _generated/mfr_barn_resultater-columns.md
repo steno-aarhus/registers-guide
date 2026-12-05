@@ -53,7 +53,7 @@
 - []{#var-mfr_barn_resultater-resultatvaerdi}**`ResultatVaerdi`:** Reading this column as one consistent type will fail or silently coerce: for a `ResultatType` of RDA39 (weight) it is an integer number of grams, for RDA25 (smoking) or RDA41 (birthplace) it is itself an SKS code (RGAB*/RGAE*), for some boolean-style results 0 means "unknown" rather than "false" (not the usual R convention). Branch on `ResultatType` before parsing `ResultatVaerdi`, never parse it generically across the whole table.
 - []{#var-mfr_barn_resultater-ansvarligregion_geo_kode}**`AnsvarligRegion_Geo_Kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode.
 - []{#var-mfr_barn_resultater-ansvarliginstitution_kode}**`AnsvarligInstitution_Kode`:** SHAK before the LPR3 cutover, SOR from it, local code for paper-form results - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode for the SHAK/SOR half.
-- []{#var-mfr_barn_resultater-aktionsdiagnose}**`AktionsDiagnose`:** Codes: [ICD-10 (WHO form)](#cs-mfr_barn_resultater-icd10).
+- []{#var-mfr_barn_resultater-aktionsdiagnose}**`AktionsDiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_barn_resultater-icd10).]{.col-codes}
 - []{#var-mfr_barn_resultater-indberetningssystem}**`IndberetningsSystem`:** No `code_system` attached, same reasoning as the diagnosis tables' IndberetningsSystem: this column includes paper-form sources, unlike Forloeb/Kontakter/Procedurer's version which only exemplifies LPR2/LPR3.
 - []{#var-mfr_barn_resultater-prioriteretfoedselsanmeldelse}**`PrioriteretFoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice, same logic as the other satellite tables.
 

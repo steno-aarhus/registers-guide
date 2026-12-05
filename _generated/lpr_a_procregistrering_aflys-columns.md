@@ -8,7 +8,7 @@
 
 **Worth knowing about the columns above:**
 
-- []{#var-lpr_a_procregistrering_aflys-proc_kode}**`PROC_KODE`:** Codes: [SKS procedure codes](#cs-lpr_a_procregistrering_aflys-sks).
+- []{#var-lpr_a_procregistrering_aflys-proc_kode}**`PROC_KODE`:** [Codes: [SKS procedure codes](#cs-lpr_a_procregistrering_aflys-sks).]{.col-codes}
 
 <details>
 <summary>All other columns (18)</summary>
@@ -37,9 +37,9 @@
 - []{#var-lpr_a_procregistrering_aflys-dw_ek_procedureregistrering}**`DW_EK_PROCEDUREREGISTRERING`:** Not confirmed to share lpr_a_procregistrering's own key space, even though the column is named identically.
 - []{#var-lpr_a_procregistrering_aflys-dw_sk_sygehusophold}**`DW_SK_SYGEHUSOPHOLD`:** Same surrogate-key pattern as lpr_a_procregistrering.yaml's own dw_sk_sygehusophold and lpr_a_sghophold.yaml's own key pair.
 - []{#var-lpr_a_procregistrering_aflys-flag_proc_uden_kont}**`FLAG_PROC_UDEN_KONT`:** Same concept as lpr_a_procregistrering.yaml's own flag_proc_uden_kont: flags a row with no contact attached, so a plain inner join to lpr_a_kontakt drops it silently.
-- []{#var-lpr_a_procregistrering_aflys-lprindberetningssystem}**`LPRINDBERETNINGSSYSTEM`:** Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-lpr_a_procregistrering_aflys-lprindberetningssystem).
+- []{#var-lpr_a_procregistrering_aflys-lprindberetningssystem}**`LPRINDBERETNINGSSYSTEM`:** [Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-lpr_a_procregistrering_aflys-lprindberetningssystem).]{.col-codes}
 - []{#var-lpr_a_procregistrering_aflys-proc_kode_type}**`PROC_KODE_TYPE`:** Same 'P' (procedure) vs '+' (add-on code) distinction documented on lpr_a_procregistrering.yaml's own proc_kode_type - not independently confirmed here since DST gives no label.
-- []{#var-lpr_a_procregistrering_aflys-proc_parent_kode}**`PROC_PARENT_KODE`:** Codes: [SKS procedure codes](#cs-lpr_a_procregistrering_aflys-sks). An add-on code points at the procedure it belongs to, same nesting pattern as lpr_a_procregistrering.yaml.
+- []{#var-lpr_a_procregistrering_aflys-proc_parent_kode}**`PROC_PARENT_KODE`:** [Codes: [SKS procedure codes](#cs-lpr_a_procregistrering_aflys-sks).]{.col-codes} An add-on code points at the procedure it belongs to, same nesting pattern as lpr_a_procregistrering.yaml.
 - []{#var-lpr_a_procregistrering_aflys-proc_sluttidspunkt}**`PROC_SLUTTIDSPUNKT`:** For a cancelled registration, likely the planned rather than actual end - not confirmed by any documentation found.
 - []{#var-lpr_a_procregistrering_aflys-proc_starttidspunkt}**`PROC_STARTTIDSPUNKT`:** Likely the planned rather than actual start, for the same reason as proc_sluttidspunkt - not confirmed.
 

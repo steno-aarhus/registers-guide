@@ -11,7 +11,7 @@
 **Worth knowing about the columns above:**
 
 - []{#var-mfr_barn_procedurer-procedurekode}**`ProcedureKode`:** No `code_system` attached: the SKS procedure catalogue is an open space, the same reasoning as mfr_nyfoedte.yaml's Kejsersnit column and kont_type.yaml's own reader_note on the same issue.
-- []{#var-mfr_barn_procedurer-proceduretype}**`ProcedureType`:** Codes: [ProcedureType (MFR 2019+ satellite tables)](#cs-mfr_barn_procedurer-mfr_procedure_type).
+- []{#var-mfr_barn_procedurer-proceduretype}**`ProcedureType`:** [Codes: [ProcedureType (MFR 2019+ satellite tables)](#cs-mfr_barn_procedurer-mfr_procedure_type).]{.col-codes}
 
 <details>
 <summary>All other columns (34)</summary>
@@ -53,12 +53,12 @@
 | `DW_EK_Kontakt` | character | code | LPR contact key |
 | `DW_EK_Forloeb` | character | code | LPR course-element key |
 
-- []{#var-mfr_barn_procedurer-proceduretype_parent}**`ProcedureType_Parent`:** Codes: [ProcedureType (MFR 2019+ satellite tables)](#cs-mfr_barn_procedurer-mfr_procedure_type). Narrower than the full mfr_procedure_type lookup: after the LPR3 cutover only "P" is valid here (not "I"), before it only D/P/V - an add-on cannot itself be another add-on or, post-cutover, an indication.
+- []{#var-mfr_barn_procedurer-proceduretype_parent}**`ProcedureType_Parent`:** [Codes: [ProcedureType (MFR 2019+ satellite tables)](#cs-mfr_barn_procedurer-mfr_procedure_type).]{.col-codes} Narrower than the full mfr_procedure_type lookup: after the LPR3 cutover only "P" is valid here (not "I"), before it only D/P/V - an add-on cannot itself be another add-on or, post-cutover, an indication.
 - []{#var-mfr_barn_procedurer-producerenderegion_kode}**`ProducerendeRegion_Kode`:** Appears to duplicate ProducerendeRegion_Geo_Kode exactly. Check both against `colnames()` on your own delivery before assuming which one to use.
 - []{#var-mfr_barn_procedurer-producerenderegion_geo_kode}**`ProducerendeRegion_Geo_Kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode.
 - []{#var-mfr_barn_procedurer-producerendeinstitution_kode}**`ProducerendeInstitution_Kode`:** SHAK before the LPR3 cutover, SOR from it - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode.
-- []{#var-mfr_barn_procedurer-aktionsdiagnose}**`AktionsDiagnose`:** Codes: [ICD-10 (WHO form)](#cs-mfr_barn_procedurer-icd10).
-- []{#var-mfr_barn_procedurer-indberetningssystem}**`IndberetningsSystem`:** Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-mfr_barn_procedurer-lprindberetningssystem).
+- []{#var-mfr_barn_procedurer-aktionsdiagnose}**`AktionsDiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_barn_procedurer-icd10).]{.col-codes}
+- []{#var-mfr_barn_procedurer-indberetningssystem}**`IndberetningsSystem`:** [Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-mfr_barn_procedurer-lprindberetningssystem).]{.col-codes}
 - []{#var-mfr_barn_procedurer-prioriteretfoedselsanmeldelse}**`PrioriteretFoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice, same logic as the other satellite tables.
 
 </details>

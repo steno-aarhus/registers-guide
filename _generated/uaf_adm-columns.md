@@ -20,7 +20,7 @@
 - []{#var-uaf_adm-recnum}**`recnum`:** The key that links uaf_adm to uaf_diag and the other open-contact tables. It identifies a contact, not a person. Sundhedsdatastyrelsen states that recnum is unique only within one update of the register. A contact can get a new recnum when the register is updated, and a recnum can be reused for a different contact. Join tables only within the same delivery and the same year, and do not use recnum to match an open contact to its closed version in lpr_adm.
 - []{#var-uaf_adm-d_inddto}**`d_inddto`:** The contact's start date. The open-contact tables are filed by its year: a contact is in the table for the year it started and in each later year while it is still open.
 - []{#var-uaf_adm-d_uddto}**`d_uddto`:** Empty while the contact is open: Sundhedsdatastyrelsen's extraction guide describes open contacts as contacts without a discharge date.
-- []{#var-uaf_adm-c_pattype}**`c_pattype`:** Codes: [Patienttype (LPR2 c_pattype)](#cs-uaf_adm-pattype). Day patient (1) was discontinued in 2002, and hospitals then recorded those patients differently (some as outpatients, some as inpatients). Emergency room patient (3) was discontinued in 2014 and replaced by outpatient (2) with acute admission (c_indm = 1). See: [Understand LPR: patient type in LPR2](understand-lpr.qmd#patienttype-lpr2).
+- []{#var-uaf_adm-c_pattype}**`c_pattype`:** [Codes: [Patienttype (LPR2 c_pattype)](#cs-uaf_adm-pattype).]{.col-codes} Day patient (1) was discontinued in 2002, and hospitals then recorded those patients differently (some as outpatients, some as inpatients). Emergency room patient (3) was discontinued in 2014 and replaced by outpatient (2) with acute admission (c_indm = 1). See: [Understand LPR: patient type in LPR2](understand-lpr.qmd#patienttype-lpr2).
 - []{#var-uaf_adm-year}**`year`:** Not a DST variable. It is the yearly file a row came from. In the open-contact tables that is a year in which the contact was open, and a contact open for several years is in several of them, so rows from different years can be the same contact. Use d_inddto in uaf_adm to say when a contact started. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).
 
 <details>
@@ -68,19 +68,19 @@
 | `version` | character | code | Version |  |
 
 - []{#var-uaf_adm-c_spec}**`c_spec`:** DST publishes what each specialty code means in its department and specialty overview: https://www.dst.dk/da/Statistik/dokumentation/Times/moduldata-for-sociale-forhold--sundhedsvaesen--retsvaesen/spec (in Danish). The codes are not self-explanatory, so look them up rather than grouping on the digits.
-- []{#var-uaf_adm-c_adiag}**`c_adiag`:** Codes: [ICD-10, Danish SKS form (D-prefixed)](#cs-uaf_adm-icd10_sks). A copy of the contact's action diagnosis. Use uaf_diag instead: it holds every diagnosis on the contact, not only the action one.
-- []{#var-uaf_adm-c_indm}**`c_indm`:** Codes: [Indlaeggelsesmaade (LPR2 c_indm)](#cs-uaf_adm-indm).
-- []{#var-uaf_adm-c_udm}**`c_udm`:** Codes: [Udskrivningsmaade (LPR2 c_udm)](#cs-uaf_adm-c_udm).
-- []{#var-uaf_adm-c_blok}**`c_blok`:** Codes: [Blokdiagnose (LPR2 c_blok)](#cs-uaf_adm-c_blok).
-- []{#var-uaf_adm-c_eakt}**`c_eakt`:** Codes: [Skade: aktivitet (LPR2 c_eakt)](#cs-uaf_adm-c_eakt).
-- []{#var-uaf_adm-c_emek}**`c_emek`:** Codes: [Skade: mekanisme (LPR2 c_emek)](#cs-uaf_adm-c_emek).
-- []{#var-uaf_adm-c_emodpart}**`c_emodpart`:** Codes: [Skade: modpart (LPR2 c_emodpart)](#cs-uaf_adm-c_emodpart).
-- []{#var-uaf_adm-c_epart}**`c_epart`:** Codes: [Skade: kropsdel (LPR2 c_epart)](#cs-uaf_adm-c_epart).
-- []{#var-uaf_adm-c_ested}**`c_ested`:** Codes: [Skade: sted (LPR2 c_ested)](#cs-uaf_adm-c_ested).
-- []{#var-uaf_adm-c_etraf}**`c_etraf`:** Codes: [Skade: trafik (LPR2 c_etraf)](#cs-uaf_adm-c_etraf).
-- []{#var-uaf_adm-c_henm}**`c_henm`:** Codes: [Henvisningsmaade (LPR2 c_henm)](#cs-uaf_adm-c_henm).
-- []{#var-uaf_adm-c_kontaars}**`c_kontaars`:** Codes: [Kontaktaarsag (LPR2 c_kontaars)](#cs-uaf_adm-c_kontaars).
-- []{#var-uaf_adm-c_sex}**`c_sex`:** Codes: [Koen in LPR2 (c_sex)](#cs-uaf_adm-sex_lpr). The coding changes in 2005, from 1/2 to M/K. Prefer koen from BEF for a study variable.
+- []{#var-uaf_adm-c_adiag}**`c_adiag`:** [Codes: [ICD-10, Danish SKS form (D-prefixed)](#cs-uaf_adm-icd10_sks).]{.col-codes} A copy of the contact's action diagnosis. Use uaf_diag instead: it holds every diagnosis on the contact, not only the action one.
+- []{#var-uaf_adm-c_indm}**`c_indm`:** [Codes: [Indlaeggelsesmaade (LPR2 c_indm)](#cs-uaf_adm-indm).]{.col-codes}
+- []{#var-uaf_adm-c_udm}**`c_udm`:** [Codes: [Udskrivningsmaade (LPR2 c_udm)](#cs-uaf_adm-c_udm).]{.col-codes}
+- []{#var-uaf_adm-c_blok}**`c_blok`:** [Codes: [Blokdiagnose (LPR2 c_blok)](#cs-uaf_adm-c_blok).]{.col-codes}
+- []{#var-uaf_adm-c_eakt}**`c_eakt`:** [Codes: [Skade: aktivitet (LPR2 c_eakt)](#cs-uaf_adm-c_eakt).]{.col-codes}
+- []{#var-uaf_adm-c_emek}**`c_emek`:** [Codes: [Skade: mekanisme (LPR2 c_emek)](#cs-uaf_adm-c_emek).]{.col-codes}
+- []{#var-uaf_adm-c_emodpart}**`c_emodpart`:** [Codes: [Skade: modpart (LPR2 c_emodpart)](#cs-uaf_adm-c_emodpart).]{.col-codes}
+- []{#var-uaf_adm-c_epart}**`c_epart`:** [Codes: [Skade: kropsdel (LPR2 c_epart)](#cs-uaf_adm-c_epart).]{.col-codes}
+- []{#var-uaf_adm-c_ested}**`c_ested`:** [Codes: [Skade: sted (LPR2 c_ested)](#cs-uaf_adm-c_ested).]{.col-codes}
+- []{#var-uaf_adm-c_etraf}**`c_etraf`:** [Codes: [Skade: trafik (LPR2 c_etraf)](#cs-uaf_adm-c_etraf).]{.col-codes}
+- []{#var-uaf_adm-c_henm}**`c_henm`:** [Codes: [Henvisningsmaade (LPR2 c_henm)](#cs-uaf_adm-c_henm).]{.col-codes}
+- []{#var-uaf_adm-c_kontaars}**`c_kontaars`:** [Codes: [Kontaktaarsag (LPR2 c_kontaars)](#cs-uaf_adm-c_kontaars).]{.col-codes}
+- []{#var-uaf_adm-c_sex}**`c_sex`:** [Codes: [Koen in LPR2 (c_sex)](#cs-uaf_adm-sex_lpr).]{.col-codes} The coding changes in 2005, from 1/2 to M/K. Prefer koen from BEF for a study variable.
 
 </details>
 

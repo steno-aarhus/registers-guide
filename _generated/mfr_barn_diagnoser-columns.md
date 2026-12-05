@@ -10,8 +10,8 @@
 
 **Worth knowing about the columns above:**
 
-- []{#var-mfr_barn_diagnoser-diagnosekode}**`DiagnoseKode`:** Codes: [ICD-10 (WHO form)](#cs-mfr_barn_diagnoser-icd10). `code_system: icd10` fits the diagnosis case only: this column also holds non-ICD-10 SKS add-on and contact-reason codes (see DiagnoseType), which will not resolve against the ICD-10 lookup. Check DiagnoseType before assuming a value here is a diagnosis.
-- []{#var-mfr_barn_diagnoser-diagnosetype}**`DiagnoseType`:** Codes: [DiagnoseType (MFR 2019+ satellite tables)](#cs-mfr_barn_diagnoser-mfr_diagnose_type).
+- []{#var-mfr_barn_diagnoser-diagnosekode}**`DiagnoseKode`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_barn_diagnoser-icd10).]{.col-codes} `code_system: icd10` fits the diagnosis case only: this column also holds non-ICD-10 SKS add-on and contact-reason codes (see DiagnoseType), which will not resolve against the ICD-10 lookup. Check DiagnoseType before assuming a value here is a diagnosis.
+- []{#var-mfr_barn_diagnoser-diagnosetype}**`DiagnoseType`:** [Codes: [DiagnoseType (MFR 2019+ satellite tables)](#cs-mfr_barn_diagnoser-mfr_diagnose_type).]{.col-codes}
 
 <details>
 <summary>All other columns (18)</summary>
@@ -38,9 +38,9 @@
 | `DW_ID_Doed` | character | code | Stillbirth paper-form key |
 
 - []{#var-mfr_barn_diagnoser-senereafkraeftet}**`SenereAfkraeftet`:** A pre-LPR3 "Nej" here does not mean the diagnosis was verified, it means the concept of tracking retraction did not exist yet and everything defaults to "Nej". Do not treat pre- and post-cutover "Nej" as equally informative.
-- []{#var-mfr_barn_diagnoser-diagnosekode_parent}**`DiagnoseKode_Parent`:** Codes: [ICD-10 (WHO form)](#cs-mfr_barn_diagnoser-icd10).
-- []{#var-mfr_barn_diagnoser-diagnosetype_parent}**`DiagnoseType_Parent`:** Codes: [DiagnoseType (MFR 2019+ satellite tables)](#cs-mfr_barn_diagnoser-mfr_diagnose_type). A narrower set than the full mfr_diagnose_type lookup: only A/B/C/G/H/M are valid here (no K or +), since an add-on cannot itself be a contact reason or another add-on.
-- []{#var-mfr_barn_diagnoser-aktionsdiagnose}**`AktionsDiagnose`:** Codes: [ICD-10 (WHO form)](#cs-mfr_barn_diagnoser-icd10).
+- []{#var-mfr_barn_diagnoser-diagnosekode_parent}**`DiagnoseKode_Parent`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_barn_diagnoser-icd10).]{.col-codes}
+- []{#var-mfr_barn_diagnoser-diagnosetype_parent}**`DiagnoseType_Parent`:** [Codes: [DiagnoseType (MFR 2019+ satellite tables)](#cs-mfr_barn_diagnoser-mfr_diagnose_type).]{.col-codes} A narrower set than the full mfr_diagnose_type lookup: only A/B/C/G/H/M are valid here (no K or +), since an add-on cannot itself be a contact reason or another add-on.
+- []{#var-mfr_barn_diagnoser-aktionsdiagnose}**`AktionsDiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_barn_diagnoser-icd10).]{.col-codes}
 - []{#var-mfr_barn_diagnoser-indberetningssystem}**`Indberetningssystem`:** No `code_system` attached, same reasoning as mfr_nyfoedte.yaml's IndberetningsSystem_Barn: this column also covers non-LPR paper-form sources, so it is not confirmed to share `lprindberetningssystem`'s exact value set. Confirm with `count(Indberetningssystem)` before filtering on it.
 - []{#var-mfr_barn_diagnoser-prioriteretfoedselsanmeldelse}**`PrioriteretFoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice, same logic as the other satellite tables.
 

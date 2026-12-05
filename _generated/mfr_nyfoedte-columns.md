@@ -17,7 +17,7 @@
 **Worth knowing about the columns above:**
 
 - []{#var-mfr_nyfoedte-dw_ek_nyfoedt}**`DW_EK_Nyfoedt`:** One row per newborn, not per birth: a twin birth produces two rows sharing one DW_EK_Foedsel but each with its own DW_EK_Nyfoedt. Use DW_EK_Nyfoedt to join Barn_* satellite tables, DW_EK_Foedsel to join Mor_* satellite tables.
-- []{#var-mfr_nyfoedte-levendefoedtdoedfoedt}**`LevendefoedtDoedfoedt`:** Codes: [LevendefoedtDoedfoedt (MFR 2019+, live birth vs stillbirth)](#cs-mfr_nyfoedte-mfr_levendefoedt_doedfoedt).
+- []{#var-mfr_nyfoedte-levendefoedtdoedfoedt}**`LevendefoedtDoedfoedt`:** [Codes: [LevendefoedtDoedfoedt (MFR 2019+, live birth vs stillbirth)](#cs-mfr_nyfoedte-mfr_levendefoedt_doedfoedt).]{.col-codes}
 - []{#var-mfr_nyfoedte-gestationsalder}**`Gestationsalder`:** See: [Pregnancy and birth: gestational age and preterm birth](pregnancy-and-birth.qmd#gestational-age).
 - []{#var-mfr_nyfoedte-vaegt_barn}**`Vaegt_Barn`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
 - []{#var-mfr_nyfoedte-paritet}**`Paritet`:** -1 means not stated. Also note the substitution rule above: this column is not always a direct report, it can be a computed fallback that only sees MFR's own 2005+ history, undercounting a mother's true parity if she had earlier children before 2005 or outside Denmark. See: [Pregnancy and birth: what the parity variable means](pregnancy-and-birth.qmd#parity-definition).
@@ -95,12 +95,12 @@
 
 - []{#var-mfr_nyfoedte-foedsel}**`Foedsel`:** Filter to `Foedsel == 1` to count births instead of newborns: a twin birth otherwise contributes two rows to any count of "births".
 - []{#var-mfr_nyfoedte-gestationsalderuger}**`GestationsalderUger`:** See: [Pregnancy and birth: gestational age and preterm birth](pregnancy-and-birth.qmd#gestational-age).
-- []{#var-mfr_nyfoedte-foedested_faktisk}**`Foedested_Faktisk`:** Codes: [Foedested_Faktisk (MFR 2019+, actual place of birth)](#cs-mfr_nyfoedte-mfr_foedested_faktisk).
-- []{#var-mfr_nyfoedte-foedselsdiagnose_barn}**`FoedselsDiagnose_Barn`:** Codes: [ICD-10 (WHO form)](#cs-mfr_nyfoedte-icd10). D-prefixed like LPR (e.g. DZ389), not the plain WHO code cancer/ dodsaars use. See [ICD codes and the D-prefix](understand-lpr.qmd#d-prefix-not-everywhere).
-- []{#var-mfr_nyfoedte-foedselsdiagnose_mor}**`FoedselsDiagnose_Mor`:** Codes: [ICD-10 (WHO form)](#cs-mfr_nyfoedte-icd10).
+- []{#var-mfr_nyfoedte-foedested_faktisk}**`Foedested_Faktisk`:** [Codes: [Foedested_Faktisk (MFR 2019+, actual place of birth)](#cs-mfr_nyfoedte-mfr_foedested_faktisk).]{.col-codes}
+- []{#var-mfr_nyfoedte-foedselsdiagnose_barn}**`FoedselsDiagnose_Barn`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_nyfoedte-icd10).]{.col-codes} D-prefixed like LPR (e.g. DZ389), not the plain WHO code cancer/ dodsaars use. See [ICD codes and the D-prefix](understand-lpr.qmd#d-prefix-not-everywhere).
+- []{#var-mfr_nyfoedte-foedselsdiagnose_mor}**`FoedselsDiagnose_Mor`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_nyfoedte-icd10).]{.col-codes}
 - []{#var-mfr_nyfoedte-kejsersnit}**`Kejsersnit`:** An open SKS procedure code space, not a small enumerated set: no `code_system` is attached here because the underlying classification is the general SKS procedure catalogue (see kont_type.yaml's own reader_note on the same issue), not a birth-specific value list. A non-missing value means a caesarean happened; treat the specific KMCA* variant as a procedure detail, not a category to enumerate.
 - []{#var-mfr_nyfoedte-igangsaettelse_medicinsk}**`Igangsaettelse_Medicinsk`:** Multiple induction methods can co-occur and are reported as separate indicator columns (this one, Igangsaettelse_HSP, Igangsaettelse_Ballonkateter): they are not mutually exclusive categories of one variable.
-- []{#var-mfr_nyfoedte-fosterpraesentation}**`Fosterpraesentation`:** Codes: [Fosterpraesentation (MFR, fetal presentation at birth)](#cs-mfr_nyfoedte-mfr_fosterpraesentation).
+- []{#var-mfr_nyfoedte-fosterpraesentation}**`Fosterpraesentation`:** [Codes: [Fosterpraesentation (MFR, fetal presentation at birth)](#cs-mfr_nyfoedte-mfr_fosterpraesentation).]{.col-codes}
 - []{#var-mfr_nyfoedte-antalboernifoedslen}**`AntalBoernIFoedslen`:** See: [Pregnancy and birth: how multiple births appear](pregnancy-and-birth.qmd#multiples-records).
 - []{#var-mfr_nyfoedte-barnsnummerifoedslen}**`BarnsNummerIFoedslen`:** See: [Pregnancy and birth: how multiple births appear](pregnancy-and-birth.qmd#multiples-records).
 - []{#var-mfr_nyfoedte-apgarscore}**`Apgarscore`:** -1 means not stated, not a real score - exclude or recode before computing a mean. Every stillbirth is set to 0 by definition, not -1: a naive "average Apgar score" across LevendefoedtDoedfoedt values will be pulled down by stillbirths unless filtered first.
@@ -111,25 +111,25 @@
 - []{#var-mfr_nyfoedte-vaegt_mor}**`Vaegt_Mor`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
 - []{#var-mfr_nyfoedte-hoejde_mor}**`Hoejde_Mor`:** -1 means not stated. Recode before analysis, the same trap as Apgarscore above.
 - []{#var-mfr_nyfoedte-bmi_mor}**`BMI_Mor`:** -1.0 means not stated, and is computed from Vaegt_Mor/Hoejde_Mor: if either of those is itself -1 (not stated), this column will be too. In the older 1997-2018 table (mfr), the mother's BMI, height and weight only exist from 2003: DST's variable list for MFR has no BMI_MODER, HOEJDE_MODER or VAEGT_MODER for 1997-2002. So BMI before 2003 is missing because the field did not exist, which is a different kind of missing from this -1 sentinel.
-- []{#var-mfr_nyfoedte-tobaksforbrug}**`Tobaksforbrug`:** Codes: [Tobaksforbrug / rygestatus (MFR, mother's smoking status in pregnancy)](#cs-mfr_nyfoedte-tobaksforbrug).
+- []{#var-mfr_nyfoedte-tobaksforbrug}**`Tobaksforbrug`:** [Codes: [Tobaksforbrug / rygestatus (MFR, mother's smoking status in pregnancy)](#cs-mfr_nyfoedte-tobaksforbrug).]{.col-codes}
 - []{#var-mfr_nyfoedte-ansvarligregion_geo_kode}**`AnsvarligRegion_Geo_Kode`:** Not the same numbering as DST's own `reg` code system (which uses 81-84): this is Sundhedsdatastyrelsen's organisational region code, a different value space, despite both being called "region". Do not join or compare against `reg` without confirming the mapping first. Missing for some home and clinic births.
 - []{#var-mfr_nyfoedte-ansvarliginstitution_kode}**`AnsvarligInstitution_Kode`:** The code TYPE flips at the LPR3 cutover (Feb/March 2019): a SHAK hospital-department code before it, a SOR health-institution code after. AnsvarligInstitution_KodeType says which one a given row holds - check it before comparing codes across the boundary, since a SHAK code and a SOR code for the same physical hospital do not look alike.
 - []{#var-mfr_nyfoedte-doedfoersteaar_barn}**`DoedFoersteAar_Barn`:** NULL means no death within the first year, it is not a missing-data code.
 - []{#var-mfr_nyfoedte-doedfoersteaar_mor}**`DoedFoersteAar_Mor`:** NULL means no death within that year, it is not a missing-data code.
-- []{#var-mfr_nyfoedte-ercprnummergyldigt_barn}**`ErCPRnummerGyldigt_Barn`:** Codes: [ErCPRnummerGyldigt (MFR 2019+, CPR-number validity type)](#cs-mfr_nyfoedte-mfr_er_cprnummer_gyldigt).
-- []{#var-mfr_nyfoedte-koen_barn}**`Koen_Barn`:** Codes: [Koen (MFR 2019+, letter code)](#cs-mfr_nyfoedte-mfr_koen).
-- []{#var-mfr_nyfoedte-kilde_barn}**`Kilde_Barn`:** Codes: [Kilde_Barn (MFR 2019+, source of the child's birth record)](#cs-mfr_nyfoedte-mfr_kilde_barn).
+- []{#var-mfr_nyfoedte-ercprnummergyldigt_barn}**`ErCPRnummerGyldigt_Barn`:** [Codes: [ErCPRnummerGyldigt (MFR 2019+, CPR-number validity type)](#cs-mfr_nyfoedte-mfr_er_cprnummer_gyldigt).]{.col-codes}
+- []{#var-mfr_nyfoedte-koen_barn}**`Koen_Barn`:** [Codes: [Koen (MFR 2019+, letter code)](#cs-mfr_nyfoedte-mfr_koen).]{.col-codes}
+- []{#var-mfr_nyfoedte-kilde_barn}**`Kilde_Barn`:** [Codes: [Kilde_Barn (MFR 2019+, source of the child's birth record)](#cs-mfr_nyfoedte-mfr_kilde_barn).]{.col-codes}
 - []{#var-mfr_nyfoedte-indberetningssystem_barn}**`IndberetningsSystem_Barn`:** No `code_system` attached: unlike `lprindberetningssystem` on the LPR3 tables, Sundhedsdatastyrelsen's own documentation gives only two examples here, not a closed list, and this column's values are not confirmed to be identical to lprindberetningssystem's ("LPR3", "MiniPAS", "LPR2", "LPR1") since this column also has to cover the non-LPR paper-form sources (Kilde_Barn = 2 or 3). Confirm with `count(IndberetningsSystem_Barn)` before filtering on it.
 - []{#var-mfr_nyfoedte-dw_ek_kontakt_barn}**`DW_EK_Kontakt_Barn`:** Only populated for LPR-sourced births (Kilde_Barn = 1): NULL for the home-birth and stillbirth paper-form cases, which have no LPR contact to key against. A join to lpr_a_kontakt on this column silently drops every paper-form birth.
 - []{#var-mfr_nyfoedte-cprnummer_mor}**`CPRnummer_Mor`:** Since 2019, a birth counts even if the mother has no Danish CPR-number. Check ErCPRnummerGyldigt_Mor before joining this onward.
-- []{#var-mfr_nyfoedte-ercprnummergyldigt_mor}**`ErCPRnummerGyldigt_Mor`:** Codes: [ErCPRnummerGyldigt (MFR 2019+, CPR-number validity type)](#cs-mfr_nyfoedte-mfr_er_cprnummer_gyldigt).
-- []{#var-mfr_nyfoedte-koen_mor}**`Koen_Mor`:** Codes: [Koen (MFR 2019+, letter code)](#cs-mfr_nyfoedte-mfr_koen).
-- []{#var-mfr_nyfoedte-bopaelskommune_mor}**`BopaelsKommune_Mor`:** Codes: [Kommunekode (municipality code)](#cs-mfr_nyfoedte-kom).
+- []{#var-mfr_nyfoedte-ercprnummergyldigt_mor}**`ErCPRnummerGyldigt_Mor`:** [Codes: [ErCPRnummerGyldigt (MFR 2019+, CPR-number validity type)](#cs-mfr_nyfoedte-mfr_er_cprnummer_gyldigt).]{.col-codes}
+- []{#var-mfr_nyfoedte-koen_mor}**`Koen_Mor`:** [Codes: [Koen (MFR 2019+, letter code)](#cs-mfr_nyfoedte-mfr_koen).]{.col-codes}
+- []{#var-mfr_nyfoedte-bopaelskommune_mor}**`BopaelsKommune_Mor`:** [Codes: [Kommunekode (municipality code)](#cs-mfr_nyfoedte-kom).]{.col-codes}
 - []{#var-mfr_nyfoedte-bopaelsregion_mor}**`BopaelsRegion_Mor`:** Same caution as AnsvarligRegion_Geo_Kode: this does not look like DST's own `reg` numbering (81-84). Not confirmed against `reg`, do not assume they are the same code space.
-- []{#var-mfr_nyfoedte-kilde_mor}**`Kilde_Mor`:** Codes: [Kilde_Mor / Kilde_Far (MFR 2019+, source of the parent's record)](#cs-mfr_nyfoedte-mfr_kilde_forael).
-- []{#var-mfr_nyfoedte-ercprnummergyldigt_far}**`ErCPRnummerGyldigt_Far`:** Codes: [ErCPRnummerGyldigt (MFR 2019+, CPR-number validity type)](#cs-mfr_nyfoedte-mfr_er_cprnummer_gyldigt).
-- []{#var-mfr_nyfoedte-koen_far}**`Koen_Far`:** Codes: [Koen (MFR 2019+, letter code)](#cs-mfr_nyfoedte-mfr_koen).
-- []{#var-mfr_nyfoedte-kilde_far}**`Kilde_Far`:** Codes: [Kilde_Mor / Kilde_Far (MFR 2019+, source of the parent's record)](#cs-mfr_nyfoedte-mfr_kilde_forael). "9 = Uoplyst" (unknown paternity) is a real, common value here, not a data-quality problem to filter out - see mfr_kilde_forael.yaml.
+- []{#var-mfr_nyfoedte-kilde_mor}**`Kilde_Mor`:** [Codes: [Kilde_Mor / Kilde_Far (MFR 2019+, source of the parent's record)](#cs-mfr_nyfoedte-mfr_kilde_forael).]{.col-codes}
+- []{#var-mfr_nyfoedte-ercprnummergyldigt_far}**`ErCPRnummerGyldigt_Far`:** [Codes: [ErCPRnummerGyldigt (MFR 2019+, CPR-number validity type)](#cs-mfr_nyfoedte-mfr_er_cprnummer_gyldigt).]{.col-codes}
+- []{#var-mfr_nyfoedte-koen_far}**`Koen_Far`:** [Codes: [Koen (MFR 2019+, letter code)](#cs-mfr_nyfoedte-mfr_koen).]{.col-codes}
+- []{#var-mfr_nyfoedte-kilde_far}**`Kilde_Far`:** [Codes: [Kilde_Mor / Kilde_Far (MFR 2019+, source of the parent's record)](#cs-mfr_nyfoedte-mfr_kilde_forael).]{.col-codes} "9 = Uoplyst" (unknown paternity) is a real, common value here, not a data-quality problem to filter out - see mfr_kilde_forael.yaml.
 
 </details>
 

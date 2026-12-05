@@ -50,12 +50,12 @@
 | **[`DW_EK_Kontakt`](#var-mfr_barn_kontakter-dw_ek_kontakt)** | character | join key | LPR contact key |
 | `DW_EK_Forloeb` | character | code | LPR course-element key this contact belongs to |
 
-- []{#var-mfr_barn_kontakter-aktionsdiagnose}**`AktionsDiagnose`:** Codes: [ICD-10 (WHO form)](#cs-mfr_barn_kontakter-icd10).
-- []{#var-mfr_barn_kontakter-kontakttype}**`KontaktType`:** Codes: [Contact type (LPR3 kont_type)](#cs-mfr_barn_kontakter-kont_type).
-- []{#var-mfr_barn_kontakter-henvisningsdiagnose}**`HenvisningsDiagnose`:** Codes: [ICD-10 (WHO form)](#cs-mfr_barn_kontakter-icd10).
+- []{#var-mfr_barn_kontakter-aktionsdiagnose}**`AktionsDiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_barn_kontakter-icd10).]{.col-codes}
+- []{#var-mfr_barn_kontakter-kontakttype}**`KontaktType`:** [Codes: [Contact type (LPR3 kont_type)](#cs-mfr_barn_kontakter-kont_type).]{.col-codes}
+- []{#var-mfr_barn_kontakter-henvisningsdiagnose}**`HenvisningsDiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_barn_kontakter-icd10).]{.col-codes}
 - []{#var-mfr_barn_kontakter-ansvarligregion_geo_kode}**`AnsvarligRegion_Geo_Kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode.
 - []{#var-mfr_barn_kontakter-ansvarliginstitution_kode}**`AnsvarligInstitution_Kode`:** SHAK before the LPR3 cutover, SOR from it - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode.
-- []{#var-mfr_barn_kontakter-indberetningssystem}**`IndberetningsSystem`:** Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-mfr_barn_kontakter-lprindberetningssystem).
+- []{#var-mfr_barn_kontakter-indberetningssystem}**`IndberetningsSystem`:** [Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-mfr_barn_kontakter-lprindberetningssystem).]{.col-codes}
 - []{#var-mfr_barn_kontakter-prioriteretfoedselsanmeldelse}**`PrioriteretFoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice of birth contact when a child has more than one candidate. Same logic as mfr_barn_forloeb.yaml's column of the same name.
 - []{#var-mfr_barn_kontakter-dw_ek_kontakt}**`DW_EK_Kontakt`:** Same key space as lpr_a_kontakt's dw_ek_kontakt: a birth-related contact found here should also be findable there, if you need LPR detail this satellite table does not carry.
 
