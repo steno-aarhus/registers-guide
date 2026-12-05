@@ -39,18 +39,18 @@
 - []{#var-vnds_ud-alder_haend}**`alder_haend`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
 - []{#var-vnds_ud-alder_ult}**`alder_ult`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
 - []{#var-vnds_ud-bank_statsb}**`bank_statsb`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
-- []{#var-vnds_ud-civst}**`civst`:** Codes: [Civilstand (marital status)](#cs-vnds_ud-civst).
+- []{#var-vnds_ud-civst}**`civst`:** [Codes: [Civilstand (marital status)](#cs-vnds_ud-civst).]{.col-codes}
 - []{#var-vnds_ud-cprtjek}**`cprtjek`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
 - []{#var-vnds_ud-cprtype}**`cprtype`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
 - []{#var-vnds_ud-foedreg_kode}**`foedreg_kode`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
 - []{#var-vnds_ud-foed_dag}**`foed_dag`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
 - []{#var-vnds_ud-foed_land}**`foed_land`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
-- []{#var-vnds_ud-ie_type}**`ie_type`:** Codes: [Herkomst (origin)](#cs-vnds_ud-herkomst). DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
-- []{#var-vnds_ud-koen}**`koen`:** Codes: [Køn (sex)](#cs-vnds_ud-koen).
-- []{#var-vnds_ud-kom}**`kom`:** Codes: [Kommunekode (municipality code)](#cs-vnds_ud-kom).
+- []{#var-vnds_ud-ie_type}**`ie_type`:** [Codes: [Herkomst (origin)](#cs-vnds_ud-herkomst).]{.col-codes} DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
+- []{#var-vnds_ud-koen}**`koen`:** [Codes: [Køn (sex)](#cs-vnds_ud-koen).]{.col-codes}
+- []{#var-vnds_ud-kom}**`kom`:** [Codes: [Kommunekode (municipality code)](#cs-vnds_ud-kom).]{.col-codes}
 - []{#var-vnds_ud-opr_land}**`opr_land`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
 - []{#var-vnds_ud-referencetid}**`referencetid`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
-- []{#var-vnds_ud-reg}**`reg`:** Codes: [Region](#cs-vnds_ud-reg).
+- []{#var-vnds_ud-reg}**`reg`:** [Codes: [Region](#cs-vnds_ud-reg).]{.col-codes}
 - []{#var-vnds_ud-statsb}**`statsb`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
 - []{#var-vnds_ud-version}**`version`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
 

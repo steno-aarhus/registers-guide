@@ -35,7 +35,7 @@
 | `TRIGGERTYPE` | character | code | Trigger type code |
 
 - []{#var-lpr_a_resultater-dw_ek_forloeb}**`DW_EK_FORLOEB`:** A result report is always tied to at least a course, per LPR3_F's guidance (section 3.7) - dw_ek_forloeb should be the most reliably populated of the three join keys here.
-- []{#var-lpr_a_resultater-lprindberetningssystem}**`LPRINDBERETNINGSSYSTEM`:** Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-lpr_a_resultater-lprindberetningssystem).
+- []{#var-lpr_a_resultater-lprindberetningssystem}**`LPRINDBERETNINGSSYSTEM`:** [Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-lpr_a_resultater-lprindberetningssystem).]{.col-codes}
 - []{#var-lpr_a_resultater-res_indb_ans}**`RES_INDB_ANS`:** Reads as the responsible (ansvarlig) reporter of the result - not confirmed by DST documentation beyond the column name.
 - []{#var-lpr_a_resultater-res_type}**`RES_TYPE`:** Marks which of the four RES_VAERDI_* typed columns is actually populated for this row - not confirmed by DST documentation, inferred from the four parallel typed value columns below.
 - []{#var-lpr_a_resultater-res_udfoert_tidspunkt}**`RES_UDFOERT_TIDSPUNKT`:** When the underlying clinical event happened, distinct from res_indb_tidspunkt (when the report was submitted).

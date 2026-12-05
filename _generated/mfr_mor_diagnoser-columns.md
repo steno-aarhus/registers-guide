@@ -10,8 +10,8 @@
 
 **Worth knowing about the columns above:**
 
-- []{#var-mfr_mor_diagnoser-diagnosekode}**`DiagnoseKode`:** Codes: [ICD-10 (WHO form)](#cs-mfr_mor_diagnoser-icd10). Same caveat as mfr_barn_diagnoser.yaml's DiagnoseKode: `code_system: icd10` fits only the diagnosis case. Check DiagnoseType first.
-- []{#var-mfr_mor_diagnoser-diagnosetype}**`DiagnoseType`:** Codes: [DiagnoseType (MFR 2019+ satellite tables)](#cs-mfr_mor_diagnoser-mfr_diagnose_type).
+- []{#var-mfr_mor_diagnoser-diagnosekode}**`DiagnoseKode`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_mor_diagnoser-icd10).]{.col-codes} Same caveat as mfr_barn_diagnoser.yaml's DiagnoseKode: `code_system: icd10` fits only the diagnosis case. Check DiagnoseType first.
+- []{#var-mfr_mor_diagnoser-diagnosetype}**`DiagnoseType`:** [Codes: [DiagnoseType (MFR 2019+ satellite tables)](#cs-mfr_mor_diagnoser-mfr_diagnose_type).]{.col-codes}
 
 <details>
 <summary>All other columns (18)</summary>
@@ -37,9 +37,9 @@
 | `DW_ID_Hjem` | character | code | Home/clinic birth paper-form key |
 | `DW_ID_Doed` | character | code | Stillbirth paper-form key |
 
-- []{#var-mfr_mor_diagnoser-diagnosekode_parent}**`DiagnoseKode_Parent`:** Codes: [ICD-10 (WHO form)](#cs-mfr_mor_diagnoser-icd10).
-- []{#var-mfr_mor_diagnoser-diagnosetype_parent}**`DiagnoseType_Parent`:** Codes: [DiagnoseType (MFR 2019+ satellite tables)](#cs-mfr_mor_diagnoser-mfr_diagnose_type). Narrower set (A/B/C/G/H/M only), same as mfr_barn_diagnoser.yaml's DiagnoseType_Parent.
-- []{#var-mfr_mor_diagnoser-aktionsdiagnose}**`AktionsDiagnose`:** Codes: [ICD-10 (WHO form)](#cs-mfr_mor_diagnoser-icd10).
+- []{#var-mfr_mor_diagnoser-diagnosekode_parent}**`DiagnoseKode_Parent`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_mor_diagnoser-icd10).]{.col-codes}
+- []{#var-mfr_mor_diagnoser-diagnosetype_parent}**`DiagnoseType_Parent`:** [Codes: [DiagnoseType (MFR 2019+ satellite tables)](#cs-mfr_mor_diagnoser-mfr_diagnose_type).]{.col-codes} Narrower set (A/B/C/G/H/M only), same as mfr_barn_diagnoser.yaml's DiagnoseType_Parent.
+- []{#var-mfr_mor_diagnoser-aktionsdiagnose}**`AktionsDiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_mor_diagnoser-icd10).]{.col-codes}
 - []{#var-mfr_mor_diagnoser-indberetningssystem}**`Indberetningssystem`:** No `code_system` attached, same reasoning as mfr_barn_diagnoser.yaml's Indberetningssystem.
 - []{#var-mfr_mor_diagnoser-prioriteretfoedselsanmeldelse}**`PrioriteretFoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice, same logic as the other satellite tables.
 

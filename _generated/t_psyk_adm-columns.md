@@ -17,8 +17,8 @@
 
 - []{#var-t_psyk_adm-pnr}**`pnr`:** DST's variable list calls this column PNR. Some deliveries rename it: some deliveries hand it over as `v_cpr`. The name is a product of the data processing, not of the register, so check your own columns and rename.
 - []{#var-t_psyk_adm-recnum}**`recnum`:** DST's variable list calls this column RECNUM, the same name the somatic lpr_adm uses. Some deliveries rename it, and not consistently: the contact table can arrive as `k_recnum` and the diagnosis table as `v_recnum`. Rename both to recnum before joining.
-- []{#var-t_psyk_adm-c_pattype}**`c_pattype`:** Codes: [Patienttype (LPR2 c_pattype)](#cs-t_psyk_adm-pattype). Present here even where the somatic lpr_adm extract leaves it out, so the psychiatric side of a study can be classified when the somatic side cannot. Do not assume symmetry between the two extracts. Until 1993 only patient type 0 (inpatient) was recorded. Day patient (1) was discontinued in 2002, and hospitals then recorded those patients differently (some as outpatients, some as inpatients). Emergency room patient (3) was discontinued in 2014 and replaced by outpatient (2) with acute admission (c_indm = 1). See: [Understand LPR: patient type in LPR2](understand-lpr.qmd#patienttype-lpr2).
-- []{#var-t_psyk_adm-c_adiag}**`c_adiag`:** Codes: [ICD-10, Danish SKS form (D-prefixed)](#cs-t_psyk_adm-icd10_sks).
+- []{#var-t_psyk_adm-c_pattype}**`c_pattype`:** [Codes: [Patienttype (LPR2 c_pattype)](#cs-t_psyk_adm-pattype).]{.col-codes} Present here even where the somatic lpr_adm extract leaves it out, so the psychiatric side of a study can be classified when the somatic side cannot. Do not assume symmetry between the two extracts. Until 1993 only patient type 0 (inpatient) was recorded. Day patient (1) was discontinued in 2002, and hospitals then recorded those patients differently (some as outpatients, some as inpatients). Emergency room patient (3) was discontinued in 2014 and replaced by outpatient (2) with acute admission (c_indm = 1). See: [Understand LPR: patient type in LPR2](understand-lpr.qmd#patienttype-lpr2).
+- []{#var-t_psyk_adm-c_adiag}**`c_adiag`:** [Codes: [ICD-10, Danish SKS form (D-prefixed)](#cs-t_psyk_adm-icd10_sks).]{.col-codes}
 
 <details>
 <summary>All other columns (32)</summary>
@@ -58,14 +58,14 @@
 | [`v_behdage`](#var-t_psyk_adm-v_behdage) | numeric | value | Treatment days |
 | `v_sengdage` | numeric | value | Bed days |
 
-- []{#var-t_psyk_adm-c_indm}**`c_indm`:** Codes: [Indlaeggelsesmaade (LPR2 c_indm)](#cs-t_psyk_adm-indm).
-- []{#var-t_psyk_adm-c_udm}**`c_udm`:** Codes: [Udskrivningsmaade (LPR2 c_udm)](#cs-t_psyk_adm-c_udm).
+- []{#var-t_psyk_adm-c_indm}**`c_indm`:** [Codes: [Indlaeggelsesmaade (LPR2 c_indm)](#cs-t_psyk_adm-indm).]{.col-codes}
+- []{#var-t_psyk_adm-c_udm}**`c_udm`:** [Codes: [Udskrivningsmaade (LPR2 c_udm)](#cs-t_psyk_adm-c_udm).]{.col-codes}
 - []{#var-t_psyk_adm-c_amt}**`c_amt`:** Called c_bopamt until 2005, when it was renamed c_amt; Sundhedsdatastyrelsen reports no break in the content.
-- []{#var-t_psyk_adm-c_blok}**`c_blok`:** Codes: [Blokdiagnose (LPR2 c_blok)](#cs-t_psyk_adm-c_blok).
-- []{#var-t_psyk_adm-c_henm}**`c_henm`:** Codes: [Henvisningsmaade (LPR2 c_henm)](#cs-t_psyk_adm-c_henm). Codes change twice: in 1999 code 6 was replaced by B, C and D, and in 2004 codes 3, 5, B, C and D were replaced by F and G.
+- []{#var-t_psyk_adm-c_blok}**`c_blok`:** [Codes: [Blokdiagnose (LPR2 c_blok)](#cs-t_psyk_adm-c_blok).]{.col-codes}
+- []{#var-t_psyk_adm-c_henm}**`c_henm`:** [Codes: [Henvisningsmaade (LPR2 c_henm)](#cs-t_psyk_adm-c_henm).]{.col-codes} Codes change twice: in 1999 code 6 was replaced by B, C and D, and in 2004 codes 3, 5, B, C and D were replaced by F and G.
 - []{#var-t_psyk_adm-c_kom}**`c_kom`:** Municipality codes changed substantially at the 2007 reform, and old codes can still appear on contacts that started after 2007.
-- []{#var-t_psyk_adm-c_kontaars}**`c_kontaars`:** Codes: [Kontaktaarsag (LPR2 c_kontaars)](#cs-t_psyk_adm-c_kontaars).
-- []{#var-t_psyk_adm-c_sex}**`c_sex`:** Codes: [Koen in LPR2 (c_sex)](#cs-t_psyk_adm-sex_lpr). The coding changes in 2005, from 1/2 to M/K. Prefer koen from BEF for a study variable.
+- []{#var-t_psyk_adm-c_kontaars}**`c_kontaars`:** [Codes: [Kontaktaarsag (LPR2 c_kontaars)](#cs-t_psyk_adm-c_kontaars).]{.col-codes}
+- []{#var-t_psyk_adm-c_sex}**`c_sex`:** [Codes: [Koen in LPR2 (c_sex)](#cs-t_psyk_adm-sex_lpr).]{.col-codes} The coding changes in 2005, from 1/2 to M/K. Prefer koen from BEF for a study variable.
 - []{#var-t_psyk_adm-d_ebhdto}**`d_ebhdto`:** DST's label says it was discontinued after 31 December 2003, and Sundhedsdatastyrelsen gives it for 1999-2003 only.
 - []{#var-t_psyk_adm-d_fusdto}**`d_fusdto`:** DST's label says it was discontinued after 31 December 2003; Sundhedsdatastyrelsen gives it for 1994-2003.
 - []{#var-t_psyk_adm-d_opdatdto}**`d_opdatdto`:** From 2005. Sundhedsdatastyrelsen keeps the update dates for 2000-2004 in a separate table (t_opdatdto).

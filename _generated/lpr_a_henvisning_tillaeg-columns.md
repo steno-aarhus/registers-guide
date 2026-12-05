@@ -17,7 +17,7 @@
 | [`LPRINDBERETNINGSSYSTEM`](#var-lpr_a_henvisning_tillaeg-lprindberetningssystem) | character | code | Reporting system |
 
 - []{#var-lpr_a_henvisning_tillaeg-dw_ek_kontakt}**`DW_EK_KONTAKT`:** A referral reason can be registered on a course OR a contact (Sundhedsdatastyrelsen's LPR3_F guidance, section 3.10): a row here may have one of dw_ek_forloeb/dw_ek_kontakt populated and the other empty, not necessarily both.
-- []{#var-lpr_a_henvisning_tillaeg-lprindberetningssystem}**`LPRINDBERETNINGSSYSTEM`:** Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-lpr_a_henvisning_tillaeg-lprindberetningssystem).
+- []{#var-lpr_a_henvisning_tillaeg-lprindberetningssystem}**`LPRINDBERETNINGSSYSTEM`:** [Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-lpr_a_henvisning_tillaeg-lprindberetningssystem).]{.col-codes}
 
 </details>
 

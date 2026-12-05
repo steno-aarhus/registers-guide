@@ -18,11 +18,11 @@
 **Worth knowing about the columns above:**
 
 - []{#var-dodsaars-d_dodsdto}**`d_dodsdto`:** A date of death exists here, but the register stops in 2001. Censor on DOD instead, which covers the whole period.
-- []{#var-dodsaars-c_dodsmaade}**`c_dodsmaade`:** Codes: [Doedsmaade, to 2001 (DAR t_dodsaarsag_1)](#cs-dodsaars-c_dodsmaade).
-- []{#var-dodsaars-c_dod1}**`c_dod1`:** Codes: [ICD-10 (WHO form)](#cs-dodsaars-icd10). The underlying cause. Coded in the ICD revision in force at the time of death, so the code system changes inside the register's own lifetime.
-- []{#var-dodsaars-c_dod2}**`c_dod2`:** Codes: [ICD-10 (WHO form)](#cs-dodsaars-icd10).
-- []{#var-dodsaars-c_dod3}**`c_dod3`:** Codes: [ICD-10 (WHO form)](#cs-dodsaars-icd10).
-- []{#var-dodsaars-c_dod4}**`c_dod4`:** Codes: [ICD-10 (WHO form)](#cs-dodsaars-icd10).
+- []{#var-dodsaars-c_dodsmaade}**`c_dodsmaade`:** [Codes: [Doedsmaade, to 2001 (DAR t_dodsaarsag_1)](#cs-dodsaars-c_dodsmaade).]{.col-codes}
+- []{#var-dodsaars-c_dod1}**`c_dod1`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaars-icd10).]{.col-codes} The underlying cause. Coded in the ICD revision in force at the time of death, so the code system changes inside the register's own lifetime.
+- []{#var-dodsaars-c_dod2}**`c_dod2`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaars-icd10).]{.col-codes}
+- []{#var-dodsaars-c_dod3}**`c_dod3`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaars-icd10).]{.col-codes}
+- []{#var-dodsaars-c_dod4}**`c_dod4`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaars-icd10).]{.col-codes}
 - []{#var-dodsaars-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).
 
 <details>
@@ -58,14 +58,14 @@
 | `v_dodsamt` | numeric | value | County of death |
 | `v_klok` | numeric | value | Time of death |
 
-- []{#var-dodsaars-c_dodskom}**`c_dodskom`:** Codes: [Kommunekode (municipality code)](#cs-dodsaars-kom).
+- []{#var-dodsaars-c_dodskom}**`c_dodskom`:** [Codes: [Kommunekode (municipality code)](#cs-dodsaars-kom).]{.col-codes}
 - []{#var-dodsaars-c_attart}**`c_attart`:** Sundhedsdatastyrelsen gives it for 1971-1996 and 2000 only.
-- []{#var-dodsaars-c_bopkom}**`c_bopkom`:** Codes: [Kommunekode (municipality code)](#cs-dodsaars-kom).
+- []{#var-dodsaars-c_bopkom}**`c_bopkom`:** [Codes: [Kommunekode (municipality code)](#cs-dodsaars-kom).]{.col-codes}
 - []{#var-dodsaars-c_aldertim}**`c_aldertim`:** Only 1980-1996 per Sundhedsdatastyrelsen. 1980 differs from the other years: besides the values 0-9 it holds values above 10.
-- []{#var-dodsaars-c_atckode1}**`c_atckode1`:** Codes: [ATC (Anatomical Therapeutic Chemical)](#cs-dodsaars-atc). Only filled in 1999-2001.
-- []{#var-dodsaars-c_atckode2}**`c_atckode2`:** Codes: [ATC (Anatomical Therapeutic Chemical)](#cs-dodsaars-atc). Only filled in 1999-2001.
-- []{#var-dodsaars-c_atckode3}**`c_atckode3`:** Codes: [ATC (Anatomical Therapeutic Chemical)](#cs-dodsaars-atc). Only filled in 1999-2001.
-- []{#var-dodsaars-c_atckode4}**`c_atckode4`:** Codes: [ATC (Anatomical Therapeutic Chemical)](#cs-dodsaars-atc). Only filled in 1999-2001.
+- []{#var-dodsaars-c_atckode1}**`c_atckode1`:** [Codes: [ATC (Anatomical Therapeutic Chemical)](#cs-dodsaars-atc).]{.col-codes} Only filled in 1999-2001.
+- []{#var-dodsaars-c_atckode2}**`c_atckode2`:** [Codes: [ATC (Anatomical Therapeutic Chemical)](#cs-dodsaars-atc).]{.col-codes} Only filled in 1999-2001.
+- []{#var-dodsaars-c_atckode3}**`c_atckode3`:** [Codes: [ATC (Anatomical Therapeutic Chemical)](#cs-dodsaars-atc).]{.col-codes} Only filled in 1999-2001.
+- []{#var-dodsaars-c_atckode4}**`c_atckode4`:** [Codes: [ATC (Anatomical Therapeutic Chemical)](#cs-dodsaars-atc).]{.col-codes} Only filled in 1999-2001.
 - []{#var-dodsaars-c_obduktio}**`c_obduktio`:** Sundhedsdatastyrelsen gives it for 1971-1996 and 1998-2001, so 1997 is missing.
 - []{#var-dodsaars-c_u28dg}**`c_u28dg`:** Only 1977-1996 per Sundhedsdatastyrelsen.
 - []{#var-dodsaars-c_ulyktype}**`c_ulyktype`:** Only 1977-1993 per Sundhedsdatastyrelsen.

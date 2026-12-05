@@ -47,7 +47,7 @@
 - []{#var-sysi-bruhon}**`bruhon`:** In ØRE for 1990-2004 and whole kroner from 2005, so divide the pre-2005 values by 100 before combining them with SSSY. It is the fee the provider received, broadly the public subsidy; the patient's own co-payment is not included. DST reports that the average fee rose about 10 percent from 2004 to 2005 because general practitioners' basic and practice fees were spread onto users from 2005, and that this break cannot be removed by cleaning the pre-2005 data.
 - []{#var-sysi-honuge}**`honuge`:** The week the provider invoiced the county (from 2007, the region) for the service. It is a billing week, not the date of the contact.
 - []{#var-sysi-barnmak}**`barnmak`:** 1 means a child whose own CPR-number is not on the row, 0 everything else (DST, BARNMAK). Until 1 January 1996 children under 16 had no health insurance card of their own, so their services were registered under a parent's CPR-number, and the introduction was complete in 1997. 1996 is a run-in year, and sex cannot be assigned to services to children before 1996 (Sundhedsdatastyrelsen, register declaration). In 1990 to 1996 every service to a child carries barnmak 1, which DST puts at 5.5 to 7.5 million records for the period, against 876,542 in 1997 (DST, BARNMAK). The pnr on a row with barnmak 1 is the adult's, so such rows are not the child's own contacts. Sahl Andersen et al. 2011, Scand J Public Health 39(Suppl 7):34-37, describe the same change.
-- []{#var-sysi-sikrekom}**`sikrekom`:** Codes: [Kommunekode (municipality code)](#cs-sysi-kom).
+- []{#var-sysi-sikrekom}**`sikrekom`:** [Codes: [Kommunekode (municipality code)](#cs-sysi-kom).]{.col-codes}
 
 </details>
 

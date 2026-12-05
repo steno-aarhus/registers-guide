@@ -41,10 +41,10 @@
 | [`PrioriteretFoedselsanmeldelse`](#var-mfr_barn_forloeb-prioriteretfoedselsanmeldelse) | numeric | code | Priority birth-record indicator |
 | `DW_EK_Forloeb` | character | code | LPR course-element key |
 
-- []{#var-mfr_barn_forloeb-henvisningsdiagnose}**`HenvisningsDiagnose`:** Codes: [ICD-10 (WHO form)](#cs-mfr_barn_forloeb-icd10).
+- []{#var-mfr_barn_forloeb-henvisningsdiagnose}**`HenvisningsDiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_barn_forloeb-icd10).]{.col-codes}
 - []{#var-mfr_barn_forloeb-ansvarligregion_geo_kode}**`AnsvarligRegion_Geo_Kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode.
 - []{#var-mfr_barn_forloeb-ansvarliginstitution_kode}**`AnsvarligInstitution_Kode`:** SHAK before the LPR3 cutover, SOR from it - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode.
-- []{#var-mfr_barn_forloeb-indberetningssystem}**`IndberetningsSystem`:** Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-mfr_barn_forloeb-lprindberetningssystem).
+- []{#var-mfr_barn_forloeb-indberetningssystem}**`IndberetningsSystem`:** [Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-mfr_barn_forloeb-lprindberetningssystem).]{.col-codes}
 - []{#var-mfr_barn_forloeb-prioriteretfoedselsanmeldelse}**`PrioriteretFoedselsanmeldelse`:** When a child has more than one candidate birth contact, only one is "prioritised" into Nyfoedte's own columns. Filter to `== 1` to match exactly what Nyfoedte itself reports; the other rows are real but describe contacts Sundhedsdatastyrelsen did not choose as the authoritative birth record.
 
 </details>

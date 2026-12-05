@@ -55,13 +55,13 @@
 - []{#var-lpr_a_forloeb-forl_afslut_maade}**`FORL_AFSLUT_MAADE`:** How the course element ended, the general-population equivalent of mfr_barn_forloeb.yaml's AfslutningsMaade.
 - []{#var-lpr_a_forloeb-forl_henv_tidspunkt}**`FORL_HENV_TIDSPUNKT`:** Referral (henvisning) timestamp.
 - []{#var-lpr_a_forloeb-forl_henv_maade}**`FORL_HENV_MAADE`:** Referral method, the general-population equivalent of mfr_barn_forloeb.yaml's HenvisningMaade.
-- []{#var-lpr_a_forloeb-forl_henv_aarsag}**`FORL_HENV_AARSAG`:** Codes: [ICD-10 (WHO form)](#cs-lpr_a_forloeb-icd10). Referral diagnosis (aarsag = reason), the general-population equivalent of mfr_barn_forloeb.yaml's HenvisningsDiagnose.
+- []{#var-lpr_a_forloeb-forl_henv_aarsag}**`FORL_HENV_AARSAG`:** [Codes: [ICD-10 (WHO form)](#cs-lpr_a_forloeb-icd10).]{.col-codes} Referral diagnosis (aarsag = reason), the general-population equivalent of mfr_barn_forloeb.yaml's HenvisningsDiagnose.
 - []{#var-lpr_a_forloeb-forl_henv_instans}**`FORL_HENV_INSTANS`:** The referring authority/instance (instans), by the variable name.
 - []{#var-lpr_a_forloeb-forl_fritvalg}**`FORL_FRITVALG`:** Free-hospital-choice (frit sygehusvalg) indicator, by the variable name. LPR2 had its own dedicated table for the same concept, LPR_FRITVALG, covering only 2004-2008 (extended free choice, treatment at a private hospital under the waiting-time guarantee) - not modelled as a separate register here. A study spanning both eras needs to check whether the underlying scheme/eligibility rules were the same across the gap between 2008 and this column's own coverage, not just whether a similarly-named column exists on both sides.
 - []{#var-lpr_a_forloeb-forl_ans}**`FORL_ANS`:** Responsible (ansvarlig) unit code, the general-population equivalent of mfr_barn_forloeb.yaml's AnsvarligInstitution_Kode.
 - []{#var-lpr_a_forloeb-forl_inst_ejertype}**`FORL_INST_EJERTYPE`:** Owner type (ejertype) of the responsible institution - public/private, the general-population equivalent of mfr_barn_forloeb.yaml's SOR_EjerEnhedsType.
 - []{#var-lpr_a_forloeb-forl_ans_geo_reg}**`FORL_ANS_GEO_REG`:** Not confirmed to share DST's own `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode for the same caution on an analogous column.
-- []{#var-lpr_a_forloeb-lprindberetningssystem}**`LPRINDBERETNINGSSYSTEM`:** Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-lpr_a_forloeb-lprindberetningssystem).
+- []{#var-lpr_a_forloeb-lprindberetningssystem}**`LPRINDBERETNINGSSYSTEM`:** [Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-lpr_a_forloeb-lprindberetningssystem).]{.col-codes}
 
 </details>
 

@@ -14,8 +14,8 @@
 
 **Worth knowing about the columns above:**
 
-- []{#var-dodsaarsager-doedsaarsag_tilgrundliggende}**`doedsaarsag_tilgrundliggende`:** Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).
-- []{#var-dodsaarsager-doedsaarsag_kode_1}**`doedsaarsag_kode_1`:** Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).
+- []{#var-dodsaarsager-doedsaarsag_tilgrundliggende}**`doedsaarsag_tilgrundliggende`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).]{.col-codes}
+- []{#var-dodsaarsager-doedsaarsag_kode_1}**`doedsaarsag_kode_1`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).]{.col-codes}
 
 <details>
 <summary>All other columns (34)</summary>
@@ -58,13 +58,13 @@
 | `sygehus_sorkode` | character | code |  |
 
 - []{#var-dodsaarsager-dw_ek_borger}**`dw_ek_borger`:** An LPR3-style surrogate key alongside pnr. Not present in the two older cause-of-death registers.
-- []{#var-dodsaarsager-doedsaarsag_kode_2}**`doedsaarsag_kode_2`:** Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).
-- []{#var-dodsaarsager-doedsaarsag_kode_3}**`doedsaarsag_kode_3`:** Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).
-- []{#var-dodsaarsager-doedsaarsag_kode_4}**`doedsaarsag_kode_4`:** Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).
-- []{#var-dodsaarsager-doedsaarsag_kode_a}**`doedsaarsag_kode_a`:** Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).
-- []{#var-dodsaarsager-doedsaarsag_kode_b}**`doedsaarsag_kode_b`:** Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).
-- []{#var-dodsaarsager-doedsaarsag_kode_c}**`doedsaarsag_kode_c`:** Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).
-- []{#var-dodsaarsager-doedsaarsag_kode_d}**`doedsaarsag_kode_d`:** Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).
+- []{#var-dodsaarsager-doedsaarsag_kode_2}**`doedsaarsag_kode_2`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).]{.col-codes}
+- []{#var-dodsaarsager-doedsaarsag_kode_3}**`doedsaarsag_kode_3`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).]{.col-codes}
+- []{#var-dodsaarsager-doedsaarsag_kode_4}**`doedsaarsag_kode_4`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).]{.col-codes}
+- []{#var-dodsaarsager-doedsaarsag_kode_a}**`doedsaarsag_kode_a`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).]{.col-codes}
+- []{#var-dodsaarsager-doedsaarsag_kode_b}**`doedsaarsag_kode_b`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).]{.col-codes}
+- []{#var-dodsaarsager-doedsaarsag_kode_c}**`doedsaarsag_kode_c`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).]{.col-codes}
+- []{#var-dodsaarsager-doedsaarsag_kode_d}**`doedsaarsag_kode_d`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaarsager-icd10).]{.col-codes}
 
 </details>
 

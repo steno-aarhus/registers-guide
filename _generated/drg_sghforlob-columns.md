@@ -20,7 +20,7 @@
 
 **Worth knowing about the columns above:**
 
-- []{#var-drg_sghforlob-adiag_drgsghf}**`adiag_drgsghf`:** Codes: [ICD-10, Danish SKS form (D-prefixed)](#cs-drg_sghforlob-icd10_sks). SDS: the action diagnosis of the contact that decides the course, that is the one giving the DRG group with the highest tariff. Ties go to the highest contact ID.
+- []{#var-drg_sghforlob-adiag_drgsghf}**`adiag_drgsghf`:** [Codes: [ICD-10, Danish SKS form (D-prefixed)](#cs-drg_sghforlob-icd10_sks).]{.col-codes} SDS: the action diagnosis of the contact that decides the course, that is the one giving the DRG group with the highest tariff. Ties go to the highest contact ID.
 - []{#var-drg_sghforlob-aktivitetsaar}**`aktivitetsaar`:** This is the year of the activity, not the year in the file name. DST names each yearly file after the tariff year ("Takståret") and says the table holds hospital courses "for det pågældende og de to foregående aktivitetsår, jf. variablen AKTIVITETSAAR". DST's first release (register history, 14 May 2024) was calculated from tariff system 2021, which holds activity years 2019 to 2021, and tariff system 2022, which holds 2020 to 2022. The same activity therefore appears in up to three yearly files, priced with a different tariff each time. Stacking the yearly files repeats activity. Choose the tariff year you want and filter on `aktivitetsaar`, or take each activity year from one file only. SDS defines the activity year as the year of the end time of the course's last contact, and includes only hospital courses that ended in the activity year ("Kun DRG-sygehusforløb, der er afsluttet i aktivitetsåret"). SDS's text for tariff system 2025 says the courses are formed from activity in the activity year "og de 3 forrige" but gives 2023 to 2025 as its example for DRG2025. SDS also writes that tariffs hold for one calendar year, "men i uddata grupperes typisk flere aktivitetsår, så årene kan sammenlignes i samme takstsystem". DST's dataset list shows the 2021 file with 58 variables and the later files with 60 to 61. The 2021 file was re-run with the original variable names on 31 Oct 2025 and with a changed date format on 6 Feb 2026. See: [Healthcare costs: the year of an LPR3 DRG file is the tariff year](healthcare-costs.qmd#drg-tariff-year).
 - []{#var-drg_sghforlob-drg_drgsghf}**`drg_drgsghf`:** SDS: equals `drg_grouper_drgsghf` unless every contact in the course falls under the research settlement rule, in which case the first contact decides the group and the price is zero.
 - []{#var-drg_sghforlob-id}**`id`:** SDS lists this as the unique ID of the hospital course table. It is the key that `drgsghforlob_id` in DRG_KONTAKTER points to.
@@ -86,8 +86,8 @@
 | [`varighed_time_drgsghf`](#var-drg_sghforlob-varighed_time_drgsghf) | integer | value | Duration of the course in whole hours | 2022 to 2025 |
 | [`varighed_time_type_drgsghf`](#var-drg_sghforlob-varighed_time_type_drgsghf) | character | code | Duration class of the course | 2022 to 2025 |
 
-- []{#var-drg_sghforlob-adiag_drgsgh_ind}**`adiag_drgsgh_ind`:** Codes: [ICD-10, Danish SKS form (D-prefixed)](#cs-drg_sghforlob-icd10_sks).
-- []{#var-drg_sghforlob-adiag_drgsgh_ud}**`adiag_drgsgh_ud`:** Codes: [ICD-10, Danish SKS form (D-prefixed)](#cs-drg_sghforlob-icd10_sks).
+- []{#var-drg_sghforlob-adiag_drgsgh_ind}**`adiag_drgsgh_ind`:** [Codes: [ICD-10, Danish SKS form (D-prefixed)](#cs-drg_sghforlob-icd10_sks).]{.col-codes}
+- []{#var-drg_sghforlob-adiag_drgsgh_ud}**`adiag_drgsgh_ud`:** [Codes: [ICD-10, Danish SKS form (D-prefixed)](#cs-drg_sghforlob-icd10_sks).]{.col-codes}
 - []{#var-drg_sghforlob-d90ua04_drgsghf}**`d90ua04_drgsghf`:** Not defined in SDS's documentation for tariff system 2025. DST lists the column for 2021 to 2023 here and for 2021 to 2024 in DRG_KONTAKTER. See the note on `d90ua04` there.
 - []{#var-drg_sghforlob-d90ua05_drgsghf}**`d90ua05_drgsghf`:** SDS: taken from the first contact if all contacts in the course fall under the settlement rule.
 - []{#var-drg_sghforlob-drgkontakttype_drgsghf}**`drgkontakttype_drgsghf`:** SDS: the highest DRG contact type among the contacts in the course. Codes are listed under `drgkontakttype` in DRG_KONTAKTER.
@@ -95,7 +95,7 @@
 - []{#var-drg_sghforlob-drgkontakt_id_ud}**`drgkontakt_id_ud`:** SDS: the ID of the last DRG contact in the course. It is the `id` of a row in DRG_KONTAKTER.
 - []{#var-drg_sghforlob-drgsghforlob_type}**`drgsghforlob_type`:** Same codes as `drgsghforlob_type` in DRG_KONTAKTER.
 - []{#var-drg_sghforlob-drg_kontakt_id_drgsghf}**`drg_kontakt_id_drgsghf`:** SDS: the contact ID of the contact whose action diagnosis gives the course its DRG group.
-- []{#var-drg_sghforlob-koen}**`koen`:** Codes: [Køn (sex)](#cs-drg_sghforlob-koen).
+- []{#var-drg_sghforlob-koen}**`koen`:** [Codes: [Køn (sex)](#cs-drg_sghforlob-koen).]{.col-codes}
 - []{#var-drg_sghforlob-kontaktdage_drgsghf}**`kontaktdage_drgsghf`:** SDS lists the number of contact days as an input to the grouper and does not define how it is counted in the documentation of tariff system 2025.
 - []{#var-drg_sghforlob-langliggerdage_drgsghf}**`langliggerdage_drgsghf`:** SDS: bed days beyond the DRG group's trim point, calculated as bed days minus trim point.
 - []{#var-drg_sghforlob-lonsumafgift_langliggerpris}**`lonsumafgift_langliggerpris`:** SDS: long-stay days times the payroll tax per long-stay day, if the priority is not ATA1 (acute). Only on the course.

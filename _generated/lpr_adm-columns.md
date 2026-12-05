@@ -20,10 +20,10 @@
 
 - []{#var-lpr_adm-recnum}**`recnum`:** The key every other LPR2 dataset joins on. It identifies a contact, not a person. Sundhedsdatastyrelsen states that recnum is unique only within one update of the register. A contact can get a new recnum when the register is updated, and a recnum can be reused for a different contact. Join tables only within the same delivery, and never store recnum as a lasting id for a contact. It does not join LPR2 to the DRG cost registers DRGSOMA_HEL and DRGSOMA_AMB, although they carry a column of the same name; see healthcare-costs.qmd (LPR2 DRG costs) for why and for DST's contact key.
 - []{#var-lpr_adm-d_inddto}**`d_inddto`:** Use this as the contact date. It is the admission date, so for an outpatient course it is the date the course started, not the date of a particular visit. See: [Understand LPR: an LPR2 diagnosis has no date of its own](understand-lpr.qmd#lpr2-diagnosis-date).
-- []{#var-lpr_adm-c_pattype}**`c_pattype`:** Codes: [Patienttype (LPR2 c_pattype)](#cs-lpr_adm-pattype). Until 1993 only patient type 0 (inpatient) was recorded. Day patient (1) was discontinued in 2002, and hospitals then recorded those patients differently (some as outpatients, some as inpatients). Emergency room patient (3) was discontinued in 2014 and replaced by outpatient (2) with acute admission (c_indm = 1). See: [Understand LPR: patient type in LPR2](understand-lpr.qmd#patienttype-lpr2).
+- []{#var-lpr_adm-c_pattype}**`c_pattype`:** [Codes: [Patienttype (LPR2 c_pattype)](#cs-lpr_adm-pattype).]{.col-codes} Until 1993 only patient type 0 (inpatient) was recorded. Day patient (1) was discontinued in 2002, and hospitals then recorded those patients differently (some as outpatients, some as inpatients). Emergency room patient (3) was discontinued in 2014 and replaced by outpatient (2) with acute admission (c_indm = 1). See: [Understand LPR: patient type in LPR2](understand-lpr.qmd#patienttype-lpr2).
 - []{#var-lpr_adm-c_spec}**`c_spec`:** DST publishes what each specialty code means in its department and specialty overview: https://www.dst.dk/da/Statistik/dokumentation/Times/moduldata-for-sociale-forhold--sundhedsvaesen--retsvaesen/spec (in Danish). The codes are not self-explanatory, so look them up rather than grouping on the digits.
-- []{#var-lpr_adm-c_adiag}**`c_adiag`:** Codes: [ICD-10, Danish SKS form (D-prefixed)](#cs-lpr_adm-icd10_sks). A copy of the contact's action diagnosis. Use lpr_diag instead: it holds every diagnosis on the contact, not only the action one.
-- []{#var-lpr_adm-c_indm}**`c_indm`:** Codes: [Indlaeggelsesmaade (LPR2 c_indm)](#cs-lpr_adm-indm). Used together with c_pattype to separate emergency-room contacts from ordinary outpatient ones after about 2014, see the LPR extraction chapter. Available for the register's whole span, so a missing c_indm is an extract boundary rather than a coverage gap.
+- []{#var-lpr_adm-c_adiag}**`c_adiag`:** [Codes: [ICD-10, Danish SKS form (D-prefixed)](#cs-lpr_adm-icd10_sks).]{.col-codes} A copy of the contact's action diagnosis. Use lpr_diag instead: it holds every diagnosis on the contact, not only the action one.
+- []{#var-lpr_adm-c_indm}**`c_indm`:** [Codes: [Indlaeggelsesmaade (LPR2 c_indm)](#cs-lpr_adm-indm).]{.col-codes} Used together with c_pattype to separate emergency-room contacts from ordinary outpatient ones after about 2014, see the LPR extraction chapter. Available for the register's whole span, so a missing c_indm is an extract boundary rather than a coverage gap.
 - []{#var-lpr_adm-year}**`year`:** Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register's own date column. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).
 
 <details>
@@ -75,27 +75,27 @@
 | `v_indtime` | numeric | date | Hour the contact started | 1977 to 2019 |
 | `v_udtime` | numeric | value | Hour the contact ended | 1994 to 2019 |
 
-- []{#var-lpr_adm-c_udm}**`c_udm`:** Codes: [Udskrivningsmaade (LPR2 c_udm)](#cs-lpr_adm-c_udm). Starts in 1987, ten years after the register itself.
-- []{#var-lpr_adm-c_henm}**`c_henm`:** Codes: [Henvisningsmaade (LPR2 c_henm)](#cs-lpr_adm-c_henm). Codes change twice: in 1999 code 6 was replaced by B, C and D, and in 2004 codes 3, 5, B, C and D were replaced by F and G.
-- []{#var-lpr_adm-c_kontaars}**`c_kontaars`:** Codes: [Kontaktaarsag (LPR2 c_kontaars)](#cs-lpr_adm-c_kontaars).
+- []{#var-lpr_adm-c_udm}**`c_udm`:** [Codes: [Udskrivningsmaade (LPR2 c_udm)](#cs-lpr_adm-c_udm).]{.col-codes} Starts in 1987, ten years after the register itself.
+- []{#var-lpr_adm-c_henm}**`c_henm`:** [Codes: [Henvisningsmaade (LPR2 c_henm)](#cs-lpr_adm-c_henm).]{.col-codes} Codes change twice: in 1999 code 6 was replaced by B, C and D, and in 2004 codes 3, 5, B, C and D were replaced by F and G.
+- []{#var-lpr_adm-c_kontaars}**`c_kontaars`:** [Codes: [Kontaktaarsag (LPR2 c_kontaars)](#cs-lpr_adm-c_kontaars).]{.col-codes}
 - []{#var-lpr_adm-c_bopamt}**`c_bopamt`:** Ends with the counties themselves: the 2007 local government reform is already visible here in 2004/2005, where c_bopamt stops and c_amt starts. Neither covers the whole register, so a geographic analysis spanning that point needs both.
 - []{#var-lpr_adm-v_sengdage}**`v_sengdage`:** Starts in 1994. Before that, compute the stay from d_inddto and d_uddto instead.
 - []{#var-lpr_adm-v_behdage}**`v_behdage`:** Ends in 2001.
-- []{#var-lpr_adm-c_sex}**`c_sex`:** Codes: [Koen in LPR2 (c_sex)](#cs-lpr_adm-sex_lpr). The coding changes in 2005, from 1/2 to M/K. Prefer koen from BEF for a study variable.
-- []{#var-lpr_adm-c_andenbeh}**`c_andenbeh`:** Codes: [Anden behandling (LPR2 c_andenbeh)](#cs-lpr_adm-c_andenbeh).
-- []{#var-lpr_adm-c_blok}**`c_blok`:** Codes: [Blokdiagnose (LPR2 c_blok)](#cs-lpr_adm-c_blok).
-- []{#var-lpr_adm-c_eakt}**`c_eakt`:** Codes: [Skade: aktivitet (LPR2 c_eakt)](#cs-lpr_adm-c_eakt). Until 1994 it only records whether the accident was a work accident (1 or 2); the code set was widened to other activities from 1995.
-- []{#var-lpr_adm-c_emek}**`c_emek`:** Codes: [Skade: mekanisme (LPR2 c_emek)](#cs-lpr_adm-c_emek).
-- []{#var-lpr_adm-c_emodpart}**`c_emodpart`:** Codes: [Skade: modpart (LPR2 c_emodpart)](#cs-lpr_adm-c_emodpart). Sundhedsdatastyrelsen gives this from 1995, a year later than DST's variable list.
-- []{#var-lpr_adm-c_epart}**`c_epart`:** Codes: [Skade: kropsdel (LPR2 c_epart)](#cs-lpr_adm-c_epart). Sundhedsdatastyrelsen gives this from 1995, a year later than DST's variable list.
-- []{#var-lpr_adm-c_ested}**`c_ested`:** Codes: [Skade: sted (LPR2 c_ested)](#cs-lpr_adm-c_ested).
-- []{#var-lpr_adm-c_etraf}**`c_etraf`:** Codes: [Skade: trafik (LPR2 c_etraf)](#cs-lpr_adm-c_etraf).
-- []{#var-lpr_adm-c_indform}**`c_indform`:** Codes: [Indlaeggelsesform (LPR2 c_indform)](#cs-lpr_adm-c_indform).
-- []{#var-lpr_adm-c_indfra}**`c_indfra`:** Codes: [Indlagt fra (LPR2 c_indfra)](#cs-lpr_adm-c_indfra).
+- []{#var-lpr_adm-c_sex}**`c_sex`:** [Codes: [Koen in LPR2 (c_sex)](#cs-lpr_adm-sex_lpr).]{.col-codes} The coding changes in 2005, from 1/2 to M/K. Prefer koen from BEF for a study variable.
+- []{#var-lpr_adm-c_andenbeh}**`c_andenbeh`:** [Codes: [Anden behandling (LPR2 c_andenbeh)](#cs-lpr_adm-c_andenbeh).]{.col-codes}
+- []{#var-lpr_adm-c_blok}**`c_blok`:** [Codes: [Blokdiagnose (LPR2 c_blok)](#cs-lpr_adm-c_blok).]{.col-codes}
+- []{#var-lpr_adm-c_eakt}**`c_eakt`:** [Codes: [Skade: aktivitet (LPR2 c_eakt)](#cs-lpr_adm-c_eakt).]{.col-codes} Until 1994 it only records whether the accident was a work accident (1 or 2); the code set was widened to other activities from 1995.
+- []{#var-lpr_adm-c_emek}**`c_emek`:** [Codes: [Skade: mekanisme (LPR2 c_emek)](#cs-lpr_adm-c_emek).]{.col-codes}
+- []{#var-lpr_adm-c_emodpart}**`c_emodpart`:** [Codes: [Skade: modpart (LPR2 c_emodpart)](#cs-lpr_adm-c_emodpart).]{.col-codes} Sundhedsdatastyrelsen gives this from 1995, a year later than DST's variable list.
+- []{#var-lpr_adm-c_epart}**`c_epart`:** [Codes: [Skade: kropsdel (LPR2 c_epart)](#cs-lpr_adm-c_epart).]{.col-codes} Sundhedsdatastyrelsen gives this from 1995, a year later than DST's variable list.
+- []{#var-lpr_adm-c_ested}**`c_ested`:** [Codes: [Skade: sted (LPR2 c_ested)](#cs-lpr_adm-c_ested).]{.col-codes}
+- []{#var-lpr_adm-c_etraf}**`c_etraf`:** [Codes: [Skade: trafik (LPR2 c_etraf)](#cs-lpr_adm-c_etraf).]{.col-codes}
+- []{#var-lpr_adm-c_indform}**`c_indform`:** [Codes: [Indlaeggelsesform (LPR2 c_indform)](#cs-lpr_adm-c_indform).]{.col-codes}
+- []{#var-lpr_adm-c_indfra}**`c_indfra`:** [Codes: [Indlagt fra (LPR2 c_indfra)](#cs-lpr_adm-c_indfra).]{.col-codes}
 - []{#var-lpr_adm-c_kom}**`c_kom`:** A finer subdivision briefly existed below municipality level: LPR2 had its own table, LPR_DISTKOD, giving a social district (socialdistrikt) for residents of large municipalities only, 1995-2003. Not modelled as a separate register here (per Sundhedsdatastyrelsen's own LPR documentation, esundhed.dk table t_distkod) - only relevant to a study needing sub-municipality geography for that narrow window and population. Municipality codes changed substantially at the 2007 reform, and old codes can still appear on contacts that started after 2007.
-- []{#var-lpr_adm-c_senstat}**`c_senstat`:** Codes: [Senstatus (LPR2 c_senstat)](#cs-lpr_adm-c_senstat).
-- []{#var-lpr_adm-c_udtil}**`c_udtil`:** Codes: [Udskrevet til (LPR2 c_udtil)](#cs-lpr_adm-c_udtil).
-- []{#var-lpr_adm-c_ulykke}**`c_ulykke`:** Codes: [Ulykke (LPR2 c_ulykke)](#cs-lpr_adm-c_ulykke).
+- []{#var-lpr_adm-c_senstat}**`c_senstat`:** [Codes: [Senstatus (LPR2 c_senstat)](#cs-lpr_adm-c_senstat).]{.col-codes}
+- []{#var-lpr_adm-c_udtil}**`c_udtil`:** [Codes: [Udskrevet til (LPR2 c_udtil)](#cs-lpr_adm-c_udtil).]{.col-codes}
+- []{#var-lpr_adm-c_ulykke}**`c_ulykke`:** [Codes: [Ulykke (LPR2 c_ulykke)](#cs-lpr_adm-c_ulykke).]{.col-codes}
 - []{#var-lpr_adm-d_ebhdto}**`d_ebhdto`:** DST's label says it was discontinued after 31 December 2003, and Sundhedsdatastyrelsen gives it for 1999-2003 only.
 - []{#var-lpr_adm-d_fusdto}**`d_fusdto`:** DST's label says it was discontinued after 31 December 2003; Sundhedsdatastyrelsen gives it for 1994-2003.
 - []{#var-lpr_adm-d_opdatdto}**`d_opdatdto`:** Before 2005, the same fact (a contact's last-update date) lived in its own table, LPR_OPDTDTO, covering 2000-2004 - not modelled as a separate register here since Sundhedsdatastyrelsen's own LPR documentation (esundhed.dk, table t_opdatdto) confirms the fact simply moved onto lpr_adm from 2005 onward. A study needing this fact before 2005 has no column to read it from; DST's order list shows no earlier source. From 2005. Sundhedsdatastyrelsen keeps the update dates for 2000-2004 in a separate table (t_opdatdto).

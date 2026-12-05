@@ -16,9 +16,9 @@
 **Worth knowing about the columns above:**
 
 - []{#var-dodsaasg-d_dodsdato}**`d_dodsdato`:** Note the spelling: d_dodsdato here, d_dodsdto in DODSAARS. The two registers do not use the same column names.
-- []{#var-dodsaasg-c_dodtilgrundl_acme}**`c_dodtilgrundl_acme`:** Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10). The underlying cause, selected by the ACME algorithm. This is usually the one an analysis wants, rather than the individual certificate lines. The 2002-2004 certificates were coded at the Danish Cancer Society with less follow-up of missing certificates and no forensic reports, so drug deaths and poisonings are under- represented in those years. Since 2013 the ACME tables behind IRIS are used.
-- []{#var-dodsaasg-c_dod_1a}**`c_dod_1a`:** Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10). Coding rules are updated regularly and some specific codes have breaks, for example accidents during surgical and medical treatment (group B-097) from 2007 and other accidents (B-098) from 2000.
-- []{#var-dodsaasg-c_dodsmaade}**`c_dodsmaade`:** Codes: [Doedsmaade, 2002 onwards (DAR t_dodsaarsag_2)](#cs-dodsaasg-c_dodsmaade_2002). When Sundhedsdatastyrelsen did not receive page 2 of the certificate, this is set to 5 and the underlying cause to R990.
+- []{#var-dodsaasg-c_dodtilgrundl_acme}**`c_dodtilgrundl_acme`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10).]{.col-codes} The underlying cause, selected by the ACME algorithm. This is usually the one an analysis wants, rather than the individual certificate lines. The 2002-2004 certificates were coded at the Danish Cancer Society with less follow-up of missing certificates and no forensic reports, so drug deaths and poisonings are under- represented in those years. Since 2013 the ACME tables behind IRIS are used.
+- []{#var-dodsaasg-c_dod_1a}**`c_dod_1a`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10).]{.col-codes} Coding rules are updated regularly and some specific codes have breaks, for example accidents during surgical and medical treatment (group B-097) from 2007 and other accidents (B-098) from 2000.
+- []{#var-dodsaasg-c_dodsmaade}**`c_dodsmaade`:** [Codes: [Doedsmaade, 2002 onwards (DAR t_dodsaarsag_2)](#cs-dodsaasg-c_dodsmaade_2002).]{.col-codes} When Sundhedsdatastyrelsen did not receive page 2 of the certificate, this is set to 5 and the underlying cause to R990.
 - []{#var-dodsaasg-aar}**`aar`:** A real DST variable in this register, unlike the `year` column the parquet conversion adds to most others. If you have seen `aar` referred to as the partition column elsewhere, this is where the name comes from.
 
 <details>
@@ -62,21 +62,21 @@
 | `d_statdato` | date | date | Date of death or date found |
 | `v_alder` | numeric | value | Age of the deceased |
 
-- []{#var-dodsaasg-c_dodssted}**`c_dodssted`:** Codes: [Doedssted](#cs-dodsaasg-c_dodssted). Incomplete from 2007, when the electronic death certificate was introduced: many certificates were still sent on paper, and the part with the place of death or finding (page 1) is missing for 20-25 percent of deaths a year in 2007-2012, except 2009, when it was entered by hand (about 3 percent missing). About 10 percent were still missing in 2014. Hospices count as nursing homes (so as own home) in 2002-2006 and as hospitals from 2007.
+- []{#var-dodsaasg-c_dodssted}**`c_dodssted`:** [Codes: [Doedssted](#cs-dodsaasg-c_dodssted).]{.col-codes} Incomplete from 2007, when the electronic death certificate was introduced: many certificates were still sent on paper, and the part with the place of death or finding (page 1) is missing for 20-25 percent of deaths a year in 2007-2012, except 2009, when it was entered by hand (about 3 percent missing). About 10 percent were still missing in 2014. Hospices count as nursing homes (so as own home) in 2002-2006 and as hospitals from 2007.
 - []{#var-dodsaasg-c_bopamtf07}**`c_bopamtf07`:** Filled until 2006, when the counties were abolished; 0 from 2007.
 - []{#var-dodsaasg-c_bopkom}**`c_bopkom`:** Uses the municipality codes valid from 2007 for every year, including 2002-2006, so a series can run across the 2007 reform; for 2002-2006 it is a geographic area, not the municipality that existed then.
 - []{#var-dodsaasg-c_bopkomf07}**`c_bopkomf07`:** Filled only for deaths up to 2006, with the municipality codes valid then. 547 deaths from delayed certificates carry newer codes anyway.
-- []{#var-dodsaasg-c_dod_1b}**`c_dod_1b`:** Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10). Coding rules are updated regularly and some specific codes have breaks, for example accidents during surgical and medical treatment (group B-097) from 2007 and other accidents (B-098) from 2000.
-- []{#var-dodsaasg-c_dod_1c}**`c_dod_1c`:** Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10). Coding rules are updated regularly and some specific codes have breaks, for example accidents during surgical and medical treatment (group B-097) from 2007 and other accidents (B-098) from 2000.
-- []{#var-dodsaasg-c_dod_1d}**`c_dod_1d`:** Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10). Coding rules are updated regularly and some specific codes have breaks, for example accidents during surgical and medical treatment (group B-097) from 2007 and other accidents (B-098) from 2000.
-- []{#var-dodsaasg-c_dod_21}**`c_dod_21`:** Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10).
-- []{#var-dodsaasg-c_dod_22}**`c_dod_22`:** Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10).
-- []{#var-dodsaasg-c_dod_23}**`c_dod_23`:** Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10).
-- []{#var-dodsaasg-c_dod_24}**`c_dod_24`:** Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10).
-- []{#var-dodsaasg-c_dod_25}**`c_dod_25`:** Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10). Only filled in 2002 (80 deaths) and 2005 (295 deaths).
-- []{#var-dodsaasg-c_dod_26}**`c_dod_26`:** Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10). Only filled in 2002 (19 deaths) and 2005 (87 deaths).
-- []{#var-dodsaasg-c_dod_27}**`c_dod_27`:** Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10). Only filled in 2002 (6 deaths) and 2005 (37 deaths).
-- []{#var-dodsaasg-c_dod_28}**`c_dod_28`:** Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10). Only filled in 2002 (3 deaths) and 2005 (9 deaths).
+- []{#var-dodsaasg-c_dod_1b}**`c_dod_1b`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10).]{.col-codes} Coding rules are updated regularly and some specific codes have breaks, for example accidents during surgical and medical treatment (group B-097) from 2007 and other accidents (B-098) from 2000.
+- []{#var-dodsaasg-c_dod_1c}**`c_dod_1c`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10).]{.col-codes} Coding rules are updated regularly and some specific codes have breaks, for example accidents during surgical and medical treatment (group B-097) from 2007 and other accidents (B-098) from 2000.
+- []{#var-dodsaasg-c_dod_1d}**`c_dod_1d`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10).]{.col-codes} Coding rules are updated regularly and some specific codes have breaks, for example accidents during surgical and medical treatment (group B-097) from 2007 and other accidents (B-098) from 2000.
+- []{#var-dodsaasg-c_dod_21}**`c_dod_21`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10).]{.col-codes}
+- []{#var-dodsaasg-c_dod_22}**`c_dod_22`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10).]{.col-codes}
+- []{#var-dodsaasg-c_dod_23}**`c_dod_23`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10).]{.col-codes}
+- []{#var-dodsaasg-c_dod_24}**`c_dod_24`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10).]{.col-codes}
+- []{#var-dodsaasg-c_dod_25}**`c_dod_25`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10).]{.col-codes} Only filled in 2002 (80 deaths) and 2005 (295 deaths).
+- []{#var-dodsaasg-c_dod_26}**`c_dod_26`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10).]{.col-codes} Only filled in 2002 (19 deaths) and 2005 (87 deaths).
+- []{#var-dodsaasg-c_dod_27}**`c_dod_27`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10).]{.col-codes} Only filled in 2002 (6 deaths) and 2005 (37 deaths).
+- []{#var-dodsaasg-c_dod_28}**`c_dod_28`:** [Codes: [ICD-10 (WHO form)](#cs-dodsaasg-icd10).]{.col-codes} Only filled in 2002 (3 deaths) and 2005 (9 deaths).
 - []{#var-dodsaasg-c_findested}**`c_findested`:** Incomplete from 2007, when the electronic death certificate was introduced: many certificates were still sent on paper, and the part with the place of death or finding (page 1) is missing for 20-25 percent of deaths a year in 2007-2012, except 2009, when it was entered by hand (about 3 percent missing). About 10 percent were still missing in 2014.
 - []{#var-dodsaasg-c_haendelsessted}**`c_haendelsessted`:** Incomplete from 2007, when the electronic death certificate was introduced: many certificates were still sent on paper, and the part with the place of death or finding (page 1) is missing for 20-25 percent of deaths a year in 2007-2012, except 2009, when it was entered by hand (about 3 percent missing). About 10 percent were still missing in 2014.
 - []{#var-dodsaasg-c_laegefunktion}**`c_laegefunktion`:** Poorly recorded: missing for most deaths except in 2009 (about 98 percent filled), so Sundhedsdatastyrelsen considers it usable only for 2009.
