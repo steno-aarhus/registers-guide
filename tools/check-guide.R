@@ -663,6 +663,40 @@ check_links <- function() {
 # forgets to run `just build-schema-tables`, or edits the generated markdown by
 # hand, and the page and the schema quietly disagree.
 
+# Key columns that hold codes the guide does not explain: the role is "code",
+# and the column has neither a code system nor a note nor a link to a page
+# that treats it. A reader who clicks such a column gets its label and nothing
+# on what the codes mean. Counted on every run and never failed, because
+# writing the explanations is ongoing work: the count is there so it can be
+# seen to fall. `just check-guide unexplained` prints the list.
+#
+# Takes get_register from the caller, because the schema's own functions are
+# only loaded inside the check that uses them.
+unexplained_codes <- function(schema, get_register) {
+  found <- character()
+  for (id in sort(names(schema$registers))) {
+    for (x in get_register(id, schema)$columns) {
+      if (isTRUE(x$key) && identical(x$role, "code") && is.null(x$code_system) &&
+          is.null(x$reader_note) && !length(x$see_also)) {
+        label <- x$label$en
+        if (is.null(label)) label <- x$label$da
+        if (is.null(label)) label <- "no label"
+        found <- c(found, paste0(id, ": ", x$name, " (", label, ")"))
+      }
+    }
+  }
+  found
+}
+
+check_unexplained <- function() {
+  header("Key code columns with no code system and no note")
+  schema_dir <- file.path(ROOT, "schema")
+  source(file.path(schema_dir, "R", "load_schema.R"), local = TRUE)
+  found <- unexplained_codes(load_schema(schema_dir), get_register)
+  cat(paste0("  ", found, collapse = "\n"), "\n", sep = "")
+  cat(length(found), " column(s).\n", sep = "")
+}
+
 check_schema <- function() {
   header("5. Is the schema valid, and are the generated tables current?")
 
@@ -689,6 +723,9 @@ check_schema <- function() {
   cat("Checked ", length(schema$registers), " registers and ",
       length(schema$code_systems), " code systems, ",
       sum(found$severity == "error"), " errors.\n", sep = "")
+  cat("Key code columns with no code system and no note: ",
+      length(unexplained_codes(schema, get_register)),
+      " (to list them: just check-guide unexplained).\n", sep = "")
 
   # Regenerate into a temp dir and compare, file by file.
   gen_dir <- file.path(ROOT, "_generated")
@@ -773,6 +810,7 @@ if (what %in% c("all", "functions")) check_functions()
 if (what %in% c("all", "style")) check_style()
 if (what %in% c("all", "links")) check_links()
 if (what %in% c("all", "schema")) check_schema()
+if (what == "unexplained") check_unexplained()
 
 header("Result")
 

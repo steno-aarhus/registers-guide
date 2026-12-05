@@ -31,7 +31,9 @@ check-dst-overview:
   Rscript tools/check-dst-overview.R
 
 # Check the guide itself: R code parses, functions exist, links + anchors, house style
-# Sub-checks: just check-guide code | functions | links | style
+# Sub-checks: just check-guide code | functions | links | style | schema
+# A list, not a check: just check-guide unexplained (key code columns the guide
+# does not explain)
 check-guide check="all":
   Rscript tools/check-guide.R {{check}}
 
