@@ -15,7 +15,7 @@
 
 - []{#var-vnds-indud_kode}**`indud_kode`:** [Codes: [Indud_kode (migration direction)](#cs-vnds-indud_kode).]{.col-codes} See: [Build your study population: use BEF and VNDS together](build-study-population.qmd#use-bef-and-vnds-together); [Death and emigration: the first emigration after index](death-and-emigration.qmd#emigration).
 - []{#var-vnds-haend_dato}**`haend_dato`:** See: [Death and emigration: the first emigration after index](death-and-emigration.qmd#emigration).
-- []{#var-vnds-indud_land}**`indud_land`:** Not listed in the guide's own table. The country code set has not been sourced.
+- []{#var-vnds-indud_land}**`indud_land`:** Not listed in the guide's own table. DST publishes no value set for this column, only its label. The tables from 2005, `vnds_ind` and `vnds_ud`, hold the same information as DST's four-digit CPR country codes ([Lande i personstatistik](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/lande-psd)): check on your own delivery that this column uses them too.
 
 <details>
 <summary>All other columns (2)</summary>
