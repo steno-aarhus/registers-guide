@@ -4,7 +4,7 @@ subtitle: >-
   Incidence rate ratios (IRR) with Poisson regression and person-time - and when
   to choose it over Cox
 date: last-modified
-description: "Incidence rate ratios (IRR) with Poisson regression and person-time in R: when to choose it over Cox, the offset, overdispersion, and rates by age and period."
+description: "Crude incidence rates with exact confidence intervals and incidence rate ratios (IRR) with Poisson regression in R: when to choose it over Cox, the offset, overdispersion, and rates by age and period."
 ---
 
 Use this page when you want an adjusted incidence rate ratio from your cohort:
@@ -20,10 +20,10 @@ A **rate** is the number of events divided by the time people were at risk
 groups: if the rate is twice as high among the exposed, the IRR is 2. Rates fit
 register data well, because registers follow people over time and count events.
 
-In [Descriptive tables](descriptive-tables.qmd#crude-rate) you computed a
-crude rate per group. A Poisson regression gives an IRR that is adjusted for
-confounding (age, sex, other covariates), the same way logistic regression
-gives an adjusted odds ratio.
+The page starts with the crude rate per group ([below](#crude-rate)). A
+Poisson regression then gives an IRR that is adjusted for confounding (age,
+sex, other covariates), the same way logistic regression gives an adjusted odds
+ratio.
 
 *Paths and variable names in the examples are generic - replace them with your own.*
 `survival`, `gtsummary` and `MASS` must be installed in your R environment on DST (Statistics Denmark).
@@ -58,8 +58,7 @@ studies of e.g. cancer or mortality), or if your data are already **counted up**
 
 ## Starting point
 
-You need two things per person, exactly as for [the crude
-rate](descriptive-tables.qmd#crude-rate): the **number of events** (`outcome`,
+You need two things per person: the **number of events** (`outcome`,
 here 0 or 1) and the **person-time** (`followup_years`, follow-up time in
 years). Both are built in [Calculate follow-up time, censoring date and event
 variable](joins.qmd#follow-up-time).
@@ -70,6 +69,35 @@ library(gtsummary) # tbl_regression() for tidy output
 
 df <- readRDS("path/to/analysis.rds") # analysis-ready dataset, one row per person (per person and index date if matched with replacement)
 ```
+
+## Crude incidence rate (per 1000 person-years) {#crude-rate}
+
+Register papers often report the crude incidence rate per exposure group
+alongside Table 1: the number of events divided by the total follow-up time
+(person-years), scaled to per 1000 person-years.
+
+```r
+df %>%
+  group_by(exposure) %>% # one line per exposure group
+  summarise(
+    events = sum(outcome), # number of outcomes in the group
+    person_years = sum(followup_years), # total follow-up time (person-years)
+    rate_per_1000 = sum(outcome) / sum(followup_years) * 1000 # crude rate per 1000 person-years
+  )
+```
+
+For a 95% confidence interval around one group's rate, put that group's events
+and person-years into `poisson.test()` (base R, exact Poisson interval):
+
+```r
+poisson.test(x = 37, T = 4210)$conf.int * 1000 # 37 events, 4210 person-years -> CI per 1000 person-years
+```
+
+This is a descriptive rate with no adjustment. The number of events is a cell
+like any other, so check it against the small-cell rule before export. To
+compare the groups with control for confounding, use the Poisson regression
+below for an adjusted rate ratio, or [Time-to-event](time-to-event.qmd), where
+a Cox model gives a hazard ratio.
 
 ## Poisson regression: rate ratio (IRR)
 
