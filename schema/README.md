@@ -379,11 +379,12 @@ is not shown to readers. `just check-guide links` checks every `link:`.
 
 `holds` on a register is one short line in plain words on what a study finds
 there, for example `holds: "Date of death"` on `dod`. It is the **Holds** column
-of the overview table, and it is there for the reader who knows what they are
-looking for but not what the register is called. `description` cannot do that
-job: it says how the rows are shaped, not what they are for. Every register on
-the overview page needs one, and the build stops if it is missing. A register
-with `hide_from_overview: true` does not need it.
+of the overview table and of the list of all registers on Find a variable,
+where a typed word also matches it. It is there for the reader who knows what
+they are looking for but not what the register is called. `description` cannot
+do that job: it says how the rows are shaped, not what they are for. Every
+register needs one, including those with `hide_from_overview: true`, and the
+build stops if it is missing.
 
 ## Which columns the overview shows: `often_used`
 

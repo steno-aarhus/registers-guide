@@ -357,7 +357,7 @@ build_overview <- function(schema = load_schema()) {
     # needs the labels there changed too.
     # One line in plain words on what the register is for, so the table can be
     # read by someone who does not know the register names yet.
-    if (is.null(r$holds)) stop(id, ": is on the overview page but has no holds: line")
+    if (is.null(r$holds)) stop(id, ": has no holds: line")
     data.frame(
       Register = nm,
       Holds = r$holds,
@@ -394,6 +394,38 @@ build_overview <- function(schema = load_schema()) {
       ":::")
   }
   path <- file.path(OUT, "register-overview.md")
+  writeLines(out, path)
+  cat("wrote", normalizePath(path, mustWork = FALSE), "\n")
+}
+
+# Every register in one list, for Find a variable ------------------------------
+#
+# The Register drop-down on Find a variable shows only the codes, which does not
+# help a reader who does not know the code of the register they want. This list
+# gives every register its holds: line, and a click opens the page with that
+# register picked (the page reads ?register= when it loads). A list, not a
+# table: a code like lpr_a_procregistrering_aflys leaves no room for a second
+# column on a phone.
+build_register_list <- function(schema = load_schema()) {
+  ids <- sort(names(schema$registers))
+  items <- vapply(ids, function(id) {
+    r <- get_register(id, schema)
+    if (is.null(r$holds)) stop(id, ": has no holds: line")
+    per <- paste0(r$coverage$from %||% "?", " to ", r$coverage$to %||% "?")
+    paste0("- [`", id, "`](?register=", id, "#varfind): ", r$holds, " (", per,
+           if (isTRUE(r$deprecated)) ", closed" else "", ")")
+  }, character(1))
+  out <- c(
+    "<!-- Generated from schema/registers/ by tools/build-schema-tables.R. Do not edit by hand. -->",
+    "",
+    # The start text on find-a-variable.qmd names this title, so change both.
+    paste0('::: {#all-registers .callout-note collapse="true" title="All ', length(ids),
+           ' registers, with what each holds"}'),
+    "Click a register to list its columns. Ctrl+F (Cmd+F on a Mac) finds a word in the list.",
+    "",
+    items,
+    ":::")
+  path <- file.path(OUT, "register-list.md")
   writeLines(out, path)
   cat("wrote", normalizePath(path, mustWork = FALSE), "\n")
 }
@@ -516,6 +548,8 @@ build_variable_index <- function(schema = load_schema()) {
     r <- get_register(rid, schema)
     reg_rows <- c(reg_rows, paste0(json_string(rid), ":{", paste(c(
       paste0('"name":', json_string(r$name)),
+      # Searched when the page suggests registers for the words typed.
+      paste0('"holds":', json_string(r$holds)),
       paste0('"description":', json_string(gsub("\\s+", " ", r$description %||% ""))),
       paste0('"join_keys":', json_string(paste(unlist(r$join_keys), collapse = ", "))),
       paste0('"coverage":', json_string(paste0(r$coverage$from %||% "?", " to ", r$coverage$to %||% "?"))),
@@ -572,4 +606,5 @@ build_variable_index <- function(schema = load_schema()) {
 schema <- load_schema()
 for (id in names(schema$registers)) build_register(id, schema)
 build_overview(schema)
+build_register_list(schema)
 build_variable_index(schema)
