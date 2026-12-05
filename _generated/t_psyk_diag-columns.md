@@ -16,7 +16,7 @@
 - []{#var-t_psyk_diag-recnum}**`recnum`:** DST's variable list calls this column RECNUM. Some deliveries rename it, and not consistently: this table can arrive as `v_recnum` while the contact table gets `k_recnum`. One key, three names. Check and rename to recnum.
 - []{#var-t_psyk_diag-c_diag}**`c_diag`:** [Codes: [ICD-10, Danish SKS form (D-prefixed)](#cs-t_psyk_diag-icd10_sks).]{.col-codes} See: [Understand LPR: ICD codes and the D-prefix](understand-lpr.qmd#icd-codes-and-the-d-prefix); [Understand LPR: before 1994 the codes are ICD-8](understand-lpr.qmd#icd8).
 - []{#var-t_psyk_diag-c_diagtype}**`c_diagtype`:** [Codes: [Diagnosetype (LPR2 c_diagtype)](#cs-t_psyk_diag-diagtype).]{.col-codes} See: [Understand LPR: diagnosis types](understand-lpr.qmd#diagtype).
-- []{#var-t_psyk_diag-c_tildiag}**`c_tildiag`:** [Codes: [ICD-10, Danish SKS form (D-prefixed)](#cs-t_psyk_diag-icd10_sks).]{.col-codes}
+- []{#var-t_psyk_diag-c_tildiag}**`c_tildiag`:** An add-on code to the diagnosis in c_diag on the same row. Almost any SKS code can be used as an add-on, so it is not necessarily a diagnosis (Sundhedsdatastyrelsen documents this for the same field in lpr_diag).
 
 <details>
 <summary>All other columns (2)</summary>

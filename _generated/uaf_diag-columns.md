@@ -27,7 +27,7 @@
 | `leverancedato` | date | date | Delivery date |
 | `version` | character | code | Version |
 
-- []{#var-uaf_diag-c_tildiag}**`c_tildiag`:** [Codes: [ICD-10, Danish SKS form (D-prefixed)](#cs-uaf_diag-icd10_sks).]{.col-codes}
+- []{#var-uaf_diag-c_tildiag}**`c_tildiag`:** An add-on code to the diagnosis in c_diag on the same row. Almost any SKS code can be used as an add-on, so it is not necessarily a diagnosis (Sundhedsdatastyrelsen documents this for the same field in lpr_diag).
 
 </details>
 
