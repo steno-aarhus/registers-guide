@@ -19,9 +19,10 @@ covariate is expensive to extract for the whole cohort. The design choice
 between cohort and case-control is in [Plan your study - what type of
 study](plan-your-study.qmd#study-type).
 
-**Before this page:** `demographics` and `vnds_ev` from Step 1 and `pool` from
-Step 2, which you need even though you will not match a comparison cohort
-([Comparison cohort](comparison-cohort.qmd)).
+**Before this page:** from [Build your study
+population](build-study-population.qmd), in the same R session: the person
+table `persons`, `migrations` and the function `residence_spells()` (Step 1),
+and `diagnoses` and `OUTCOME_CODES` (Step 3).
 
 ::: {.callout-warning title="Structural guidance, not verified code"}
 The examples show the shape of each step. They have **not yet been run end to end
@@ -53,18 +54,58 @@ controls biases the estimate ([Lubin & Gail
 
 It is the same mechanic as the matching in [Comparison
 cohort](comparison-cohort.qmd) - only the "event" has changed: here it is
-the outcome (case), not an exposure. So this page also reuses the person table
-from there.
+the outcome (case), not an exposure.
+
+## Step 0 - Build the pool {.step-heading #step-0}
+
+The pool is everyone who could be a case or a control, with the dates their
+eligibility depends on. It comes from the person table on [Build your study
+population](build-study-population.qmd), restricted to the sex and birth years
+of the people with the outcome: a control must match a case on both, so nobody
+else is needed. The filter runs in DuckDB, before anything is collected.
+
+```r
+# Step 0: the pool for case-control --------------------------------------------
+library(dplyr)     # group_by, slice_min, semi_join, collect
+library(lubridate) # year()
+
+# First outcome date per person, from 'diagnoses' (Build your study population, Step 3)
+first_outcome <- diagnoses %>%
+  filter(icd3 %in% OUTCOME_CODES) %>%
+  group_by(pnr) %>%
+  slice_min(date_contact, n = 1, with_ties = FALSE) %>%   # earliest outcome contact per person
+  ungroup() %>%
+  select(pnr, first_outcome_date = date_contact)
+
+# The sex and birth-year combinations among those with the outcome
+strata <- persons %>%                                     # the lazy person table (pnr, foed_dag, koen, death_date)
+  semi_join(first_outcome %>% select(pnr), by = "pnr", copy = TRUE) %>%
+  mutate(birth_year = year(foed_dag)) %>%                 # computed in DuckDB
+  distinct(koen, birth_year)
+
+pool <- persons %>%
+  mutate(birth_year = year(foed_dag)) %>%
+  semi_join(strata, by = c("koen", "birth_year")) %>%     # both tables are lazy, so the join runs in DuckDB
+  collect() %>%
+  mutate(
+    foed_dag   = as.Date(foed_dag),
+    death_date = as.Date(death_date),
+    sex        = if_else(koen == 1L, "Male", "Female")    # the sex code (1/2) as readable text
+  ) %>%
+  left_join(first_outcome, by = "pnr")                    # NA = no outcome
+
+# Residence spells for everyone in the pool: one row per period of residence in
+# Denmark, made by residence_spells() from Build your study population, Step 1
+spells <- residence_spells(pool$pnr, persons, migrations)
+```
 
 ## Step 1 - Build the dataset for matching {.step-heading}
 
 Cases are identified here, from each person's first outcome date. A first
 outcome before the person entered the risk set makes them neither a case nor a
 control (the last line of the code below). You need one row per person and
-residence spell, with matching variables and the dates eligibility depends on. Reuse the `pool` from [Comparison cohort, Step
-2](comparison-cohort.qmd#step-2---build-the-comparison-pool) (demographics +
-death date + first outcome date), and `demographics` and the migration events
-`vnds_ev` from Step 1 there, for the residence spells. For case-control, though:
+residence spell, with matching variables and the dates eligibility depends on:
+the `pool` and `spells` from Step 0. Compared with a comparison cohort:
 
 - **Exposure is not an eligibility criterion here:** unlike the comparison
   cohort, where a control must be exposure-free at index. In case-control,
@@ -76,22 +117,11 @@ death date + first outcome date), and `demographics` and the migration events
 
 ```r
 # Step 1: build the dataset for matching ---------------------------------------
-# 'pool' = one row per person from Comparison cohort, Step 2 (pnr, foed_dag, sex, birth_year,
-#          death_date, first_outcome_date); 'vnds_ev' = all migration events and
-#          'demographics' = one row per person, both from Comparison cohort, Step 1.
-#          The exposure date in 'pool' is NOT used here.
+# 'pool' = one row per person (pnr, foed_dag, sex, birth_year, death_date,
+#          first_outcome_date) and 'spells' = one row per residence spell, both
+#          from Step 0. incidenceMatch() allows only one at-risk interval per row,
+#          so a person who left and came back gets one row per spell.
 STUDY_END <- as.Date("2022-12-31")                # we choose: last day of the study
-
-# Residence spells, as in Comparison cohort, Route A: one row per period of residence,
-# from birth or an immigration to the next migration event (NA = no later event).
-# incidenceMatch() allows only one at-risk interval per row, so a person who left and
-# came back gets one row per spell. join_by(closest()) needs dplyr 1.1.0 or newer.
-spells <- bind_rows(
-  demographics %>% select(pnr, spell_start = foed_dag),                            # from birth
-  vnds_ev %>% filter(indud_kode == "I") %>% select(pnr, spell_start = haend_dato)  # from each immigration
-) %>%
-  left_join(vnds_ev %>% select(pnr, spell_end = haend_dato),
-            join_by(pnr, closest(spell_start < spell_end)))   # the next migration event after the start
 
 all_persons <- pool %>%
   inner_join(spells, by = "pnr", relationship = "one-to-many") %>%
@@ -223,7 +253,7 @@ cohort <- as_tibble(matched) %>%
 
 # Sex and date of birth, as in the cohort file from Comparison cohort
 cohort <- cohort %>%
-  left_join(demographics %>% select(pnr, foed_dag, sex), by = "pnr")
+  left_join(pool %>% select(pnr, foed_dag, sex), by = "pnr")
 
 saveRDS(cohort, "path/to/full_cohort.rds")
 ```
@@ -236,7 +266,9 @@ cohort](comparison-cohort.qmd#pnr-not-safe-key)).
 ## Next step: extract exposure and covariates {#what-now}
 
 The pages under Data by subject read `full_cohort.rds` and need only `pnr` and
-`index_date` from it, so they work on the file you just saved:
+`index_date` from it, so they work on the file you just saved. A `pnr` can be
+on several rows here, so keep `pnr` and `index_date` together in every
+extraction ([the join key](data-manipulation.qmd#join-key)):
 
   | Extraction                         | Page                                                      |
   | ---------------------------------- | --------------------------------------------------------- |

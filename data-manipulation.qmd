@@ -15,8 +15,9 @@ with one analysis-ready dataset ready for [Analysis](analysis.qmd).
 
 Before you can analyse, you need to:
 
-1. Shape each extract into **one row per person** (most registers are in long
-   format with many rows per person)
+1. Shape each extract into **one row per cohort row**: one row per person, or
+   per person and index date if a `pnr` is in your cohort more than once (most
+   registers are in long format with many rows per person)
 2. Assemble them into **one analysis-ready dataset** with `left_join()`
 
 That is what this part of the guide is about. The technique for step 1 is either
@@ -24,10 +25,33 @@ That is what this part of the guide is about. The technique for step 1 is either
 out of the register. Step 2 is a `left_join()` onto the cohort, so everyone in
 the cohort is kept.
 
+## The join key: `pnr`, or `pnr` and `index_date` {#join-key}
+
+One rule decides which columns an extract carries and what you join it on:
+
+- **Measured relative to the index date** (an outcome after index, a covariate
+  at baseline, comorbidity in a lookback window, costs during follow-up): carry
+  `pnr` and `index_date` together, from the extraction to the join.
+- **Belongs to the person, whatever the date** (date of birth, sex, date of
+  death): `pnr` alone.
+
+The reason is matching with replacement. The same `pnr` can then be in your
+cohort several times, once per matched set, each time with its own index date.
+A value keyed on `pnr` alone is attached to all of those rows, including the
+ones where it was measured in the wrong window, and nothing warns you. When
+every `pnr` is in the cohort once, the two keys give the same result, so use
+`pnr` and `index_date` anyway: the code then keeps working if the design
+changes.
+
+Some functions take a single id column, for example `survival::tmerge()` or
+`EpiForsk::charlson_score()`. For those, give each cohort row its own id first,
+`mutate(row_id = row_number())`, and join the result back on `row_id`.
+
 ## What is an analysis-ready dataset?
 
-An analysis-ready dataset has **one row per person** and **one column per
-variable** - what we call *wide format*:
+An analysis-ready dataset has **one row per person** (per person and index
+date, if a `pnr` repeats) and **one column per variable** - what we call *wide
+format*:
 
   | `pnr` | `index_date` | `exposure` | `censor_date` | `followup_years` | `outcome` | `age` | `sex` | `nmi` |
   | ----- | ------------ | ---------- | ------------- | ---------------- | --------- | ----- | ----- | ----------- |
@@ -66,8 +90,9 @@ register, one topic. Example of what you typically have:
 
 The goal of these pages is to assemble them into one dataset with `left_join()` -
 one new column per file. The cohort is the backbone: each extract is joined on
-via `pnr` (or `pnr` + `index_date` when the value is measured at index) and adds its columns - all cohort members are kept, and people with no
-match get `NA`.
+via `pnr` + `index_date` (or `pnr` alone for a value that belongs to the
+person, see [the join key](#join-key)) and adds its columns - all cohort
+members are kept, and people with no match get `NA`.
 
 ::: {.callout-important}
 **Assemble only what you need.** It is tempting to keep all columns "just in
