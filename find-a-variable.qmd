@@ -17,8 +17,9 @@ against an unfamiliar register.
 <div id="varfind" role="search">
   <label for="vf-q" class="vf-label">Search for a column</label>
   <p id="vf-hint" class="vf-hint">By column name or by what it means. A few words or a question
-    work too, in Danish or English. To find a register, type its name, such as lmdb; to see all
-    its columns, pick it in the Register list below.</p>
+    work too, in Danish or English. To find a register, type its name, such as lmdb, or what it
+    holds; to see all its columns, pick it in the Register list below. The list of all registers
+    under the search box says what each one holds.</p>
   <div class="vf-box">
     <i class="bi bi-search" aria-hidden="true"></i>
     <input id="vf-q" type="search" autocomplete="off" spellcheck="false"
@@ -46,6 +47,8 @@ against an unfamiliar register.
   </div>
 </div>
 ```
+
+{{< include _generated/register-list.md >}}
 
 ::: {.callout-important collapse="true" title="This is a starting point, not an authority"}
 The names, types and value sets
@@ -98,6 +101,9 @@ Nothing is listed until you search. Type a word in the box above, or pick a
 register in the **Register** list to see every column in it. The list has every
 register documented in this guide, including the detail tables that have no row
 in the overview on [Registers and variables](register-reference.qmd#overview).
+If you do not know a register's code, open **All registers, with what each
+holds** above, or type what you are after: registers whose description has your
+words are listed above the columns.
 
 If you type several words, a word that no column has is left out, and the line
 above the results says which. When the words point to a register, as `medicin
@@ -164,6 +170,9 @@ information.
            color: inherit; border-radius: 999px; padding: .2rem .8rem; font-size: .85rem;
            cursor: pointer; }
 .vf-show:hover { background: rgba(127, 127, 127, .15); }
+.vf-suggest { list-style: none; padding: 0; margin: .25rem 0 0; font-size: .9rem; }
+.vf-suggest li { margin: .35rem 0; }
+.vf-suggest .vf-show { font-family: var(--bs-font-monospace, monospace); margin-right: .35rem; }
 #vf-cross { margin: 1rem 0 0; }
 .vf-cs { margin: .45rem 0 0; font-size: .85rem; }
 .vf-cs > summary { cursor: pointer; opacity: .85; }
@@ -223,7 +232,8 @@ information.
     v._hay = (v.name + " " + (v.label || "") + " " + v.register + " " +
       (v.register_name || "") + " " + (v.code_system || "") + " " +
       (v.note || "") + " " + (v.derivation || "") + " " +
-      (r.description || "") + " " + (cs ? cs._text : "")).toLowerCase();
+      (r.description || "") + " " + (r.holds || "") + " " +
+      (cs ? cs._text : "")).toLowerCase();
     return v._hay;
   }
 
@@ -613,6 +623,25 @@ information.
     pointed.sort(function (a, b) {
       return (REG[a].deprecated ? 1 : 0) - (REG[b].deprecated ? 1 : 0);
     });
+    // Registers whose code or one-line holds: text has every typed word
+    // ("caesarean" finds mfrkjsnt). Shown as a short list above the columns,
+    // so a reader who does not know the code can still get to the register.
+    // Only the words as typed, no synonyms, and not the Danish register name:
+    // with either, "medicin" also matched the birth register (Medicinsk
+    // Foedselsregister) and the list stopped meaning anything.
+    var suggested = (reg.value || !terms.length) ? [] : Object.keys(REG).filter(function (id) {
+      if (pointed.indexOf(id) !== -1) return false;
+      var hay = (id + " " + (REG[id].holds || "")).toLowerCase();
+      return terms.every(function (t) { return has(hay, t); });
+    });
+    // The registers on the overview page first, as the ones most studies use,
+    // then registers still delivered before closed ones.
+    suggested.sort(function (a, b) {
+      var h = (REG[a].hidden ? 1 : 0) - (REG[b].hidden ? 1 : 0);
+      if (h !== 0) return h;
+      var c = (REG[a].deprecated ? 1 : 0) - (REG[b].deprecated ? 1 : 0);
+      return c !== 0 ? c : a.localeCompare(b);
+    });
     // A name starts with a word: by the same rule as has(), a short word
     // must not run on into more letters.
     function startsWith(n, t) {
@@ -732,9 +761,24 @@ information.
         '<p class="vf-note"><button type="button" class="vf-show" data-register="' + esc(id) +
         '">Show the ' + regSize[id] + " columns in " + esc(id) + "</button></p></div>";
     }
-    var cards = pointed.length
-      ? '<p class="vf-lead">Registers to look in</p>' + pointed.map(regCard).join("") +
-        '<p class="vf-lead">Columns</p>'
+    // A suggested register is one line: the button and what it holds. Eight at
+    // most; the rest are in the list of all registers above the results.
+    function regLineSuggest(id) {
+      return '<li><button type="button" class="vf-show" data-register="' + esc(id) + '">' +
+        esc(id) + "</button> " + esc(REG[id].holds || REG[id].name || "") +
+        (REG[id].deprecated ? ' <span class="vf-tag vf-warn">closed</span>' : "") + "</li>";
+    }
+    var more = suggested.length - 8;
+    var suggest = suggested.length
+      ? '<p class="vf-lead">Registers with these words in their description</p>' +
+        '<ul class="vf-suggest">' + suggested.slice(0, 8).map(regLineSuggest).join("") + "</ul>" +
+        (more > 0 ? '<p class="vf-note">' + more + " more in the list of all registers " +
+          "above.</p>" : "")
+      : "";
+    var cards = (pointed.length || suggested.length)
+      ? (pointed.length ? '<p class="vf-lead">Registers to look in</p>' +
+          pointed.map(regCard).join("") : "") +
+        suggest + '<p class="vf-lead">Columns</p>'
       : "";
 
     out.innerHTML = cards + order.slice(0, 300).map(function (name) {
