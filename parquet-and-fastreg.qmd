@@ -74,6 +74,27 @@ install.packages("fastreg") # once; again if library(fastreg) stops finding it
 library(fastreg)
 ```
 
+### Which fastreg version you have {#fastreg-versions}
+
+fastreg changes quickly, and a few things in this guide depend on its version.
+Check yours with `packageVersion("fastreg")` and find its row:
+
+  | Version | Where it comes from | `read_register()` gives you (`class()` starts with) | Reinstall duckplyr and duckdb every session? | Finds a register with no year in its name? |
+  | ------- | ------------------- | --------------------------------------------------- | -------------------------------------------- | ------------------------------------------ |
+  | 0.14.2 or older | CRAN (the Comprehensive R Archive Network, where R packages are published): `install.packages("fastreg")` gives 0.14.1 (December 2026) | `"tbl_duckdb_connection"`: arrow opens the parquet, DuckDB runs the query | No | No: [use the full path](#when-read-register-fails) |
+  | 0.14.3 to 0.15.1 | [GitHub](https://github.com/dp-next/fastreg) | `"prudent_duckplyr_df"`: a duckplyr table, which also says `"data.frame"` although nothing is fetched yet | Yes: [Log in to DST](log-in-dst.qmd#update-duckplyr) | No: [use the full path](#when-read-register-fails) |
+  | 0.15.2 or newer | [GitHub](https://github.com/dp-next/fastreg) | as 0.14.3 | Yes | Yes |
+
+Both kinds of table are lazy: nothing is in R until `collect()`. The code in
+this guide is written for 0.14.1, the version `install.packages()` gives you.
+Two differences are known on the newer versions (tested on synthetic data with
+0.15.4, December 2026):
+
+- `rename_with(tolower)`, which almost every example starts with, stops before
+  `collect()` with "No relational implementation for `rename_with()`".
+- `%in%` directly on a text column works, where 0.14.2 and older stop ([Read a
+  register](extraction-step-by-step.qmd#in-text-column)).
+
 ## Step 3 - Point fastreg at your registers {#fastreg-paths}
 
 You tell fastreg where the registers are, **once per script**, and then read
@@ -94,8 +115,7 @@ options(
 ```
 
 After that, `read_register("bef")` works by name, with no path in each call.
-Without the call, fastreg 0.14.1 (the version on CRAN, the Comprehensive R
-Archive Network, where R packages are published) guesses the two folders
+Without the call, fastreg 0.14.1 ([versions](#fastreg-versions)) guesses the two folders
 from a six-digit project number in the path of your working directory, and it
 guesses `E:/[projectnumber]/workdata/`, which is not the layout the paths in
 this guide follow, so the read finds nothing. Always set the paths: then the
@@ -163,7 +183,7 @@ differently.
   | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
   | Once per project, usually by one person          | Convert the registers from SAS to parquet, if they are not converted already ([Convert SAS files to Parquet](#convert-sas-to-parquet)) |
   | Once (again if `library(fastreg)` stops finding it) | Install fastreg ([step 2](#install-fastreg))                                                                                        |
-  | At the start of every session                    | Reinstall duckplyr and duckdb ([Log in to DST](log-in-dst.qmd#update-duckplyr)); `read_register()` uses them from fastreg 0.14.3      |
+  | At the start of every session, on fastreg 0.14.3 or newer | Reinstall duckplyr and duckdb ([Log in to DST](log-in-dst.qmd#update-duckplyr), [versions](#fastreg-versions)) |
   | At the top of every script that reads a register | The `options()` call that tells fastreg where the registers are ([step 3](#fastreg-paths))                                             |
 
 The setup is done. Go on to [Read a register: open, filter, select,
@@ -372,12 +392,10 @@ cannot see it, no matter how correctly you set the path.
 
 **A register delivered as one file with no year in its name** is a common case
 (the hospital medication register, SMR, is one). `convert()` puts it in a
-folder named `year=__HIVE_DEFAULT_PARTITION__`, and up to fastreg 0.15.1,
-which includes the CRAN release 0.14.1, `read_register()` and
-`list_parquet_datasets()` only look for `year=` followed by four digits, so the
-register is not found. Open it with `read_parquet_dataset()` and the full path,
-as below. From 0.15.2 (installed from
-[GitHub](https://github.com/dp-next/fastreg)) `read_register()` finds it.
+folder named `year=__HIVE_DEFAULT_PARTITION__`. Before fastreg 0.15.2
+`read_register()` and `list_parquet_datasets()` only look for `year=` followed
+by four digits, so the register is not found ([versions](#fastreg-versions)).
+Open it with `read_parquet_dataset()` and the full path, as below.
 
 In that case you use one of fastreg's two other reading functions:
 
@@ -388,12 +406,8 @@ In that case you use one of fastreg's two other reading functions:
   | `read_parquet_file("path/to/file.parquet")` | the **full path** to the file   | a single parquet file            |
 
 All three hand you a lazy **DuckDB table**, so the rest of your code is exactly
-the same whichever one you use. What kind of DuckDB table depends on the
-fastreg version: up to 0.14.2 (which includes the CRAN release, 0.14.1) it is a
-`tbl_duckdb_connection` made through arrow; from 0.14.3 (installed from
-[GitHub](https://github.com/dp-next/fastreg)) it is a duckplyr data frame whose
-`class()` starts with `"prudent_duckplyr_df"`. Check yours with
-`packageVersion("fastreg")`.
+the same whichever one you use. Which kind of DuckDB table depends on the
+fastreg version ([versions](#fastreg-versions)).
 
 ::: {.callout-important}
 **`read_parquet_dataset()` does not use your `options()` path.** Only
