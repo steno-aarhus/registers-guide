@@ -26,7 +26,7 @@
 | [`MARKOER_TIDSPUNKT`](#var-lpr_a_forloebsmarkoer-markoer_tidspunkt) | datetime | date | Marker event time |
 
 - []{#var-lpr_a_forloebsmarkoer-dw_ek_helbredsforloeb}**`DW_EK_HELBREDSFORLOEB`:** A level above dw_ek_forloeb, not documented anywhere else in this schema - a helbredsforloeb can group several forloeb rows. Not confirmed to match any single row in lpr_a_forloeb.yaml one-to-one.
-- []{#var-lpr_a_forloebsmarkoer-lprindberetningssystem}**`LPRINDBERETNINGSSYSTEM`:** Filter to 'LPR3' when combining with LPR2, or the same marker risks being counted under both systems.
+- []{#var-lpr_a_forloebsmarkoer-lprindberetningssystem}**`LPRINDBERETNINGSSYSTEM`:** Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-lpr_a_forloebsmarkoer-lprindberetningssystem). Filter to 'LPR3' when combining with LPR2, or the same marker risks being counted under both systems.
 - []{#var-lpr_a_forloebsmarkoer-markoer_indb_tidspunkt}**`MARKOER_INDB_TIDSPUNKT`:** When the marker was reported to LPR3, not necessarily when the event happened - see markoer_tidspunkt for that.
 - []{#var-lpr_a_forloebsmarkoer-markoer_tekst}**`MARKOER_TEKST`:** The text label for markoer - the practical way to read this column without a SKS browser lookup.
 - []{#var-lpr_a_forloebsmarkoer-markoer_tidspunkt}**`MARKOER_TIDSPUNKT`:** By LPR3_F's own definition (section 3.9) a marker IS its timestamp - this is the actual event time, distinct from markoer_indb_tidspunkt (when it was reported).
@@ -48,7 +48,9 @@
 | --- | --- |
 | `lprindberetningssystem` | `LPR3`, `MiniPAS`, `LPR2`, `LPR1` |
 
-- **`lprindberetningssystem`:** Confirm the exact strings with `count(lprindberetningssystem)` before relying on "LPR2" or "LPR1" in a filter: they are well-established as concepts in this guide, but nobody has confirmed the literal value on a delivery the way it was done for "LPR3". "MiniPAS" is safe to rely on, since kont_type.yaml's coalescing logic already depends on it being exactly that string. This column is unrelated to LPR_F vs LPR_A: that choice is made before you open a file, this one lives inside the file you already chose.
+What these code systems are:
+
+- []{#cs-lpr_a_forloebsmarkoer-lprindberetningssystem}**`lprindberetningssystem`, Reporting system (LPR_A lprindberetningssystem):** Which historical reporting-system generation a lpr_a_kontakt, lpr_a_diagnose or lpr_a_procregistrering row was originally reported through. Do not confuse this with LPR_F vs LPR_A: that is a choice of DELIVERY FORMAT (which files you even read, kontakter/diagnoser/forloeb vs lpr_a_kontakt/lpr_a_diagnose), decided before you open a file. This column is a value INSIDE the LPR_A files, telling you which of several older reporting systems' migrated history a given row within LPR_A came from, since lpr_a_kontakt is a single consolidated table holding migrated history as well as current LPR3 reporting. See "LPR_A vs LPR_F" on the Understand LPR page. Confirm the exact strings with `count(lprindberetningssystem)` before relying on "LPR2" or "LPR1" in a filter: they are well-established as concepts in this guide, but nobody has confirmed the literal value on a delivery the way it was done for "LPR3". "MiniPAS" is safe to rely on, since kont_type.yaml's coalescing logic already depends on it being exactly that string. This column is unrelated to LPR_F vs LPR_A: that choice is made before you open a file, this one lives inside the file you already chose.
 
 Where these values come from:
 

@@ -14,7 +14,7 @@
 
 **Worth knowing about the columns above:**
 
-- []{#var-cancer-c_icd10}**`c_icd10`:** The modern diagnosis code. Older years also carry ICD-7 in c_idc7, so a series running back before ICD-10 has to use both.
+- []{#var-cancer-c_icd10}**`c_icd10`:** Codes: [ICD-10 (WHO form)](#cs-cancer-icd10). The modern diagnosis code. Older years also carry ICD-7 in c_idc7, so a series running back before ICD-10 has to use both.
 - []{#var-cancer-c_morfo03}**`c_morfo03`:** Histology and morphology, ICD-O-3. Together with c_topo3 (site) this is what distinguishes tumour types; the ICD-10 code alone does not. M9999X is not an ordinary missing value: the cancer logic sets it as a temporary placeholder when it cannot match a tumour to a confirmed morphology from the Danish Pathology Register, or not within the expected time window of the diagnosis date. It is cleared later by manual review once the real morphology is found. Filtering out only blank/NA values will not catch it.
 - []{#var-cancer-d_diagnosedato}**`d_diagnosedato`:** The diagnosis date, which is the incidence date for this register.
 - []{#var-cancer-k_cprnr}**`k_cprnr`:** The person key. Named k_cprnr rather than pnr, so rename before joining to a DST register.
@@ -34,13 +34,13 @@
 | [`c_grad`](#var-cancer-c_grad) | character | code | Gradering | 1943 to 2008 |
 | [`c_idc7`](#var-cancer-c_idc7) | character | code | ICD7 diagnose | 1943 to 1977 |
 | `c_komf07` | character | code | Patientens bopælskommune | 1968 to 2006 |
-| `c_kommune` | character | code | Bopælskommune | 1978 to 2024 |
+| [`c_kommune`](#var-cancer-c_kommune) | character | code | Bopælskommune | 1978 to 2024 |
 | `c_lateral` | character | code | Lateralitet |  |
 | `c_makrogrundlag` | character | code | Makroskopisk grundlag |  |
 | `c_mikrogrundlag` | character | code | Mikroskopisk grundlag |  |
 | `c_orggr` | character | code | ICD7 diagnosegruppering |  |
-| `c_orggr_idc10` | character | code | ICD10 diagnosegruppering | 1978 to 2024 |
-| `c_region` | character | code | Patientens bopælsregion | 2006 to 2024 |
+| [`c_orggr_idc10`](#var-cancer-c_orggr_idc10) | character | code | ICD10 diagnosegruppering | 1978 to 2024 |
+| [`c_region`](#var-cancer-c_region) | character | code | Patientens bopælsregion | 2006 to 2024 |
 | `c_sarc` | character | code | Sarcom. eller ej | 1943 to 2006 |
 | `c_sex` | character | code | Patientens køn |  |
 | `c_status` | character | code | Patientens status |  |
@@ -57,6 +57,9 @@
 
 - []{#var-cancer-c_grad}**`c_grad`:** Only filled in for urinary tract tumours.
 - []{#var-cancer-c_idc7}**`c_idc7`:** ICD-7, the coding used before ICD-10. A series running back before 1978 needs both this and c_icd10.
+- []{#var-cancer-c_kommune}**`c_kommune`:** Codes: [Kommunekode (municipality code)](#cs-cancer-kom).
+- []{#var-cancer-c_orggr_idc10}**`c_orggr_idc10`:** Codes: [ICD-10 (WHO form)](#cs-cancer-icd10).
+- []{#var-cancer-c_region}**`c_region`:** Codes: [Region](#cs-cancer-reg).
 - []{#var-cancer-c_udbred}**`c_udbred`:** Replaced by the TNM columns and Ann Arbor from 2004, when the register moved from paper coding to electronic reporting through LPR. Nothing maps one to the other, so a stage variable across 2004 is two different things.
 
 </details>
@@ -76,9 +79,11 @@
 | `kom` | Not listed here - see [DST's classification](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/amt-kom) |
 | `reg` | `0` Uoplyst, `81` Region Nordjylland, `82` Region Midtjylland, `83` Region Syddanmark, `84` Region Hovedstaden, `85` Region Sjælland |
 
-- **`icd10`:** Do not strip a leading D from these codes. The habit comes from LPR, where the D is really there, and applying it here removes the first character of a real code: E119 becomes 119, which matches nothing and raises no error. The danger is worst where a code genuinely begins with D. ICD-10 chapter D covers in-situ and benign neoplasms, so D46 is myelodysplastic syndrome, a whole code. Strip its "prefix" and you get 46, which looks like a code and is not one.
-- **`kom`:** These codes are valid from 1 January 2007. A study reaching further back needs the pre-reform classification, where the same number can mean a different municipality - confirmed for two reused codes against a current-only DST source: 707 is Norddjurs today, not its pre-2007 meaning, and likewise 849 is Jammerbugt. `lookup:` below covers only this post-2007 set (99 entries), not the full 278-code `values_from` file. Christiansø (411) is included in `lookup:` even though it is not a municipality (see description above): it is a real value a `kom` column can hold, and DST's own current-only classification lists it as its own area code alongside the 98 municipalities. Excluding it would just move the "unhandled code" problem this fix is meant to solve onto that one value.
-- **`reg`:** DST's published classification writes these codes as text with a leading zero, "081" to "085". Check with `count(reg)` whether your delivery holds the number 81 or the text "081" before you filter on it. In R, `"081" == 81` is FALSE, so a filter written for one form returns nothing on the other. Code 0 for unknown is not in DST's published classification. Check with `count(reg)` whether your delivery uses it or leaves the value empty. Do not confuse these with AMT, the pre-2007 counties, which has 16 codes in the ranges 11-14, 21-24, 31-37 and 88. Different geography, different era.
+What these code systems are:
+
+- []{#cs-cancer-icd10}**`icd10`, ICD-10 (WHO form):** Diagnosis codes in the plain WHO form, letter followed by digits, with no prefix: E119 rather than DE119. This is what the cause-of-death registers hold. The patient registers hold the D-prefixed SKS form instead, which is `icd10_sks`. Do not strip a leading D from these codes. The habit comes from LPR, where the D is really there, and applying it here removes the first character of a real code: E119 becomes 119, which matches nothing and raises no error. The danger is worst where a code genuinely begins with D. ICD-10 chapter D covers in-situ and benign neoplasms, so D46 is myelodysplastic syndrome, a whole code. Strip its "prefix" and you get 46, which looks like a code and is not one.
+- []{#cs-cancer-kom}**`kom`, Kommunekode (municipality code):** Municipality of residence. Three-digit codes. 98 municipalities since the 2007 reform, which replaced the previous 271. Christiansø (411) is not under a municipality but administered directly by the state. These codes are valid from 1 January 2007. A study reaching further back needs the pre-reform classification, where the same number can mean a different municipality - confirmed for two reused codes against a current-only DST source: 707 is Norddjurs today, not its pre-2007 meaning, and likewise 849 is Jammerbugt. `lookup:` below covers only this post-2007 set (99 entries), not the full 278-code `values_from` file. Christiansø (411) is included in `lookup:` even though it is not a municipality (see description above): it is a real value a `kom` column can hold, and DST's own current-only classification lists it as its own area code alongside the 98 municipalities. Excluding it would just move the "unhandled code" problem this fix is meant to solve onto that one value.
+- []{#cs-cancer-reg}**`reg`, Region:** Region of residence. The five regions created by the 2007 municipal reform, plus a code for unknown. DST's published classification writes these codes as text with a leading zero, "081" to "085". Check with `count(reg)` whether your delivery holds the number 81 or the text "081" before you filter on it. In R, `"081" == 81` is FALSE, so a filter written for one form returns nothing on the other. Code 0 for unknown is not in DST's published classification. Check with `count(reg)` whether your delivery uses it or leaves the value empty. Do not confuse these with AMT, the pre-2007 counties, which has 16 codes in the ranges 11-14, 21-24, 31-37 and 88. Different geography, different era.
 
 Where these values come from:
 

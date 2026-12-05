@@ -9,13 +9,14 @@
 | **[`recnum`](#var-t_psyk_diag-recnum)** | character | join key | Contact identifier |
 | [`c_diag`](#var-t_psyk_diag-c_diag) | character | code | Diagnosis code |
 | [`c_diagtype`](#var-t_psyk_diag-c_diagtype) | character | code | Diagnosis type |
-| `c_tildiag` | character | code | Supplementary diagnosis |
+| [`c_tildiag`](#var-t_psyk_diag-c_tildiag) | character | code | Supplementary diagnosis |
 
 **Worth knowing about the columns above:**
 
 - []{#var-t_psyk_diag-recnum}**`recnum`:** DST's variable list calls this column RECNUM. Some deliveries rename it, and not consistently: this table can arrive as `v_recnum` while the contact table gets `k_recnum`. One key, three names. Check and rename to recnum.
-- []{#var-t_psyk_diag-c_diag}**`c_diag`:** See: [Understand LPR: ICD codes and the D-prefix](understand-lpr.qmd#icd-codes-and-the-d-prefix); [Understand LPR: before 1994 the codes are ICD-8](understand-lpr.qmd#icd8).
-- []{#var-t_psyk_diag-c_diagtype}**`c_diagtype`:** See: [Understand LPR: diagnosis types](understand-lpr.qmd#diagtype).
+- []{#var-t_psyk_diag-c_diag}**`c_diag`:** Codes: [ICD-10, Danish SKS form (D-prefixed)](#cs-t_psyk_diag-icd10_sks). See: [Understand LPR: ICD codes and the D-prefix](understand-lpr.qmd#icd-codes-and-the-d-prefix); [Understand LPR: before 1994 the codes are ICD-8](understand-lpr.qmd#icd8).
+- []{#var-t_psyk_diag-c_diagtype}**`c_diagtype`:** Codes: [Diagnosetype (LPR2 c_diagtype)](#cs-t_psyk_diag-diagtype). See: [Understand LPR: diagnosis types](understand-lpr.qmd#diagtype).
+- []{#var-t_psyk_diag-c_tildiag}**`c_tildiag`:** Codes: [ICD-10, Danish SKS form (D-prefixed)](#cs-t_psyk_diag-icd10_sks).
 
 <details>
 <summary>All other columns (2)</summary>
@@ -43,8 +44,10 @@
 | `icd10_sks` | Not listed here - see [DST's classification](https://medinfo.dk/sks/brows.php) |
 | `diagtype` | `A` Aktionsdiagnose, `B` Bidiagnose, `G` Grundmorbus, naar forskellig fra aktionsdiagnose, `H` Henvisningsdiagnose, `M` Midlertidig diagnose, kun for aabne somatisk ambulante besoeg, `C` Komplikation |
 
-- **`icd10_sks`:** The D prefix is a Danish addition, not part of the WHO code. Matching WHO codes directly against LPR without allowing for it returns nothing. Do not carry the habit across to the cause-of-death registers: they hold the plain code, so stripping a D there removes the first real character instead.
-- **`diagtype`:** The guide long described this as an A/B/G column. There are six codes, and three of them stop: **G runs 1995-2003 only**, M 1998-2013 and C 2002-2013. A and B run the whole period, H from 1995. So a comorbidity definition built on G silently covers nine years and nothing else, and filtering to A/B/G drops referral diagnoses entirely. Which types to keep is a case definition, not a technicality: outcomes usually use A and B. Carry the type column into the extract so the definition can be varied later.
+What these code systems are:
+
+- []{#cs-t_psyk_diag-icd10_sks}**`icd10_sks`, ICD-10, Danish SKS form (D-prefixed):** Diagnosis codes as the patient registers store them: the WHO code with the letter D in front, so WHO's E11 appears as DE11. This is an LPR form, not a property of Danish ICD-10 in general. The cause-of-death registers store the plain WHO code and use `icd10` instead. The D prefix is a Danish addition, not part of the WHO code. Matching WHO codes directly against LPR without allowing for it returns nothing. Do not carry the habit across to the cause-of-death registers: they hold the plain code, so stripping a D there removes the first real character instead.
+- []{#cs-t_psyk_diag-diagtype}**`diagtype`, Diagnosetype (LPR2 c_diagtype):** Whether a diagnosis is the reason for the contact, an additional condition, or something else. Six codes, three of which were discontinued. The guide long described this as an A/B/G column. There are six codes, and three of them stop: **G runs 1995-2003 only**, M 1998-2013 and C 2002-2013. A and B run the whole period, H from 1995. So a comorbidity definition built on G silently covers nine years and nothing else, and filtering to A/B/G drops referral diagnoses entirely. Which types to keep is a case definition, not a technicality: outcomes usually use A and B. Carry the type column into the extract so the definition can be varied later.
 
 Where these values come from:
 

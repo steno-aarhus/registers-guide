@@ -14,8 +14,8 @@
 **Worth knowing about the columns above:**
 
 - []{#var-uaf_diag-recnum}**`recnum`:** The key that links uaf_diag to uaf_adm. It identifies a contact, not a person. Sundhedsdatastyrelsen states that recnum is unique only within one update of the register. A contact can get a new recnum when the register is updated, and a recnum can be reused for a different contact. Join tables only within the same delivery and the same year, and do not use recnum to match an open contact to its closed version in lpr_adm.
-- []{#var-uaf_diag-c_diag}**`c_diag`:** See: [Understand LPR: ICD codes and the D-prefix](understand-lpr.qmd#icd-codes-and-the-d-prefix); [Understand LPR: before 1994 the codes are ICD-8](understand-lpr.qmd#icd8).
-- []{#var-uaf_diag-c_diagtype}**`c_diagtype`:** Which types exist depends on the year (see the code system). Type M, a provisional diagnosis for an open somatic outpatient contact, was in use from 1998 to 2013, and an A and B filter leaves it out. See: [Understand LPR: diagnosis types](understand-lpr.qmd#diagtype).
+- []{#var-uaf_diag-c_diag}**`c_diag`:** Codes: [ICD-10, Danish SKS form (D-prefixed)](#cs-uaf_diag-icd10_sks). See: [Understand LPR: ICD codes and the D-prefix](understand-lpr.qmd#icd-codes-and-the-d-prefix); [Understand LPR: before 1994 the codes are ICD-8](understand-lpr.qmd#icd8).
+- []{#var-uaf_diag-c_diagtype}**`c_diagtype`:** Codes: [Diagnosetype (LPR2 c_diagtype)](#cs-uaf_diag-diagtype). Which types exist depends on the year (see the code system). Type M, a provisional diagnosis for an open somatic outpatient contact, was in use from 1998 to 2013, and an A and B filter leaves it out. See: [Understand LPR: diagnosis types](understand-lpr.qmd#diagtype).
 - []{#var-uaf_diag-year}**`year`:** Not a DST variable. It is the yearly file a row came from. In the open-contact tables that is a year in which the contact was open, and a contact open for several years is in several of them, so rows from different years can be the same contact. Use d_inddto in uaf_adm to say when a contact started. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).
 
 <details>
@@ -23,9 +23,11 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| `c_tildiag` | character | code | Supplementary diagnosis |
+| [`c_tildiag`](#var-uaf_diag-c_tildiag) | character | code | Supplementary diagnosis |
 | `leverancedato` | date | date | Delivery date |
 | `version` | character | code | Version |
+
+- []{#var-uaf_diag-c_tildiag}**`c_tildiag`:** Codes: [ICD-10, Danish SKS form (D-prefixed)](#cs-uaf_diag-icd10_sks).
 
 </details>
 
@@ -45,8 +47,10 @@
 | `icd10_sks` | Not listed here - see [DST's classification](https://medinfo.dk/sks/brows.php) |
 | `diagtype` | `A` Aktionsdiagnose, `B` Bidiagnose, `G` Grundmorbus, naar forskellig fra aktionsdiagnose, `H` Henvisningsdiagnose, `M` Midlertidig diagnose, kun for aabne somatisk ambulante besoeg, `C` Komplikation |
 
-- **`icd10_sks`:** The D prefix is a Danish addition, not part of the WHO code. Matching WHO codes directly against LPR without allowing for it returns nothing. Do not carry the habit across to the cause-of-death registers: they hold the plain code, so stripping a D there removes the first real character instead.
-- **`diagtype`:** The guide long described this as an A/B/G column. There are six codes, and three of them stop: **G runs 1995-2003 only**, M 1998-2013 and C 2002-2013. A and B run the whole period, H from 1995. So a comorbidity definition built on G silently covers nine years and nothing else, and filtering to A/B/G drops referral diagnoses entirely. Which types to keep is a case definition, not a technicality: outcomes usually use A and B. Carry the type column into the extract so the definition can be varied later.
+What these code systems are:
+
+- []{#cs-uaf_diag-icd10_sks}**`icd10_sks`, ICD-10, Danish SKS form (D-prefixed):** Diagnosis codes as the patient registers store them: the WHO code with the letter D in front, so WHO's E11 appears as DE11. This is an LPR form, not a property of Danish ICD-10 in general. The cause-of-death registers store the plain WHO code and use `icd10` instead. The D prefix is a Danish addition, not part of the WHO code. Matching WHO codes directly against LPR without allowing for it returns nothing. Do not carry the habit across to the cause-of-death registers: they hold the plain code, so stripping a D there removes the first real character instead.
+- []{#cs-uaf_diag-diagtype}**`diagtype`, Diagnosetype (LPR2 c_diagtype):** Whether a diagnosis is the reason for the contact, an additional condition, or something else. Six codes, three of which were discontinued. The guide long described this as an A/B/G column. There are six codes, and three of them stop: **G runs 1995-2003 only**, M 1998-2013 and C 2002-2013. A and B run the whole period, H from 1995. So a comorbidity definition built on G silently covers nine years and nothing else, and filtering to A/B/G drops referral diagnoses entirely. Which types to keep is a case definition, not a technicality: outcomes usually use A and B. Carry the type column into the extract so the definition can be varied later.
 
 Where these values come from:
 

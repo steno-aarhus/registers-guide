@@ -36,7 +36,7 @@
 | [`barnmak`](#var-sysi-barnmak) | integer | code | Child marker |  |
 | `pattyp` | character | code | Patient type |  |
 | `praktyp` | character | code | Practice type |  |
-| `sikrekom` | character | code | Municipality of the insured |  |
+| [`sikrekom`](#var-sysi-sikrekom) | character | code | Municipality of the insured |  |
 | `grdhon` | character | code | GRUNDHONORAR | 1997 to 2005 |
 | `henvisni` | character | code | Henvisningsydernummer |  |
 | `paragraf` | character | code | PARAGRAFRELATION | 1997 to 2005 |
@@ -47,6 +47,7 @@
 - []{#var-sysi-bruhon}**`bruhon`:** In ØRE for 1990-2004 and whole kroner from 2005, so divide the pre-2005 values by 100 before combining them with SSSY. It is the fee the provider received, broadly the public subsidy; the patient's own co-payment is not included. DST reports that the average fee rose about 10 percent from 2004 to 2005 because general practitioners' basic and practice fees were spread onto users from 2005, and that this break cannot be removed by cleaning the pre-2005 data.
 - []{#var-sysi-honuge}**`honuge`:** The week the provider invoiced the county (from 2007, the region) for the service. It is a billing week, not the date of the contact.
 - []{#var-sysi-barnmak}**`barnmak`:** 1 means a child whose own CPR-number is not on the row, 0 everything else (DST, BARNMAK). Until 1 January 1996 children under 16 had no health insurance card of their own, so their services were registered under a parent's CPR-number, and the introduction was complete in 1997. 1996 is a run-in year, and sex cannot be assigned to services to children before 1996 (Sundhedsdatastyrelsen, register declaration). In 1990 to 1996 every service to a child carries barnmak 1, which DST puts at 5.5 to 7.5 million records for the period, against 876,542 in 1997 (DST, BARNMAK). The pnr on a row with barnmak 1 is the adult's, so such rows are not the child's own contacts. Sahl Andersen et al. 2011, Scand J Public Health 39(Suppl 7):34-37, describe the same change.
+- []{#var-sysi-sikrekom}**`sikrekom`:** Codes: [Kommunekode (municipality code)](#cs-sysi-kom).
 
 </details>
 
@@ -65,7 +66,9 @@
 | --- | --- |
 | `kom` | Not listed here - see [DST's classification](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/amt-kom) |
 
-- **`kom`:** These codes are valid from 1 January 2007. A study reaching further back needs the pre-reform classification, where the same number can mean a different municipality - confirmed for two reused codes against a current-only DST source: 707 is Norddjurs today, not its pre-2007 meaning, and likewise 849 is Jammerbugt. `lookup:` below covers only this post-2007 set (99 entries), not the full 278-code `values_from` file. Christiansø (411) is included in `lookup:` even though it is not a municipality (see description above): it is a real value a `kom` column can hold, and DST's own current-only classification lists it as its own area code alongside the 98 municipalities. Excluding it would just move the "unhandled code" problem this fix is meant to solve onto that one value.
+What these code systems are:
+
+- []{#cs-sysi-kom}**`kom`, Kommunekode (municipality code):** Municipality of residence. Three-digit codes. 98 municipalities since the 2007 reform, which replaced the previous 271. Christiansø (411) is not under a municipality but administered directly by the state. These codes are valid from 1 January 2007. A study reaching further back needs the pre-reform classification, where the same number can mean a different municipality - confirmed for two reused codes against a current-only DST source: 707 is Norddjurs today, not its pre-2007 meaning, and likewise 849 is Jammerbugt. `lookup:` below covers only this post-2007 set (99 entries), not the full 278-code `values_from` file. Christiansø (411) is included in `lookup:` even though it is not a municipality (see description above): it is a real value a `kom` column can hold, and DST's own current-only classification lists it as its own area code alongside the 98 municipalities. Excluding it would just move the "unhandled code" problem this fix is meant to solve onto that one value.
 
 Where these values come from:
 

@@ -31,8 +31,8 @@ md_table <- function(df, align = NULL) {
   c(head, rule, body)
 }
 
-# A join key is what a reader looks for first, so mark it. A column with a
-# reader_note links to it, so a link in the table means "read this first".
+# A join key is what a reader looks for first, so mark it. A column with a note
+# links to it, so a link in the table means "there is more to read on this one".
 col_name <- function(x, reg_id = NULL) {
   nm <- paste0("`", x$name, "`")
   if (!is.null(reg_id) && has_note(x))
@@ -86,11 +86,27 @@ see_also_links <- function(sa) {
         collapse = "; ")
 }
 
-# A note for a column that has a reader_note, a see_also, or both.
-has_note <- function(x) !is.null(x$reader_note) || length(x$see_also) > 0
+# A code system is explained once per register, in the value-set block at the
+# end of the register's section. This is the anchor of that explanation, so a
+# coded column can link to what its codes are.
+cs_id <- function(reg_id, cid) tolower(paste0("cs-", reg_id, "-", cid))
 
-note_line <- function(reg_id, x) {
-  txt <- if (!is.null(x$reader_note)) gsub("\\s+", " ", x$reader_note) else ""
+# A column gets a note if it has a reader_note, a see_also or a code system.
+has_note <- function(x) {
+  !is.null(x$reader_note) || length(x$see_also) > 0 || !is.null(x$code_system)
+}
+
+# What the codes are comes first: a caveat about ATC codes is no use to a
+# reader who does not yet know what an ATC code is.
+note_line <- function(reg_id, x, schema) {
+  txt <- ""
+  if (!is.null(x$code_system)) {
+    cs_name <- schema$code_systems[[x$code_system]]$name %||% x$code_system
+    txt <- paste0("Codes: [", cs_name, "](#", cs_id(reg_id, x$code_system), ").")
+  }
+  if (!is.null(x$reader_note)) {
+    txt <- paste0(txt, if (nzchar(txt)) " " else "", gsub("\\s+", " ", x$reader_note))
+  }
   if (length(x$see_also)) {
     txt <- paste0(txt, if (nzchar(txt)) " " else "", "See: ", see_also_links(x$see_also), ".")
   }
@@ -153,7 +169,7 @@ build_register <- function(id, schema = load_schema()) {
     noted <- Filter(has_note, columns)
     if (!length(noted)) return(character(0))
     c("**Worth knowing about the columns above:**", "",
-      vapply(noted, function(x) note_line(id, x), character(1)), "")
+      vapply(noted, function(x) note_line(id, x, schema), character(1)), "")
   }
 
   if (any(is_key) && !all(is_key)) {
@@ -165,7 +181,7 @@ build_register <- function(id, schema = load_schema()) {
     # Caveats on the folded columns belong with them, not on the main page.
     rest_notes <- Filter(Negate(is.null), lapply(reg$columns[!is_key], function(x) {
       if (!has_note(x)) return(NULL)
-      note_line(id, x)
+      note_line(id, x, schema)
     }))
     if (length(rest_notes)) out <- c(out, unlist(rest_notes), "")
     out <- c(out, "</details>", "")
@@ -229,15 +245,15 @@ build_register <- function(id, schema = load_schema()) {
              "<details>",
              paste0("<summary>Value sets for the coded columns (", length(used), ")</summary>"),
              "", md_table(tbl), "")
-    # A code system can carry a caveat a reader needs: which period a code set
-    # is valid for, or a neighbouring system it is easily confused with.
-    cs_notes <- Filter(Negate(is.null),
-                       lapply(unlist(used), function(cid) {
-                         cs <- schema$code_systems[[cid]]
-                         if (is.null(cs$reader_note)) return(NULL)
-                         paste0("- **`", cid, "`:** ", gsub("\\s+", " ", cs$reader_note))
-                       }))
-    if (length(cs_notes)) out <- c(out, unlist(cs_notes), "")
+    # What each code system is, then the caveat a reader needs, if it has one:
+    # which period a code set is valid for, or a neighbouring system it is
+    # easily confused with. The anchor is what the column notes link to.
+    cs_notes <- vapply(unlist(used), function(cid) {
+      cs <- schema$code_systems[[cid]]
+      txt <- gsub("\\s+", " ", paste(c(cs$description, cs$reader_note), collapse = " "))
+      paste0("- []{#", cs_id(id, cid), "}**`", cid, "`, ", cs$name %||% cid, ":** ", txt)
+    }, character(1))
+    out <- c(out, "What these code systems are:", "", cs_notes, "")
 
     # Where the values came from. An enumerated set lists its codes rather than
     # linking out, so without this the reader has no way back to the source.

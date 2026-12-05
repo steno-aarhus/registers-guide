@@ -11,14 +11,16 @@
 | [`year`](#var-faik-year) | integer | date | Register year |  |
 | `famdisponibel_13` | numeric | value | Disposable income | 1987 to 2024 |
 | `famindkomstialt_13` | numeric | value | Total income before taxes | 1987 to 2024 |
-| `famsociogrup_13` | numeric | code | Socioeconomic group, 2013 definition | 1993 to 2024 |
-| `famtype` | numeric | code | Family type | 1987 to 2024 |
+| [`famsociogrup_13`](#var-faik-famsociogrup_13) | numeric | code | Socioeconomic group, 2013 definition | 1993 to 2024 |
+| [`famtype`](#var-faik-famtype) | numeric | code | Family type | 1987 to 2024 |
 
 **Worth knowing about the columns above:**
 
 - []{#var-faik-familie_id}**`familie_id`:** There is no person identifier here. Fetch familie_id from BEF for the relevant year, then join on it.
 - []{#var-faik-famaekvivadisp_13}**`famaekvivadisp_13`:** This is the family's disposable income divided by an equivalence factor, so that families of different sizes can be compared. The factor counts the first adult as 1.0, each further person over 14 as 0.5, and each child under 15 as 0.3: a couple with two young children comes to 1 + 0.5 + 0.6 = 2.1, so a family income of 420,000 is recorded as 200,000 for each of the four. `FAMDISPONIBEL_13` is the same money before that division, and `FAMAEKVIVAINDKNETTO` is a different income concept (total income with net interest), so check which one your analysis plan means. The `_13` suffix marks the definition that replaced the older variables from 2013: DST states that FAMDISPONIBEL was discontinued in 2013 and replaced by FAMDISPONIBEL_13. A study spanning 2013 has to know which side of that change it is on. DST's year ranges settle the relationship with the sister column FAMAEKVIVADISP, which has no _13: the old one runs 1990-2012, this one runs 1987-2024. The _13 definition was applied backwards as well as forwards, so it is not a newer variable covering later years only. A study spanning the 2013 changeover should use _13 for the whole period rather than splicing the two, which would mix two definitions in one series. See: [Socioeconomic variables: family income via BEF](socioeconomic-variables.qmd#faik-income).
 - []{#var-faik-year}**`year`:** Not a DST variable. It comes from fastreg's parquet conversion, which concatenates the yearly deliveries, so it exists in the data you read but not in DST's own documentation of this register. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).
+- []{#var-faik-famsociogrup_13}**`famsociogrup_13`:** Codes: [Socioøkonomisk klassifikation (SOCIO13)](#cs-faik-socio13).
+- []{#var-faik-famtype}**`famtype`:** Codes: [Familietype (FAIK)](#cs-faik-famtype).
 
 <details>
 <summary>All other columns (80)</summary>
@@ -35,7 +37,7 @@
 | `famarbejdsloesp` | numeric | value | Unemployment benefit and training allowance | 1987 to 2024 |
 | `famarbmabidrag` | numeric | value | Labour market contributions | 1987 to 2024 |
 | `famboernetilskud` | numeric | value | Child benefit and family allowances | 1987 to 2024 |
-| `famboligform` | numeric | code | Housing tenure | 2000 to 2024 |
+| [`famboligform`](#var-faik-famboligform) | numeric | code | Housing tenure | 2000 to 2024 |
 | `famboligstoette` | numeric | value | Housing benefit paid to the family | 1987 to 2024 |
 | `famboligtype` | numeric | code | Dwelling type | 2000 to 2024 |
 | `fambruttoindk` | numeric | value | Gross family income | 1990 to 2009 |
@@ -109,6 +111,7 @@
 - []{#var-faik-pnr}**`pnr`:** Not in DST's variable list for FAIK, which documents the register as keyed on the household. Where it is present, the household's row is repeated once per family member, so joining on familie_id alone multiplies rows.
 - []{#var-faik-famaekvivadisp}**`famaekvivadisp`:** The same weighting scheme as FAMAEKVIVADISP_13 below, just algebraically rearranged on the source page: the first adult over 14 counts as 1.0, each further person over 14 as 0.5, and each child under 15 as 0.3. All persons belonging to the same family on 31 December of the income year (same E-familienummer), including resident children under 25, are assigned the family's equivalised income. `FAMDISPONIBEL` is the same money before that division.
 - []{#var-faik-famandoverforsel}**`famandoverforsel`:** DST flags a data break both within this variable and across variables, and discontinued it in 2013. It sums housing benefit, child benefit and student grants, each of which changed rules over the period (child benefit rates, for example), so year-to-year changes can be rule changes rather than real ones.
+- []{#var-faik-famboligform}**`famboligform`:** Codes: [Familiens boligform](#cs-faik-famboligform).
 - []{#var-faik-famdisponibel}**`famdisponibel`:** DST flags a data break within this variable. It was discontinued in 2013 and replaced by famdisponibel_13, which runs 1987-2024 on one definition; use that for any time series. The main changes in this old series: labour market contribution introduced in 1994, imputed rental value of owner-occupied homes calculated differently from 1994 and again from 2007, and tax-free social assistance and heating aid included from 2002.
 - []{#var-faik-famerhvervsindk}**`famerhvervsindk`:** DST flags a data break both within this variable and across variables. It was discontinued in 2013 and replaced by famerhvervsindk_13, which also includes business interest, so the two are not the same quantity. In this old series, fees subject to labour market contribution are included from 1994, and wages of foreign researchers under the researcher tax scheme are included only in 2002-2003 and from 2008.
 - []{#var-faik-famformueindk}**`famformueindk`:** DST flags a data break within this variable. It was discontinued in 2013 and replaced by famformueindk_brutto, which leaves out the imputed rental value of the family's own home, so the two are not the same quantity. Changes in this old series: share income taxed separately from 1991, rental income from letting a holiday home or the family's home included from 1993, the rental value rule changed in 1994, and gains from selling property included from 1996.
@@ -144,8 +147,11 @@
 | `socio13` | `11` Selvstændige, `110` Selvstændige, `111` Selvstændige erhvervsdrivende med 10 eller flere ansatte, `112` Selvstændige erhvervsdrivende med 5-9 ansatte, `113` Selvstændige erhvervsdrivende med 1-4 ansatte, `114` Selvstændige erhvervsdrivende uden ansatte, `12` Medarbejdende ægtefælle, `120` Medarbejdende ægtefælle, `13` Lønmodtagere, `131` Lønmodtagere med ledelsesarbejde, `132` Lønmodtager i arbejde der forudsætter færdigheder på højeste niveau, `133` Lønmodtager i arbejde der forudsætter færdigheder på mellemniveau, `134` Lønmodtager i arbejde der forudsætter færdigheder på grundniveau, `135` Andre lønmodtagere, `139` Lønmodtager uden nærmere angivelse, `21` Arbejdsløs mindst halvdelen af året, `210` Arbejdsløse mindst halvdelen af året, `22` Sygedagpenge, orlov mv., `220` Modtager af sygedagpenge, uddannelsesgodtgørelse, orlovsydelser mv., `31` Uddannelsessøgende, `310` Under uddannelse, inkl. skoleelever på min. 15 år, `32` Pensionist/efterløn, `321` Førtidspensionister, `322` Folkepensionister, `323` Efterlønsmodtagere mv., `33` Kontanthjælp, `330` Kontanthjælpsmodtagere, `41` Andre, `410` Andre, `42` Børn, `420` Børn under 15 år, ultimo året |
 | `famtype` | `0` Ingen oplysninger, `1` Ægtepar forskelligt køn, `2` Registreret partnerskab, `3` Samlevende par, `4` Samboende par, `6` Enlig mænd (herunder også ikke hjemmeboende børn), `7` Enlig kvinder (herunder også ikke hjemmeboende børn), `8` Ægtepar samme køn |
 
-- **`socio13`:** Two codes are easy to misread. `410` is **Andre** (other), not unemployed: the unemployed are `210`. And `420` is **children under 15**, a known category rather than a missing value, so it appearing in an adult cohort means the index date is wrong rather than the data being incomplete.
-- **`famtype`:** There is no code 5. The sequence runs 0 to 4 and then 6 to 8, which is easy to read as a missing value rather than as a code that never existed.
+What these code systems are:
+
+- []{#cs-faik-famboligform}**`famboligform`, Familiens boligform:** Whether the family owns or rents its home.
+- []{#cs-faik-socio13}**`socio13`, Socioøkonomisk klassifikation (SOCIO13):** Socioeconomic position: what a person mainly lived on during the year. The codes are hierarchical, so the first digit is the broad group and the third the detail. Two codes are easy to misread. `410` is **Andre** (other), not unemployed: the unemployed are `210`. And `420` is **children under 15**, a known category rather than a missing value, so it appearing in an adult cohort means the index date is wrong rather than the data being incomplete.
+- []{#cs-faik-famtype}**`famtype`, Familietype (FAIK):** The family type used in the family income registers. There is no code 5. The sequence runs 0 to 4 and then 6 to 8, which is easy to read as a missing value rather than as a code that never existed.
 
 Where these values come from:
 

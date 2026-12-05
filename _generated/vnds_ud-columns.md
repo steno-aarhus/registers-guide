@@ -20,18 +20,18 @@
 | [`alder_haend`](#var-vnds_ud-alder_haend) | integer | value |  |
 | [`alder_ult`](#var-vnds_ud-alder_ult) | integer | value |  |
 | [`bank_statsb`](#var-vnds_ud-bank_statsb) | character | code |  |
-| `civst` | character | code |  |
+| [`civst`](#var-vnds_ud-civst) | character | code |  |
 | [`cprtjek`](#var-vnds_ud-cprtjek) | character | value |  |
 | [`cprtype`](#var-vnds_ud-cprtype) | character | value |  |
 | [`foedreg_kode`](#var-vnds_ud-foedreg_kode) | character | code |  |
 | [`foed_dag`](#var-vnds_ud-foed_dag) | date | date |  |
 | [`foed_land`](#var-vnds_ud-foed_land) | character | code |  |
 | [`ie_type`](#var-vnds_ud-ie_type) | character | code |  |
-| `koen` | integer | code |  |
-| `kom` | character | code |  |
+| [`koen`](#var-vnds_ud-koen) | integer | code |  |
+| [`kom`](#var-vnds_ud-kom) | character | code |  |
 | [`opr_land`](#var-vnds_ud-opr_land) | character | code |  |
 | [`referencetid`](#var-vnds_ud-referencetid) | date | date |  |
-| `reg` | character | code |  |
+| [`reg`](#var-vnds_ud-reg) | character | code |  |
 | [`statsb`](#var-vnds_ud-statsb) | character | code |  |
 | [`version`](#var-vnds_ud-version) | character | value |  |
 
@@ -39,14 +39,18 @@
 - []{#var-vnds_ud-alder_haend}**`alder_haend`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
 - []{#var-vnds_ud-alder_ult}**`alder_ult`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
 - []{#var-vnds_ud-bank_statsb}**`bank_statsb`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
+- []{#var-vnds_ud-civst}**`civst`:** Codes: [Civilstand (marital status)](#cs-vnds_ud-civst).
 - []{#var-vnds_ud-cprtjek}**`cprtjek`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
 - []{#var-vnds_ud-cprtype}**`cprtype`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
 - []{#var-vnds_ud-foedreg_kode}**`foedreg_kode`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
 - []{#var-vnds_ud-foed_dag}**`foed_dag`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
 - []{#var-vnds_ud-foed_land}**`foed_land`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
-- []{#var-vnds_ud-ie_type}**`ie_type`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
+- []{#var-vnds_ud-ie_type}**`ie_type`:** Codes: [Herkomst (origin)](#cs-vnds_ud-herkomst). DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
+- []{#var-vnds_ud-koen}**`koen`:** Codes: [Køn (sex)](#cs-vnds_ud-koen).
+- []{#var-vnds_ud-kom}**`kom`:** Codes: [Kommunekode (municipality code)](#cs-vnds_ud-kom).
 - []{#var-vnds_ud-opr_land}**`opr_land`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
 - []{#var-vnds_ud-referencetid}**`referencetid`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
+- []{#var-vnds_ud-reg}**`reg`:** Codes: [Region](#cs-vnds_ud-reg).
 - []{#var-vnds_ud-statsb}**`statsb`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
 - []{#var-vnds_ud-version}**`version`:** DST's variable list gives this column no label, so the schema records the name only. Its meaning has not been sourced.
 
@@ -71,11 +75,13 @@
 | `kom` | Not listed here - see [DST's classification](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/amt-kom) |
 | `reg` | `0` Uoplyst, `81` Region Nordjylland, `82` Region Midtjylland, `83` Region Syddanmark, `84` Region Hovedstaden, `85` Region Sjælland |
 
-- **`civst`:** Codes P, O and L came in with the registered-partnership act of 1 October 1989; before that the set was smaller. Registered partnerships could no longer be entered into from 15 June 2012.
-- **`herkomst`:** A descendant is born in Denmark: neither parent is both a Danish citizen and born in Denmark. So the category says something about the parents, not about where the person was born. It can still change over a lifetime: if a parent born in Denmark becomes a Danish citizen, the child is reclassified from descendant to Danish origin (DST's high-quality page for IE_TYPE, https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/Udlaendinge/IE-TYPE). DST's high-quality page for IE_TYPE states that the variable has no value set; the codes here come from DST's herkomst classification, which does publish them. Used for IE_TYPE in BEF and in VNDS.
-- **`koen`:** DST's classification KOEN_V1_1980 also defines `9` for not stated, which a delivery may not contain but a value set should. Sex is taken from the tenth digit of the CPR number: even is female, odd is male.
-- **`kom`:** These codes are valid from 1 January 2007. A study reaching further back needs the pre-reform classification, where the same number can mean a different municipality - confirmed for two reused codes against a current-only DST source: 707 is Norddjurs today, not its pre-2007 meaning, and likewise 849 is Jammerbugt. `lookup:` below covers only this post-2007 set (99 entries), not the full 278-code `values_from` file. Christiansø (411) is included in `lookup:` even though it is not a municipality (see description above): it is a real value a `kom` column can hold, and DST's own current-only classification lists it as its own area code alongside the 98 municipalities. Excluding it would just move the "unhandled code" problem this fix is meant to solve onto that one value.
-- **`reg`:** DST's published classification writes these codes as text with a leading zero, "081" to "085". Check with `count(reg)` whether your delivery holds the number 81 or the text "081" before you filter on it. In R, `"081" == 81` is FALSE, so a filter written for one form returns nothing on the other. Code 0 for unknown is not in DST's published classification. Check with `count(reg)` whether your delivery uses it or leaves the value empty. Do not confuse these with AMT, the pre-2007 counties, which has 16 codes in the ranges 11-14, 21-24, 31-37 and 88. Different geography, different era.
+What these code systems are:
+
+- []{#cs-vnds_ud-civst}**`civst`, Civilstand (marital status):** Marital status in the CPR data behind BEF. Single-letter codes. Codes P, O and L came in with the registered-partnership act of 1 October 1989; before that the set was smaller. Registered partnerships could no longer be entered into from 15 June 2012.
+- []{#cs-vnds_ud-herkomst}**`herkomst`, Herkomst (origin):** Whether a person is of Danish origin, an immigrant or a descendant. Derived from the person's own and the parents' birthplace and citizenship. A descendant is born in Denmark: neither parent is both a Danish citizen and born in Denmark. So the category says something about the parents, not about where the person was born. It can still change over a lifetime: if a parent born in Denmark becomes a Danish citizen, the child is reclassified from descendant to Danish origin (DST's high-quality page for IE_TYPE, https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/Udlaendinge/IE-TYPE). DST's high-quality page for IE_TYPE states that the variable has no value set; the codes here come from DST's herkomst classification, which does publish them. Used for IE_TYPE in BEF and in VNDS.
+- []{#cs-vnds_ud-koen}**`koen`, Køn (sex):** Sex as coded in BEF. Small enumerated set. DST's classification KOEN_V1_1980 also defines `9` for not stated, which a delivery may not contain but a value set should. Sex is taken from the tenth digit of the CPR number: even is female, odd is male.
+- []{#cs-vnds_ud-kom}**`kom`, Kommunekode (municipality code):** Municipality of residence. Three-digit codes. 98 municipalities since the 2007 reform, which replaced the previous 271. Christiansø (411) is not under a municipality but administered directly by the state. These codes are valid from 1 January 2007. A study reaching further back needs the pre-reform classification, where the same number can mean a different municipality - confirmed for two reused codes against a current-only DST source: 707 is Norddjurs today, not its pre-2007 meaning, and likewise 849 is Jammerbugt. `lookup:` below covers only this post-2007 set (99 entries), not the full 278-code `values_from` file. Christiansø (411) is included in `lookup:` even though it is not a municipality (see description above): it is a real value a `kom` column can hold, and DST's own current-only classification lists it as its own area code alongside the 98 municipalities. Excluding it would just move the "unhandled code" problem this fix is meant to solve onto that one value.
+- []{#cs-vnds_ud-reg}**`reg`, Region:** Region of residence. The five regions created by the 2007 municipal reform, plus a code for unknown. DST's published classification writes these codes as text with a leading zero, "081" to "085". Check with `count(reg)` whether your delivery holds the number 81 or the text "081" before you filter on it. In R, `"081" == 81` is FALSE, so a filter written for one form returns nothing on the other. Code 0 for unknown is not in DST's published classification. Check with `count(reg)` whether your delivery uses it or leaves the value empty. Do not confuse these with AMT, the pre-2007 counties, which has 16 codes in the ranges 11-14, 21-24, 31-37 and 88. Different geography, different era.
 
 Where these values come from:
 

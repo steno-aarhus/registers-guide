@@ -36,7 +36,7 @@
 | `SHAK_Sygehus` | character | code | SHAK hospital code (4 characters) |
 | `SHAK_Afdeling` | character | code | SHAK department code (6 characters) |
 | `SHAK_Afsnit` | character | code | SHAK ward code (7 characters) |
-| `AktionsDiagnose` | character | code | Action diagnosis of the contact this result belongs to |
+| [`AktionsDiagnose`](#var-mfr_mor_resultater-aktionsdiagnose) | character | code | Action diagnosis of the contact this result belongs to |
 | `StartDato_Kontakt` | date | date | Start date of the contact this result belongs to |
 | `SlutDato_Kontakt` | date | date | End date of the contact this result belongs to |
 | `ForloebLabel` | character | code | Course-element label |
@@ -52,6 +52,7 @@
 - []{#var-mfr_mor_resultater-resultatvaerdi}**`ResultatVaerdi`:** Branch on `ResultatType` before parsing, same trap as mfr_barn_resultater.yaml's ResultatVaerdi.
 - []{#var-mfr_mor_resultater-ansvarligregion_geo_kode}**`AnsvarligRegion_Geo_Kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode.
 - []{#var-mfr_mor_resultater-ansvarliginstitution_kode}**`AnsvarligInstitution_Kode`:** SHAK before the LPR3 cutover, SOR from it, local code for paper-form results - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode.
+- []{#var-mfr_mor_resultater-aktionsdiagnose}**`AktionsDiagnose`:** Codes: [ICD-10 (WHO form)](#cs-mfr_mor_resultater-icd10).
 - []{#var-mfr_mor_resultater-indberetningssystem}**`IndberetningsSystem`:** No `code_system` attached, same reasoning as mfr_barn_resultater.yaml's IndberetningsSystem.
 - []{#var-mfr_mor_resultater-prioriteretfoedselsanmeldelse}**`PrioriteretFoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice, same logic as the other satellite tables.
 
@@ -72,7 +73,9 @@
 | --- | --- |
 | `icd10` | Not listed here - see [DST's classification](https://icd.who.int/browse10/) |
 
-- **`icd10`:** Do not strip a leading D from these codes. The habit comes from LPR, where the D is really there, and applying it here removes the first character of a real code: E119 becomes 119, which matches nothing and raises no error. The danger is worst where a code genuinely begins with D. ICD-10 chapter D covers in-situ and benign neoplasms, so D46 is myelodysplastic syndrome, a whole code. Strip its "prefix" and you get 46, which looks like a code and is not one.
+What these code systems are:
+
+- []{#cs-mfr_mor_resultater-icd10}**`icd10`, ICD-10 (WHO form):** Diagnosis codes in the plain WHO form, letter followed by digits, with no prefix: E119 rather than DE119. This is what the cause-of-death registers hold. The patient registers hold the D-prefixed SKS form instead, which is `icd10_sks`. Do not strip a leading D from these codes. The habit comes from LPR, where the D is really there, and applying it here removes the first character of a real code: E119 becomes 119, which matches nothing and raises no error. The danger is worst where a code genuinely begins with D. ICD-10 chapter D covers in-situ and benign neoplasms, so D46 is myelodysplastic syndrome, a whole code. Strip its "prefix" and you get 46, which looks like a code and is not one.
 
 Where these values come from:
 

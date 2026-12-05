@@ -6,11 +6,12 @@
 | --- | --- | --- | --- |
 | **`DW_EK_Nyfoedt`** | character | join key | Newborn key |
 | [`ProcedureKode`](#var-mfr_barn_procedurer-procedurekode) | character | code | Procedure, add-on, or indication code |
-| `ProcedureType` | character | code | Procedure role |
+| [`ProcedureType`](#var-mfr_barn_procedurer-proceduretype) | character | code | Procedure role |
 
 **Worth knowing about the columns above:**
 
 - []{#var-mfr_barn_procedurer-procedurekode}**`ProcedureKode`:** No `code_system` attached: the SKS procedure catalogue is an open space, the same reasoning as mfr_nyfoedte.yaml's Kejsersnit column and kont_type.yaml's own reader_note on the same issue.
+- []{#var-mfr_barn_procedurer-proceduretype}**`ProcedureType`:** Codes: [ProcedureType (MFR 2019+ satellite tables)](#cs-mfr_barn_procedurer-mfr_procedure_type).
 
 <details>
 <summary>All other columns (34)</summary>
@@ -41,21 +42,23 @@
 | `SHAK_Sygehus` | character | code | SHAK hospital code (4 characters) |
 | `SHAK_Afdeling` | character | code | SHAK department code (6 characters) |
 | `SHAK_Afsnit` | character | code | SHAK ward code (7 characters) |
-| `AktionsDiagnose` | character | code | Action diagnosis of the contact this procedure belongs to |
+| [`AktionsDiagnose`](#var-mfr_barn_procedurer-aktionsdiagnose) | character | code | Action diagnosis of the contact this procedure belongs to |
 | `StartDato_Kontakt` | date | date | Start date of the contact this procedure belongs to |
 | `SlutDato_Kontakt` | date | date | End date of the contact this procedure belongs to |
 | `ForloebLabel` | character | code | Course-element label |
 | `StartDato_Forloeb` | date | date | Start date of the course element |
 | `SlutDato_Forloeb` | date | date | End date of the course element |
-| `IndberetningsSystem` | character | code | Reporting system for the procedure |
+| [`IndberetningsSystem`](#var-mfr_barn_procedurer-indberetningssystem) | character | code | Reporting system for the procedure |
 | [`PrioriteretFoedselsanmeldelse`](#var-mfr_barn_procedurer-prioriteretfoedselsanmeldelse) | numeric | code | Priority birth-record indicator |
 | `DW_EK_Kontakt` | character | code | LPR contact key |
 | `DW_EK_Forloeb` | character | code | LPR course-element key |
 
-- []{#var-mfr_barn_procedurer-proceduretype_parent}**`ProcedureType_Parent`:** Narrower than the full mfr_procedure_type lookup: after the LPR3 cutover only "P" is valid here (not "I"), before it only D/P/V - an add-on cannot itself be another add-on or, post-cutover, an indication.
+- []{#var-mfr_barn_procedurer-proceduretype_parent}**`ProcedureType_Parent`:** Codes: [ProcedureType (MFR 2019+ satellite tables)](#cs-mfr_barn_procedurer-mfr_procedure_type). Narrower than the full mfr_procedure_type lookup: after the LPR3 cutover only "P" is valid here (not "I"), before it only D/P/V - an add-on cannot itself be another add-on or, post-cutover, an indication.
 - []{#var-mfr_barn_procedurer-producerenderegion_kode}**`ProducerendeRegion_Kode`:** Appears to duplicate ProducerendeRegion_Geo_Kode exactly. Check both against `colnames()` on your own delivery before assuming which one to use.
 - []{#var-mfr_barn_procedurer-producerenderegion_geo_kode}**`ProducerendeRegion_Geo_Kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode.
 - []{#var-mfr_barn_procedurer-producerendeinstitution_kode}**`ProducerendeInstitution_Kode`:** SHAK before the LPR3 cutover, SOR from it - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode.
+- []{#var-mfr_barn_procedurer-aktionsdiagnose}**`AktionsDiagnose`:** Codes: [ICD-10 (WHO form)](#cs-mfr_barn_procedurer-icd10).
+- []{#var-mfr_barn_procedurer-indberetningssystem}**`IndberetningsSystem`:** Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-mfr_barn_procedurer-lprindberetningssystem).
 - []{#var-mfr_barn_procedurer-prioriteretfoedselsanmeldelse}**`PrioriteretFoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice, same logic as the other satellite tables.
 
 </details>
@@ -77,9 +80,11 @@
 | `icd10` | Not listed here - see [DST's classification](https://icd.who.int/browse10/) |
 | `lprindberetningssystem` | `LPR3`, `MiniPAS`, `LPR2`, `LPR1` |
 
-- **`mfr_procedure_type`:** Reading "P" as one stable category across the whole table conflates "the main operation" (pre-LPR3, one of three specific operation roles) with "any procedure at all" (post-LPR3, the default value for most rows). This will inflate counts of "main operations" for LPR3-era rows if not checked against IndberetningsSystem first. See ProcedureType_Parent for the narrower set of types (post-LPR3: only "P"; pre-LPR3: D/P/V) that a "+" add-on can actually attach to.
-- **`icd10`:** Do not strip a leading D from these codes. The habit comes from LPR, where the D is really there, and applying it here removes the first character of a real code: E119 becomes 119, which matches nothing and raises no error. The danger is worst where a code genuinely begins with D. ICD-10 chapter D covers in-situ and benign neoplasms, so D46 is myelodysplastic syndrome, a whole code. Strip its "prefix" and you get 46, which looks like a code and is not one.
-- **`lprindberetningssystem`:** Confirm the exact strings with `count(lprindberetningssystem)` before relying on "LPR2" or "LPR1" in a filter: they are well-established as concepts in this guide, but nobody has confirmed the literal value on a delivery the way it was done for "LPR3". "MiniPAS" is safe to rely on, since kont_type.yaml's coalescing logic already depends on it being exactly that string. This column is unrelated to LPR_F vs LPR_A: that choice is made before you open a file, this one lives inside the file you already chose.
+What these code systems are:
+
+- []{#cs-mfr_barn_procedurer-mfr_procedure_type}**`mfr_procedure_type`, ProcedureType (MFR 2019+ satellite tables):** What role a procedure code plays on a Barn_Procedurer/Mor_Procedurer row. Reorganised at the LPR3 cutover: before it, a three-way split of surgical operation roles (partial/main-in-procedure/main-in-contact); after it, a two-way split of indication vs procedure. Code "P" survives the cutover but changes meaning, the same trap as `pattype` and `c_dodsmaade`. Reading "P" as one stable category across the whole table conflates "the main operation" (pre-LPR3, one of three specific operation roles) with "any procedure at all" (post-LPR3, the default value for most rows). This will inflate counts of "main operations" for LPR3-era rows if not checked against IndberetningsSystem first. See ProcedureType_Parent for the narrower set of types (post-LPR3: only "P"; pre-LPR3: D/P/V) that a "+" add-on can actually attach to.
+- []{#cs-mfr_barn_procedurer-icd10}**`icd10`, ICD-10 (WHO form):** Diagnosis codes in the plain WHO form, letter followed by digits, with no prefix: E119 rather than DE119. This is what the cause-of-death registers hold. The patient registers hold the D-prefixed SKS form instead, which is `icd10_sks`. Do not strip a leading D from these codes. The habit comes from LPR, where the D is really there, and applying it here removes the first character of a real code: E119 becomes 119, which matches nothing and raises no error. The danger is worst where a code genuinely begins with D. ICD-10 chapter D covers in-situ and benign neoplasms, so D46 is myelodysplastic syndrome, a whole code. Strip its "prefix" and you get 46, which looks like a code and is not one.
+- []{#cs-mfr_barn_procedurer-lprindberetningssystem}**`lprindberetningssystem`, Reporting system (LPR_A lprindberetningssystem):** Which historical reporting-system generation a lpr_a_kontakt, lpr_a_diagnose or lpr_a_procregistrering row was originally reported through. Do not confuse this with LPR_F vs LPR_A: that is a choice of DELIVERY FORMAT (which files you even read, kontakter/diagnoser/forloeb vs lpr_a_kontakt/lpr_a_diagnose), decided before you open a file. This column is a value INSIDE the LPR_A files, telling you which of several older reporting systems' migrated history a given row within LPR_A came from, since lpr_a_kontakt is a single consolidated table holding migrated history as well as current LPR3 reporting. See "LPR_A vs LPR_F" on the Understand LPR page. Confirm the exact strings with `count(lprindberetningssystem)` before relying on "LPR2" or "LPR1" in a filter: they are well-established as concepts in this guide, but nobody has confirmed the literal value on a delivery the way it was done for "LPR3". "MiniPAS" is safe to rely on, since kont_type.yaml's coalescing logic already depends on it being exactly that string. This column is unrelated to LPR_F vs LPR_A: that choice is made before you open a file, this one lives inside the file you already chose.
 
 Where these values come from:
 

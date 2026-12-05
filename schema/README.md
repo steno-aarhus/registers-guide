@@ -129,6 +129,11 @@ There is one note field, `reader_note`, and it renders onto the guide page. It i
 for a caveat a researcher needs while reading the table: which period a code set
 is valid for, or that a column is not actually a DST variable.
 
+A code system's `description` renders too, in the value-set block under each
+register and on Find a variable: it says what the classification is, and a coded
+column's note links to it. Write it for a reader, and do not point at YAML
+fields ("see the periods block") in it.
+
 There is deliberately **no** field for maintenance commentary - where a value came
 from, what the guide used to say, why something was decided. That belongs in
 `provenance`, which is structured and queryable, or in git history. Free-text
