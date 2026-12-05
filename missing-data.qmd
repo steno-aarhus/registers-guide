@@ -37,6 +37,26 @@ mechanism allows either, is a methods question - read the theory elsewhere:
   research: potential and pitfalls".
 :::
 
+::: {#missing-ses .callout-note title="Missing education or income: which approach?"}
+We recommend keeping "Missing" as its own category as the default, and
+multiple imputation as a sensitivity analysis.
+
+- **Why the category is the default:** SEPLINE, the guideline the
+  [socioeconomic recipes](socioeconomic-variables.qmd#missing) follow, keeps
+  people with missing education or income as a group, because they may be a
+  vulnerable group worth looking at in relation to the outcome. The recipes
+  already code them that way, so `education_cat` and `income_cat` have no `NA`.
+- **Why it is not enough on its own:** used as a covariate, a missing category
+  (the missing-indicator method) can bias the adjusted estimate. Greenland and
+  Finkle found that it "can exhibit severe bias even when the data are missing
+  completely at random" ([Greenland & Finkle
+  1995](https://doi.org/10.1093/oxfordjournals.aje.a117592), *Am J Epidemiol*
+  142:1255-64, abstract).
+- **The sensitivity analysis:** turn "Missing" back into `NA` and impute, as in
+  [Approach 2](#approach-2-multiple-imputation-mice) below. If the two
+  estimates differ, report both and say why.
+:::
+
 ## Inspect missingness
 
 Start by seeing *where* and *how much* is missing.
@@ -75,7 +95,7 @@ combine the results, so the uncertainty from the imputation itself is counted.
 
 ```r
 library(mice) # md.pattern(), mice(), with(), pool()
-library(dplyr) # select()
+library(dplyr) # select(), mutate(), na_if()
 
 md.pattern(df) # which variables are missing TOGETHER? (patterns), not just how much
 
@@ -86,7 +106,10 @@ md.pattern(df) # which variables are missing TOGETHER? (patterns), not just how 
 # derived columns (followup_years next to censor_date) would only add noise and
 # collinearity. For finer control, see mice's predictorMatrix argument and quickpred().
 # This is NOT your analysis - it only fills in the missing values.
-df_imp <- df %>% select(outcome, exposure, age, sex, education_cat, income_cat)
+df_imp <- df %>%
+  select(outcome, exposure, age, sex, education_cat, income_cat) %>%
+  mutate(across(c(education_cat, income_cat),
+                ~ factor(na_if(.x, "Missing")))) # "Missing" from the SES recipes back to NA, so mice imputes it
 # m = number of imputed datasets. You choose it yourself. Rule of thumb: at least as
 # many as the percentage of rows with at least one gap (if e.g. 30% of rows are
 # incomplete => set m around 30). Today 20-50 is typical; more m => more stable, but
@@ -99,7 +122,7 @@ imp <- mice(df_imp, m = 20, seed = 123) # seed = fixed number => reproducible (s
 fit <- with(imp, glm(outcome ~ exposure + age, family = binomial))
 
 # Step 3: combine the results into one -----------------------------------------
-pool(fit) %>% summary() # combine the 20 estimates into one result (Rubin's rules, see below)
+summary(pool(fit), exponentiate = TRUE, conf.int = TRUE) # combine the 20 estimates (Rubin's rules, see below), as odds ratios
 
 complete(imp, 1) # the first completed dataset, if you want to inspect it
 ```
