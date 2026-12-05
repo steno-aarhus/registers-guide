@@ -1021,7 +1021,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 Where this comes from, and why it can still be wrong
 </summary>
 <p>The tables on this page are generated from a schema built out of Statistics Denmark’s (DST’s) published documentation: the <a href="https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html">variable list</a> for each register and DST’s <a href="https://www.dst.dk/extranet/forskningvariabellister/Bestillingsliste.xlsx">order list</a>, which names every variable in every DST register with its period. The health registers - LPR (the National Patient Register), LMDB (the prescription register), the death registers, the cancer register - are documented by Sundhedsdatastyrelsen on <a href="https://www.esundhed.dk/Dokumentation">esundhed.dk</a> instead, which is also the only source that publishes data types.</p>
-<p>Each register links to its own source, and every value set says underneath where its codes come from.</p>
+<p>Each register links to its own source, and every value set says underneath where its codes come from. When this page calls a column <em>confirmed</em> or <em>verified</em>, its name was found in one of these published sources; it has not been checked against a real delivery.</p>
 <p>Those sources change. Registers are extended, columns are added and retired, and a code can change meaning without changing its name. Names here are shown after <code>rename_with(tolower)</code>, and your own delivery may spell them differently or not contain them at all: what DST documents is the register, not what your project ordered.</p>
 </details>
 <p>Key columns, the ones you use in the code, are marked in bold. Names apply after <code>rename_with(tolower)</code>. A column name that is a link has a note under its table with what its codes are and what is worth knowing before you use it. Click the name to open a card with that one column: its label, its code system and its note.</p>
@@ -7371,56 +7371,7 @@ Value sets for the coded columns (1)
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>This is the single easiest mistake to make with UDDA, and it produces wrong numbers without any error message. There are <strong>two different code systems</strong>, and they look confusingly alike:</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 25%">
-<col style="width: 43%">
-<col style="width: 30%">
-</colgroup>
-<thead>
-<tr class="header">
-<th></th>
-<th>What it identifies</th>
-<th>Example</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>Education code</strong> (<code>hfaudd</code>)</td>
-<td><em>Which</em> education, as a four-digit DISCED-15 code</td>
-<td><code>4272</code> = electrician</td>
-</tr>
-<tr class="even">
-<td><strong>Level code</strong></td>
-<td><em>How long/high</em> the education is, two digits</td>
-<td><code>30</code> = vocational, <code>70</code> = master’s</td>
-</tr>
-</tbody>
-</table>
-<p><code>hfaudd</code> is an <strong>identifier</strong>, not a scale. The first two digits are simply the start of a serial number, and there is no arithmetic relationship between the two systems. Taking <code>substr(hfaudd, 1, 2)</code> and treating it as the level is wrong, and it fails in both directions:</p>
-<ul>
-<li><code>hfaudd = 4272</code> is an <strong>electrician</strong> - vocational, level 30. Reading <code>42</code> and comparing it to 40 makes it a <em>long higher education</em>.</li>
-<li><code>hfaudd = 0141</code> is genuinely level 40, <em>short cycle higher education</em>. Reading <code>01</code> (or <code>14</code>, if the column is numeric and the leading zero is gone) matches no level at all, so a real education becomes <em>missing data</em>.</li>
-</ul>
-<p><strong>UDDA does not contain the level.</strong> DST’s education register holds only <code>HFAUDD</code>, <code>HF_KILDE</code>, <code>HF_VFRA</code>, <code>HF_VTIL</code> and <code>INSTNR</code> - there is no level column to read. The level has to come from a <strong>lookup table</strong> that maps each education code to its level. See <a href="./socioeconomic-variables.html#education">Socioeconomic variables</a> for how to do it.</p>
-</div>
-</div>
-<details>
-<summary>
-How often the <code>substr()</code> shortcut is actually wrong
-</summary>
-<p>Tested against the full DISCED-15 list, the rule gets <strong>58% of the 4,621 codes right</strong>, and 1,149 of them land in a confidently wrong category rather than in “unknown”. So it is not a rule that fails loudly on odd cases: it is right often enough to look like it works, and wrong often enough to move real numbers.</p>
-<p>It looks plausible because the level codes (10, 15, 20, 30, 40, 70, 90) have the same shape as the first two digits of an education code. That resemblance is a coincidence of how the serial numbers were assigned, not a mapping.</p>
-</details>
-<div class="callout callout-style-simple callout-note">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-body-container">
-<p><strong><code>AUDD</code> or <code>UDD</code> - pick the right lookup.</strong> DISCED-15 has one code for an education that is <strong>ongoing or interrupted</strong> (<code>UDD</code>) and one for a <strong>completed</strong> education (<code>AUDD</code>), and DST publishes format tables for both. <code>hfaudd</code> is <em>højest fuldførte AUDD</em>, the highest <strong>completed</strong> education, so an <code>audd</code> lookup is the one that fits. A <code>udd</code> table will still join - it will just match some rows, miss others, and never tell you. Naming and paths are in <a href="./formatting-tables.html#education-level">What a code means: DST’s format tables</a>.</p>
-</div>
+<p><code>hfaudd</code> identifies <em>which</em> education a person has completed (a four-digit DISCED-15 code, <code>4272</code> = electrician), not <em>how long</em> it is. UDDA has no level column, and the first two digits are not the level: <code>substr(hfaudd, 1, 2)</code> gives wrong numbers without an error. The level comes from DST’s <code>audd</code> format table: <a href="./formatting-tables.html#education-level">Education level</a> shows why and which file, and <a href="./socioeconomic-variables.html#education">Socioeconomic variables</a> has the recipe.</p>
 </div>
 </div>
 </section>
@@ -10749,8 +10700,7 @@ Value sets for the coded columns (11)
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Three eras, three different data models, not one register with minor revisions.</strong> 1973-1996 was paper form reports; not an “MFR” table, but not undocumented either - DST’s own <strong><code>ftbarn</code></strong>/<strong><code>ftforael</code></strong>/<strong><code>ftnaevn</code></strong> (“Fertilitet - børn/forælder/Nævner”) datasets cover <strong>1973-2025</strong> and explicitly incorporate MFR content (<code>ftbarn</code>’s weight/length columns are documented as matching MFR, alongside its own <code>MFR_OPLYSNING</code> column). These are demography datasets (parity, birth spacing, fertility-rate denominators), not a clinical birth-event table - see below. 1997-2018 is the wide DST table below (<code>mfr</code>), marked closed by DST with <strong>no successor named on DST’s own overview</strong>. The 2019+ register is nonetheless delivered by DST as grunddata, as <code>mfr_nyfoedte</code> plus ten satellite tables (<a href="https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-1-kvartal-2025">Nyt om grunddata, 1st quarter 2025</a>, in Danish). Nineteen of <code>mfr</code>’s own columns are flags backed by their own separate DST datasets, plus a full stillbirth detail table - see <a href="#mfr-markers">MFR marker sub-cuts</a> and <a href="#mfrdfoed"><code>MFRDFOED</code></a> below. From 2019 onwards the register was fully restructured into a main table (<code>Nyfoedte</code>) plus ten LPR3-style satellite tables per mother and child (<code>Barn_Forloeb</code>/<code>Kontakter</code>/<code>Diagnoser</code>/<code>Procedurer</code>/<code>Resultater</code> and the same five <code>Mor_*</code> tables) - see <a href="#mfr-nyfoedte"><code>mfr_nyfoedte</code></a> below.</p>
-<p>The 2019+ population also differs from the two older eras: 1973-2018 required the <strong>mother</strong> to have a Danish CPR-number, 2019+ does not (<a href="https://sundhedsdatastyrelsen.dk/Media/638650989728109987/Dokumentation_Foedselsregisteret_2019_og_frem.xlsx">Danish Health Data Authority (SDS), documentation from 2019</a>, sheet “Register”). A study spanning this boundary is comparing two different populations, not only two table shapes.</p>
+<p><strong>Three eras, three different data models.</strong> 1973-1996 has no MFR table, only DST’s fertility datasets <a href="#ftbarn"><code>ftbarn</code>/<code>ftforael</code>/<code>ftnaevn</code></a>; 1997-2018 is the <code>mfr</code> table below, with <a href="#mfr-markers">marker sub-cuts</a> and stillbirths in <a href="#mfrdfoed"><code>mfrdfoed</code></a>; 2019 onwards is <a href="#mfr-nyfoedte"><code>mfr_nyfoedte</code></a> plus ten satellite tables. The population changes in 2019 as well. What that means for an analysis is on <a href="./pregnancy-and-birth.html#tables">Pregnancy and birth variables</a>.</p>
 </div>
 </div>
 </div>
@@ -12122,14 +12072,14 @@ All other columns (13)
 </section>
 <section id="mfrhjmfo" class="level3">
 <h3 class="anchored" data-anchor-id="mfrhjmfo">MFRHJMFO - home births, 1997-2018</h3>
-<p>Supplementary clinical detail for the home-birth subset of <code>mfr</code>, joined via <code>FK_MFR</code> - <strong>not</strong> a separate population: <code>mfr</code> already includes home births, flagged via its own <code>FOEDESTED</code> and <code>MARKOER_HJEMMEFOEDSEL_BEREGNET</code> columns. This is the DST-native counterpart to a data-management convention of splitting the 1997-2018 era into “home” and “not-home” deliveries.</p>
+<p>Supplementary clinical detail for the home-birth subset of <code>mfr</code>, joined via <code>FK_MFR</code> - <strong>not</strong> a separate population: <code>mfr</code> already includes home births, flagged via its own <code>FOEDESTED</code> and <code>MARKOER_HJEMMEFOEDSEL_BEREGNET</code> columns.</p>
 <div class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>DST’s page gives no Danish label at all for any column here</strong>, not even the partial labelling <code>ftbarn</code>/<code>ftforael</code>/<code>ftnaevn</code> have - the thinnest documentation of any register in this schema. Every reader_note on this register’s columns is an informed guess from the variable name alone (Danish administrative/clinical vocabulary), not a sourced fact.</p>
+<p><strong>DST’s page gives no Danish label at all for any column here</strong>, not even the partial labelling <code>ftbarn</code>/<code>ftforael</code>/<code>ftnaevn</code> have - the thinnest documentation of any register on this page. The notes on its columns below are guesses from the Danish variable names alone, not sourced facts.</p>
 </div>
 </div>
 </div>
@@ -12419,7 +12369,8 @@ All other columns (31)
 </section>
 <section id="mfr-nyfoedte" class="level3">
 <h3 class="anchored" data-anchor-id="mfr-nyfoedte">Nyfoedte - Medical Birth Register, 2019 onwards</h3>
-<p>The current MFR. One row per newborn, live-born or stillborn, in one table (for 1997-2018 DST delivers two datasets, see <a href="#mfrdfoed"><code>MFRDFOED</code></a>). Join <code>Barn_*</code> satellite tables via <code>DW_EK_Nyfoedt</code>, <code>Mor_*</code> satellite tables via <code>DW_EK_Foedsel</code> (see the ten satellite tables below). <code>Nyfoedte</code> itself already carries a curated subset of medical facts (diagnosis, weight, Apgar score, smoking status) that Sundhedsdatastyrelsen resolves from the underlying LPR3 contacts.</p>
+<p>The current MFR, delivered by DST as grunddata (<a href="https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-1-kvartal-2025">Nyt om grunddata, 1st quarter 2025</a>, in Danish). One row per newborn, live-born or stillborn, in one table (for 1997-2018 DST delivers two datasets, see <a href="#mfrdfoed"><code>MFRDFOED</code></a>). Join <code>Barn_*</code> satellite tables via <code>DW_EK_Nyfoedt</code>, <code>Mor_*</code> satellite tables via <code>DW_EK_Foedsel</code> (see the ten satellite tables below). <code>Nyfoedte</code> itself already carries a curated subset of medical facts (diagnosis, weight, Apgar score, smoking status) that Sundhedsdatastyrelsen resolves from the underlying LPR3 contacts.</p>
+<p>Unlike the rest of this page, the 2019 tables are shown with the mixed-case names Sundhedsdatastyrelsen uses. After <code>rename_with(tolower)</code> they are lower case: <code>Vaegt_Barn</code> becomes <code>vaegt_barn</code>.</p>
 <div class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -15798,7 +15749,7 @@ Value sets for the coded columns (1)
 </section>
 <section id="mfr-markers" class="level3">
 <h3 class="anchored" data-anchor-id="mfr-markers">MFR marker sub-cuts - the detail behind the flags</h3>
-<p>Nineteen of <code>mfr</code>’s own <code>MARKOER_*</code> columns above are flags only - the actual SKS-coded finding behind each one is published as its own separate DST dataset, joined back to <code>mfr</code> via <code>FK_MFR</code>. Confirmed against DST’s full 531-register order list (Bestillingsliste.xlsx) on 2026-09-12, the same “home births” relationship <code>MFRHJMFO</code> already has to <code>mfr</code> (see above).</p>
+<p>Nineteen of <code>mfr</code>’s own <code>MARKOER_*</code> columns above are flags only - the actual SKS-coded finding behind each one is published as its own separate DST dataset, joined back to <code>mfr</code> via <code>FK_MFR</code>, the same way <code>MFRHJMFO</code> is (see above). The list is from DST’s order list (Bestillingsliste.xlsx), read on 12 September 2026.</p>
 <div class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -15957,7 +15908,7 @@ All 19 marker sub-cuts
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>DST gives no label or value definition for any column here</strong>, the same thinness as <code>MFRHJMFO</code>. Do not confuse this with <code>LPRMFRDF</code> (“Dødfødte ud fra LPR”), a separate DST register deriving stillbirth data from LPR rather than MFR - not modelled in this schema.</p>
+<p><strong>DST gives no label or value definition for any column here</strong>, the same thinness as <code>MFRHJMFO</code>. Do not confuse this with <code>LPRMFRDF</code> (“Dødfødte ud fra LPR”), a separate DST register deriving stillbirth data from LPR rather than MFR, and not covered on this page.</p>
 </div>
 </div>
 </div>
@@ -17374,30 +17325,13 @@ Value sets for the coded columns (1)
 </section>
 <section id="lab-forsker" class="level3">
 <h3 class="anchored" data-anchor-id="lab-forsker">Laboratory results - Laboratoriedatabasens Forskertabel</h3>
-<p>Laboratory and blood test results: HbA1c, lipids, creatinine. A <strong>very large register</strong>, so filter <strong>before</strong> you <code>collect()</code> into R.</p>
-<div class="callout callout-style-simple callout-important">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-body-container">
-<p><strong>It is not a DST register.</strong> This is Laboratoriedatabasens Forskertabel (LAB_F), held by Sundhedsdatastyrelsen and reached through Forskerservice. It is not in DST’s register list. The exact table name can still differ by project: <code>lab_forsker</code> and <code>laboratorieproevesvar</code> are narrower cuts of the same delivery as <code>lab_dm_forsker</code> (fewer columns, some renamed - see the reader notes on the columns below for the exact differences), not separate registers. In the clinical epidemiology literature it is usually called RLRR, Register of Laboratory Results for Research (see e.g.&nbsp;<a href="https://doi.org/10.2147/CLEP.S245060">Arendt et al. 2020</a>, Clinical Epidemiology 12:469-475). The columns are named in English: <code>patient_cpr</code>, <code>analysiscode</code>, <code>samplingdate</code>, <code>value</code>, <code>unit</code>. NPU (Nomenclature for Properties and Units, the code system for laboratory analyses) is the <em>coding system</em> used in <code>analysiscode</code>, not a column name.</p>
-</div>
-</div>
-</div>
-<div class="callout callout-style-simple callout-warning">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-body-container">
-<p><strong>Sundhedsdatastyrelsen updated the laboratory delivery on 3 October 2025</strong> (<a href="https://sundhedsdatastyrelsen.dk/data-og-registre/forskerservice/om-forskerservice/nyheder-fra-forskerservice/2025/data_laboratoriedatabasen_031025">announcement →</a>): “Det nye LAB erstatter den tidligere version af LAB.” The announcement names four tables - <code>laboratorieproevesvar</code>, <code>Dimlaboratoriekoder</code>, <code>DimNPU</code> and <code>Proevesvar_optaelling</code> - but never mentions <code>lab_dm_forsker</code> by name, and does not say what happens to projects already using it. The official data dictionary this page and the schema are built from (<a href="https://sundhedsdatastyrelsen.dk/Media/638651043236441510/Dokumentation%20af%20Labdatabasens%20Forskertabel.pdf">PDF</a>) is Version 4, dated 1 December 2023 - nearly two years <em>before</em> this announcement - and documents <code>lab_dm_forsker</code> only. So <code>lab_dm_forsker</code> is not a new “common data model” superseding the older tables; if anything the evidence points the other way, with <code>laboratorieproevesvar</code> being the one that just got new companion tables. Whether <code>lab_dm_forsker</code> is being retired, and what <code>laboratorieproevesvar</code>’s real columns are after the October 2025 change, is not resolved here - check the order sheet (“bestillingsark”) on Sundhedsdatastyrelsen’s site, or your own delivery, before relying on either name. If you know more about this, please use the feedback box on this page.</p>
-</div>
-</div>
-</div>
-<p><strong><code>value</code> is text, not a number.</strong> Alongside numeric results it holds a fixed set of words - <code>POSITIV</code>, <code>NEGATIV</code>, <code>IKKE PÅVIST</code>, <code>INGEN VÆKST</code> and the blood type codes. <code>as.numeric()</code> turns every one of them into <code>NA</code> without warning, which drops exactly the samples where something was found.</p>
-<p><strong>Coverage starts in 2008, not the 1990s</strong>, and complete coverage arrives per laboratory between 2010 and 2016. Only NPU- and DNK-coded results reach the table, about 95 per cent; results with a laboratory’s own local code are absent, as are patients who declined consent (Sundhedsdatastyrelsen’s <a href="https://cdn1.gopublic.dk/sundhedsdatastyrelsen/Media/638651043236441510/Dokumentation%20af%20Labdatabasens%20Forskertabel.pdf">documentation of the research table</a>). See also <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/laboratoriedatabasen">Laboratoriedatabasen →</a>.</p>
-<p><strong>Need data from before 2008?</strong> <a href="https://doi.org/10.2147/CLEP.S245060">Arendt et al. 2020</a> describes a separate regional database, LABKA (held by Aarhus University Hospital’s Department of Clinical Epidemiology, not DST or Forskerservice), with coverage back to 1997 in two regions. It is not documented on this page: neither Arendt et al.&nbsp;2020 nor <a href="https://doi.org/10.2147/CLEP.S17901">Grann et al.&nbsp;2011</a>, the original LABKA paper, gives literal column names, only prose descriptions of what the database holds, so there is nothing here to check a real delivery against. If you have LABKA access, contact the Department of Clinical Epidemiology directly for the actual variable list.</p>
+<p>Laboratory and blood test results: HbA1c, lipids, creatinine. A <strong>very large register</strong>, so filter <strong>before</strong> you <code>collect()</code> into R. Four things to know, each explained on <a href="./laboratory-results.html">Laboratory results</a>:</p>
+<ul>
+<li>It is not a DST register but Laboratoriedatabasens Forskertabel (LAB_F, Sundhedsdatastyrelsen’s research table, reached through Forskerservice), and the table name differs by project (<a href="./laboratory-results.html#one-delivery-several-names">why</a>). The October 2025 delivery may change the names again (<a href="./laboratory-results.html#the-october-2025-delivery-is-unresolved">details</a>).</li>
+<li><code>value</code> is text, not a number: <code>as.numeric()</code> silently turns words such as <code>POSITIV</code> into <code>NA</code> (<a href="./laboratory-results.html#value-is-text">how to convert</a>).</li>
+<li>Coverage starts in 2008 and is complete per laboratory only between 2010 and 2016 (<a href="./laboratory-results.html#coverage">coverage</a>).</li>
+<li>Only NPU-coded results (Nomenclature for Properties and Units, the code system in <code>analysiscode</code>) and DNK-coded results reach the table (<a href="./laboratory-results.html#what-reaches-the-table">which results</a>).</li>
+</ul>
 <!-- Generated from schema/registers/lab_dm_forsker.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 <p><strong>Source:</strong> <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/laboratoriedatabasen">LAB_DM_FORSKER in Sundhedsdatastyrelsen’s documentation</a></p>
 <p><strong>More in this guide:</strong> <a href="./laboratory-results.html#the-pattern">Laboratory results: extract results for your cohort</a>.</p>
@@ -19300,7 +19234,7 @@ Value sets for the coded columns (2)
 </tr>
 </tbody>
 </table>
-<p><strong>Reporting:</strong> report observational studies following <a href="https://www.strobe-statement.org/checklists/">STROBE (Strengthening the Reporting of Observational Studies in Epidemiology)</a>. For register-based / routinely-collected-data studies, <strong>RECORD</strong> (Reporting of studies Conducted using Observational Routinely-collected health Data) extends STROBE, and <strong>RECORD-PE</strong> covers pharmacoepidemiology specifically - see <a href="https://www.equator-network.org/reporting-guidelines/record-pe/">RECORD-PE (EQUATOR Network)</a>.</p>
+<p><strong>Reporting:</strong> which reporting guideline to follow (STROBE, RECORD, RECORD-PE) is on <a href="./plan-your-study.html#write-an-analysis-plan">Plan your study</a>.</p>
 
 
 </section>
