@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-04">
+<meta name="dcterms.date" content="2026-12-05">
 <meta name="description" content="The extraction pattern for Danish registers in R: open a register lazily with fastreg or arrow, filter and select, then collect() or compute() in DuckDB.">
 
 <title>Extracting register data step by step in R – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-68d4f50df04899026fb2d5a93bcdfc6c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -643,7 +643,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 4, 2026</p>
+      <p class="date">December 5, 2026</p>
     </div>
   </div>
   
@@ -817,6 +817,22 @@ What <code>!!</code> means, and when you need it
 </div>
 <p>The other place this comes up is subsetting a register to your cohort’s <code>pnr</code>. There you use <code>semi_join()</code>, which takes an ordinary local table and avoids <code>!!</code> entirely. See <a href="./extract-from-lpr.html">Extract from LPR (the National Patient Register)</a>.</p>
 </details>
+<div id="in-text-column" class="callout callout-style-simple callout-warning">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong><code>%in%</code> directly on a text column stops on the CRAN version of fastreg.</strong> On a register opened with <code>read_register()</code> from fastreg 0.14.1, <code>filter(c_diagtype %in% c("A", "B"))</code> stops at <code>collect()</code> with the error “Arrow table filter pushdown … not supported yet”. Three forms work there:</p>
+<ul>
+<li><code>%in%</code> on a number column: <code>filter(year %in% !!my_years)</code>.</li>
+<li><code>%in%</code> on the result of a function: <code>filter(substr(c_diag, 1, 4) %in% !!my_codes)</code>, as in the fold-out above.</li>
+<li><code>semi_join(tibble(c_diagtype = c("A", "B")), by = "c_diagtype", copy = TRUE)</code>, which is what the guide’s examples use for a text column.</li>
+</ul>
+<p>After <code>collect()</code>, <code>%in%</code> works on every column.</p>
+</div>
+</div>
+</div>
 </section>
 </section>
 <section id="check-do-you-have-data-or-just-a-connection" class="level2">
@@ -954,7 +970,7 @@ Parquet, Arrow and DuckDB: what each one is and when each is used
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> <span class="fu">open_dataset</span>(<span class="st">"path/to/bef/"</span>) <span class="sc">%&gt;%</span> <span class="fu">to_duckdb</span>()   <span class="co"># now queried by DuckDB</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>read_register()</code> hands you a DuckDB-backed table already, so this step is built in and you do not call <code>to_duckdb()</code> yourself.</p>
 <p>If you hit an error about an <em>“unsupported function”</em> in Arrow, that is the coverage gap: switch to DuckDB with <code>to_duckdb()</code>, or <code>collect()</code> into R first and do the operation there.</p>
-<p>The handover has one gap of its own. On a table that went through <code>to_duckdb()</code> (which includes <code>read_register()</code> from fastreg 0.14.1, the version on CRAN), a filter that checks a text column against a list, <code>filter(c_diagtype %in% c("A", "B"))</code>, stops with the error “filter pushdown … not supported yet”. Arrow alone, and DuckDB reading the parquet itself, do not have this problem. Keep the rows with <code>semi_join(tibble(c_diagtype = c("A", "B")), by = "c_diagtype", copy = TRUE)</code> instead, as the guide’s examples do.</p>
+<p>The handover has one gap of its own: <code>%in%</code> directly on a text column stops with an error. See <a href="#in-text-column">the warning under Filter rows</a>.</p>
 </details>
 </section>
 <section id="next-steps" class="level2">
@@ -1646,6 +1662,124 @@ Parquet, Arrow and DuckDB: what each one is and when each is used
   } else {
     keyboardAccess();
   }
+})();
+</script>
+<!-- Column card on Registers and variables: a click on a column name opens a
+     card with what the guide says about that one column, so the reader does
+     not have to pick its note out of a list of a dozen.
+
+     Nothing new is fetched. The card is put together from what is already on
+     the page: the column's row in its table, its note, and the explanation of
+     its code system. Without JavaScript the link works as before and jumps to
+     the note. -->
+<dialog id="col-card" aria-labelledby="col-card-title">
+  <form method="dialog"><button class="col-card-close">Close</button></form>
+  <h2 id="col-card-title"></h2>
+  <div id="col-card-body"></div>
+</dialog>
+
+<script>
+(function () {
+  var card = document.getElementById("col-card");
+  if (!card || !card.showModal) return;
+  var title = document.getElementById("col-card-title");
+  var body = document.getElementById("col-card-body");
+
+  // A copy of a note, without its anchors (an id may only be on the page once).
+  function copyOf(li) {
+    var div = document.createElement("div");
+    div.innerHTML = li.innerHTML;
+    div.querySelectorAll("[id]").forEach(function (el) { el.removeAttribute("id"); });
+    return div;
+  }
+
+  function show(id) {
+    var note = document.getElementById(id).closest("li");
+    var section = note.closest("section");
+    var heading = section ? section.querySelector("h2, h3, h4") : null;
+    var name = note.querySelector("code").textContent;
+    title.innerHTML = "";
+    title.appendChild(document.createElement("code")).textContent = name;
+    if (heading) title.appendChild(document.createTextNode(" in " + heading.textContent.trim()));
+    body.innerHTML = "";
+
+    // 1. The column's row in the table: label first, then type, role and years.
+    var link = section && section.querySelector('td a[href$="#' + id + '"]');
+    if (link) {
+      var cells = Array.prototype.slice.call(link.closest("tr").cells, 1);
+      var heads = Array.prototype.slice.call(link.closest("table").tHead.rows[0].cells, 1);
+      var label = "", facts = [];
+      cells.forEach(function (td, i) {
+        var text = td.textContent.trim();
+        if (!text) return;
+        if (heads[i].textContent.trim() === "Label") label = text;
+        else facts.push(text);
+      });
+      if (label) body.appendChild(document.createElement("p")).textContent = label;
+      if (facts.length) {
+        var p = body.appendChild(document.createElement("p"));
+        p.className = "col-card-facts";
+        p.textContent = facts.join(" · ");
+      }
+    }
+
+    // 2. What the codes are, before any caveat about them.
+    var text = copyOf(note);
+    // Quarto writes the links on a page out in full, so the address of the
+    // code system is read from the part after the #.
+    var codes = note.querySelector('a[href*="#cs-"]');
+    var system = codes && document.getElementById(codes.hash.slice(1));
+    if (system) {
+      var explained = system.closest("li");
+      body.appendChild(copyOf(explained)).className = "col-card-codes";
+      // The values themselves, from the value-set table the explanation sits under.
+      var csName = explained.querySelector("code").textContent;
+      var fold = explained.closest("details");
+      var rows = fold ? fold.querySelectorAll("table tbody tr") : [];
+      Array.prototype.forEach.call(rows, function (tr) {
+        if (tr.cells[0].textContent.trim() !== csName) return;
+        var values = body.appendChild(document.createElement("p"));
+        values.className = "col-card-values";
+        values.innerHTML = "<strong>Values:</strong> " + tr.cells[1].innerHTML;
+      });
+    }
+
+    // 3. The note itself. Its lead-in (the name, and the pointer to the code
+    // system) is already on the card, so only what is left is shown.
+    var lead = text.querySelector("strong");
+    if (lead) lead.remove();
+    var pointer = text.querySelector(".col-codes");
+    if (pointer) pointer.remove();
+    if (text.textContent.trim()) {
+      text.className = "col-card-note";
+      body.appendChild(text);
+    }
+
+    // 4. The way to the note in its place on the page.
+    var go = body.appendChild(document.createElement("p")).appendChild(document.createElement("a"));
+    go.href = "#" + id;
+    go.textContent = "Show " + name + " in its register's table";
+
+    card.showModal();
+  }
+
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a) return;
+    var hash = a.hash ? decodeURIComponent(a.hash.slice(1)) : "";
+    // A link inside the card to somewhere on this page: close the card and let
+    // the link jump there.
+    if (card.contains(a)) { if (hash && document.getElementById(hash)) card.close(); return; }
+    // Only links to a column note that is on this page. Ctrl, Cmd or Shift
+    // with the click still open the link the ordinary way.
+    if (hash.indexOf("var-") !== 0 || !document.getElementById(hash)) return;
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    show(hash);
+  });
+
+  // A click outside the card (on the dimmed page) closes it, as Esc does.
+  card.addEventListener("click", function (e) { if (e.target === card) card.close(); });
 })();
 </script>
 

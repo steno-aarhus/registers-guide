@@ -49,7 +49,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-68d4f50df04899026fb2d5a93bcdfc6c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -608,8 +608,8 @@ ul.task-list li input[type="checkbox"] {
      the reader came for. The results are in a second block further down. -->
 <div id="varfind" role="search">
   <label for="vf-q" class="vf-label">Search for a column</label>
-  <p id="vf-hint" class="vf-hint">By column name or by what it means. To see one register, pick it
-    in the Register list below.</p>
+  <p id="vf-hint" class="vf-hint">By column name or by what it means. A few words or a question
+    work too, in Danish or English. To see one register, pick it in the Register list below.</p>
   <div class="vf-box">
     <i class="bi bi-search" aria-hidden="true"></i>
     <input id="vf-q" type="search" autocomplete="off" spellcheck="false" aria-describedby="vf-hint">
@@ -624,6 +624,7 @@ ul.task-list li input[type="checkbox"] {
     <button type="button" data-query="diagnosis">diagnosis</button>
     <button type="button" data-query="atc">atc</button>
     <button type="button" data-query="ugift">ugift</button>
+    <button type="button" data-query="medicin forbrug">medicin forbrug</button>
   </div>
   <div class="vf-filters">
     <label><strong>Register:</strong>
@@ -675,6 +676,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <div id="vf-start">
 <p>Nothing is listed until you search. Type a word in the box above, or pick a register in the <strong>Register</strong> list to see every column in it. The list has every register documented in this guide, including the detail tables that have no row in the overview on <a href="./register-reference.html#overview">Registers and variables</a>.</p>
+<p>If you type several words, a word that no column has is left out, and the line above the results says which. When the words point to a register, as <code>medicin forbrug</code> points to LMDB (the prescription register), that register is shown above the columns.</p>
 <p>Registers and variables goes the other way, from a register to its columns. Both pages are generated from the same schema, so they show the same information.</p>
 </div>
 <p id="vf-count" class="vf-count"></p>
@@ -725,6 +727,12 @@ ul.task-list li input[type="checkbox"] {
 .vf-warn { border-color: #b8860b; }
 .vf-note { margin: .3rem 0 0; font-size: .85rem; opacity: .9; }
 .vf-empty { padding: 1.5rem 0; opacity: .8; }
+.vf-lead { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+           opacity: .75; margin: 1.25rem 0 .25rem; }
+.vf-show { border: 1px solid var(--bs-border-color, #6c757d); background: transparent;
+           color: inherit; border-radius: 999px; padding: .2rem .8rem; font-size: .85rem;
+           cursor: pointer; }
+.vf-show:hover { background: rgba(127, 127, 127, .15); }
 #vf-cross { margin: 1rem 0 0; }
 .vf-cs { margin: .45rem 0 0; font-size: .85rem; }
 .vf-cs > summary { cursor: pointer; opacity: .85; }
@@ -748,18 +756,22 @@ ul.task-list li input[type="checkbox"] {
 
 <script>
 (function () {
-  var DATA = [], CS = {}, REG = {}, EXPAND = {}, byName = {};
+  var DATA = [], CS = {}, REG = {}, EXPAND = {}, byName = {}, regSize = {};
 
   // Same stop words and synonym expansion as Search by meaning, so the two
   // pages answer the same query the same way. Without it "indkomst" finds
   // nothing here while "income" does, purely because of which labels happened
   // to be in English.
-  var STOP = ("a an and are as at be but by can do does for from has have how i " +
-    "if in is it its me my of on or that the their then there they this to was " +
-    "what when where which who why will with you your " +
-    "af alle at bruge da de den der det dette du eller en er et for fra gør har " +
-    "hvad hvor hvordan hvorfor hvilke hvilken i ikke jeg kan man med mig min mine " +
-    "og om på selv skal som til ved vi").split(" ");
+  // "brug" and "forbrug" (use) are on the list because they say nothing about
+  // the subject: "medicin forbrug" is a question about medicine.
+  var STOP = ("a about am an and are as at be been but by can did do does " +
+    "find for from get has have how i if in into is it its me my need not of on " +
+    "or people person should someone that the their then there they this to " +
+    "use want was were what when where which who why will with would you your " +
+    "af alle at blev bliver brug bruge da de den der det dette du eller en er et " +
+    "finde finder for forbrug fra få gør har hvad hvem hvis hvor hvordan hvorfor " +
+    "hvornår hvilke hvilken i ikke jeg kan man med mig min mine og om på selv " +
+    "skal som til ved vi").split(" ");
   var q = document.getElementById("vf-q"), reg = document.getElementById("vf-reg"),
       role = document.getElementById("vf-role"), onlyKey = document.getElementById("vf-key"),
       onlyInf = document.getElementById("vf-inf"), onlyPart = document.getElementById("vf-part"),
@@ -801,15 +813,15 @@ ul.task-list li input[type="checkbox"] {
     return all;
   }
 
-  function matches(v, terms, expanded) {
-    if (!terms.length) return true;
+  // How many of the typed words a column has, each by itself or through a
+  // synonym.
+  function covered(v, terms, expanded) {
     var hay = haystack(v);
-    // every typed word must be found, by itself or through a synonym
-    return terms.every(function (t) {
+    return terms.filter(function (t) {
       if (hay.indexOf(t) !== -1) return true;
       var grp = expanded[t];
       return grp && grp.some(function (x) { return hay.indexOf(x) !== -1; });
-    });
+    }).length;
   }
 
   // Same "term or a synonym of it" test as matches(), but against one field
@@ -1049,8 +1061,16 @@ ul.task-list li input[type="checkbox"] {
     if (!terms.length) terms = words;
     var expanded = {};
     terms.forEach(function (t) { expanded[t] = expand([t]); });
-    var hits = DATA.filter(function (v) {
-      if (!matches(v, terms, expanded)) return false;
+    // A reader may type a phrase or a question, not only a column name. A
+    // word that no column has ("hvornår døde patienten" has two) is left out,
+    // so it cannot empty the whole result. The count line says which words.
+    var dropped = terms.filter(function (t) {
+      return !DATA.some(function (v) { return covered(v, [t], expanded); });
+    });
+    if (dropped.length < terms.length) {
+      terms = terms.filter(function (t) { return dropped.indexOf(t) === -1; });
+    }
+    var pool = DATA.filter(function (v) {
       if (reg.value && v.register !== reg.value) return false;
       if (role.value && v.role !== role.value) return false;
       if (onlyKey.checked && !v.key) return false;
@@ -1058,6 +1078,14 @@ ul.task-list li input[type="checkbox"] {
       if (onlyPart.checked && !v.coverage) return false;
       return true;
     });
+    // A column must have every word that is left. If no column has them all,
+    // show the columns that have the most of them instead of nothing.
+    var most = 0;
+    pool.forEach(function (v) {
+      v._n = covered(v, terms, expanded);
+      if (v._n > most) most = v._n;
+    });
+    var hits = pool.filter(function (v) { return v._n === most && (most || !terms.length); });
 
     // Group by column name: the same name in several registers is the finding
     // ONLY when it actually means different things there - see divergent()
@@ -1114,6 +1142,18 @@ ul.task-list li input[type="checkbox"] {
       });
       if (reached) EXPAND[s].forEach(function (x) { named[x] = true; });
     });
+    // Registers the typed words point to: a register typed by its own name
+    // ("lmdb"), or one the synonym list names for a typed word ("medicin" is
+    // in a group with lmdb). A phrase like "medicin forbrug" is a question
+    // about a register more than about one column, so these are shown above
+    // the columns. Not when a register is already picked in the list.
+    var pointed = reg.value ? [] : Object.keys(REG).filter(function (id) {
+      return named[id] || terms.indexOf(id) !== -1;
+    });
+    // Registers that are still delivered before closed ones, as for columns.
+    pointed.sort(function (a, b) {
+      return (REG[a].deprecated ? 1 : 0) - (REG[b].deprecated ? 1 : 0);
+    });
     function rel(name) {
       var n = name.toLowerCase();
       if (n === typed || terms.indexOf(n) !== -1) return 0;              // exact
@@ -1151,7 +1191,12 @@ ul.task-list li input[type="checkbox"] {
 
     count.textContent = hits.length + " column" + (hits.length === 1 ? "" : "s") +
       " in " + order.length + " name" + (order.length === 1 ? "" : "s") +
-      " (of " + DATA.length + " columns in " + Object.keys(byName).length + " registers)";
+      " (of " + DATA.length + " columns in " + Object.keys(byName).length + " registers)." +
+      (dropped.length && hits.length
+        ? " Left out, because no column has it: " + dropped.join(", ") + "." : "") +
+      (hits.length && most < terms.length
+        ? " No column has all the words, so these have " + most + " of the " +
+          terms.length + "." : "");
 
     if (!hits.length) {
       out.innerHTML = '<p class="vf-empty">Nothing matches. Try a shorter word, or the Danish label: ' +
@@ -1197,7 +1242,25 @@ ul.task-list li input[type="checkbox"] {
       return anchor || key || g[0];
     }
 
-    out.innerHTML = order.slice(0, 300).map(function (name) {
+    // One register the words point to: what it holds, how to join it, and a
+    // button that lists its columns (see the click handler at the bottom).
+    function regCard(id) {
+      var r = REG[id];
+      return '<div class="vf-group">' +
+        (r.guide_section
+          ? '<a class="vf-name" href="' + esc(toHtml(r.guide_section)) + '">' + esc(id) + "</a>"
+          : '<span class="vf-name">' + esc(id) + "</span>") +
+        '<span class="vf-multi">register' + (r.name ? ": " + esc(r.name) : "") + "</span>" +
+        regLine(id) + regDesc(id) +
+        '<p class="vf-note"><button type="button" class="vf-show" data-register="' + esc(id) +
+        '">Show the ' + regSize[id] + " columns in " + esc(id) + "</button></p></div>";
+    }
+    var cards = pointed.length
+      ? '<p class="vf-lead">Registers to look in</p>' + pointed.map(regCard).join("") +
+        '<p class="vf-lead">Columns</p>'
+      : "";
+
+    out.innerHTML = cards + order.slice(0, 300).map(function (name) {
       var g = groups[name];
       if (g.length <= 1) {
         return '<div class="vf-group"><span class="vf-name">' + esc(name) + "</span>" +
@@ -1246,7 +1309,10 @@ ul.task-list li input[type="checkbox"] {
         }).join(" ").toLowerCase() + " " + (CS[id].name || "").toLowerCase() +
           " " + (CS[id].note || "").toLowerCase();
       });
-      DATA.forEach(function (v) { byName[v.register] = v.register_name || v.register; });
+      DATA.forEach(function (v) {
+        byName[v.register] = v.register_name || v.register;
+        regSize[v.register] = (regSize[v.register] || 0) + 1;
+      });
       Object.keys(byName).sort().forEach(function (k) {
         reg.insertAdjacentHTML("beforeend",
           '<option value="' + esc(k) + '">' + esc(k) + "</option>");
@@ -1268,6 +1334,13 @@ ul.task-list li input[type="checkbox"] {
         var word = ev.target.getAttribute("data-query");
         if (!word) return;
         q.value = word; render(); q.focus();
+      });
+      // The button on a register card does what the start text describes by
+      // hand: empty the search box and pick the register in the list.
+      out.addEventListener("click", function (ev) {
+        var id = ev.target && ev.target.getAttribute && ev.target.getAttribute("data-register");
+        if (!id) return;
+        q.value = ""; reg.value = id; render();
       });
       // A link can open the page with a search already filled in, so other
       // pages can point at one column: find-a-variable.html?column=koen&register=bef
@@ -1970,6 +2043,124 @@ ul.task-list li input[type="checkbox"] {
   } else {
     keyboardAccess();
   }
+})();
+</script>
+<!-- Column card on Registers and variables: a click on a column name opens a
+     card with what the guide says about that one column, so the reader does
+     not have to pick its note out of a list of a dozen.
+
+     Nothing new is fetched. The card is put together from what is already on
+     the page: the column's row in its table, its note, and the explanation of
+     its code system. Without JavaScript the link works as before and jumps to
+     the note. -->
+<dialog id="col-card" aria-labelledby="col-card-title">
+  <form method="dialog"><button class="col-card-close">Close</button></form>
+  <h2 id="col-card-title"></h2>
+  <div id="col-card-body"></div>
+</dialog>
+
+<script>
+(function () {
+  var card = document.getElementById("col-card");
+  if (!card || !card.showModal) return;
+  var title = document.getElementById("col-card-title");
+  var body = document.getElementById("col-card-body");
+
+  // A copy of a note, without its anchors (an id may only be on the page once).
+  function copyOf(li) {
+    var div = document.createElement("div");
+    div.innerHTML = li.innerHTML;
+    div.querySelectorAll("[id]").forEach(function (el) { el.removeAttribute("id"); });
+    return div;
+  }
+
+  function show(id) {
+    var note = document.getElementById(id).closest("li");
+    var section = note.closest("section");
+    var heading = section ? section.querySelector("h2, h3, h4") : null;
+    var name = note.querySelector("code").textContent;
+    title.innerHTML = "";
+    title.appendChild(document.createElement("code")).textContent = name;
+    if (heading) title.appendChild(document.createTextNode(" in " + heading.textContent.trim()));
+    body.innerHTML = "";
+
+    // 1. The column's row in the table: label first, then type, role and years.
+    var link = section && section.querySelector('td a[href$="#' + id + '"]');
+    if (link) {
+      var cells = Array.prototype.slice.call(link.closest("tr").cells, 1);
+      var heads = Array.prototype.slice.call(link.closest("table").tHead.rows[0].cells, 1);
+      var label = "", facts = [];
+      cells.forEach(function (td, i) {
+        var text = td.textContent.trim();
+        if (!text) return;
+        if (heads[i].textContent.trim() === "Label") label = text;
+        else facts.push(text);
+      });
+      if (label) body.appendChild(document.createElement("p")).textContent = label;
+      if (facts.length) {
+        var p = body.appendChild(document.createElement("p"));
+        p.className = "col-card-facts";
+        p.textContent = facts.join(" · ");
+      }
+    }
+
+    // 2. What the codes are, before any caveat about them.
+    var text = copyOf(note);
+    // Quarto writes the links on a page out in full, so the address of the
+    // code system is read from the part after the #.
+    var codes = note.querySelector('a[href*="#cs-"]');
+    var system = codes && document.getElementById(codes.hash.slice(1));
+    if (system) {
+      var explained = system.closest("li");
+      body.appendChild(copyOf(explained)).className = "col-card-codes";
+      // The values themselves, from the value-set table the explanation sits under.
+      var csName = explained.querySelector("code").textContent;
+      var fold = explained.closest("details");
+      var rows = fold ? fold.querySelectorAll("table tbody tr") : [];
+      Array.prototype.forEach.call(rows, function (tr) {
+        if (tr.cells[0].textContent.trim() !== csName) return;
+        var values = body.appendChild(document.createElement("p"));
+        values.className = "col-card-values";
+        values.innerHTML = "<strong>Values:</strong> " + tr.cells[1].innerHTML;
+      });
+    }
+
+    // 3. The note itself. Its lead-in (the name, and the pointer to the code
+    // system) is already on the card, so only what is left is shown.
+    var lead = text.querySelector("strong");
+    if (lead) lead.remove();
+    var pointer = text.querySelector(".col-codes");
+    if (pointer) pointer.remove();
+    if (text.textContent.trim()) {
+      text.className = "col-card-note";
+      body.appendChild(text);
+    }
+
+    // 4. The way to the note in its place on the page.
+    var go = body.appendChild(document.createElement("p")).appendChild(document.createElement("a"));
+    go.href = "#" + id;
+    go.textContent = "Show " + name + " in its register's table";
+
+    card.showModal();
+  }
+
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a) return;
+    var hash = a.hash ? decodeURIComponent(a.hash.slice(1)) : "";
+    // A link inside the card to somewhere on this page: close the card and let
+    // the link jump there.
+    if (card.contains(a)) { if (hash && document.getElementById(hash)) card.close(); return; }
+    // Only links to a column note that is on this page. Ctrl, Cmd or Shift
+    // with the click still open the link the ordinary way.
+    if (hash.indexOf("var-") !== 0 || !document.getElementById(hash)) return;
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    show(hash);
+  });
+
+  // A click outside the card (on the dimmed page) closes it, as Esc does.
+  card.addEventListener("click", function (e) { if (e.target === card) card.close(); });
 })();
 </script>
 

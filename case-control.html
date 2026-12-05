@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-04">
+<meta name="dcterms.date" content="2026-12-05">
 <meta name="description" content="Sample controls for a nested case-control study in Danish registers with incidence-density sampling, using heaven::incidenceMatch() or Epi::ccwc() in R.">
 
 <title>Nested case-control in Danish registers – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-68d4f50df04899026fb2d5a93bcdfc6c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -610,6 +610,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#step-1---build-the-dataset-for-matching" id="toc-step-1---build-the-dataset-for-matching" class="nav-link" data-scroll-target="#step-1---build-the-dataset-for-matching">Step 1 - Build the dataset for matching</a></li>
   <li><a href="#step-2---sample-controls" id="toc-step-2---sample-controls" class="nav-link" data-scroll-target="#step-2---sample-controls">Step 2 - Sample controls</a></li>
   <li><a href="#analysis-conditional-logistic-regression" id="toc-analysis-conditional-logistic-regression" class="nav-link" data-scroll-target="#analysis-conditional-logistic-regression">Analysis: conditional logistic regression</a></li>
+  <li><a href="#save-cohort" id="toc-save-cohort" class="nav-link" data-scroll-target="#save-cohort">Step 3 - One table with fixed names, saved</a></li>
   <li><a href="#what-now" id="toc-what-now" class="nav-link" data-scroll-target="#what-now">Next step: extract exposure and covariates</a></li>
   <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also">See also</a></li>
   </ul>
@@ -637,7 +638,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 4, 2026</p>
+      <p class="date">December 5, 2026</p>
     </div>
   </div>
   
@@ -649,7 +650,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Use this page when your study is a nested case-control study inside the register population. It comes after <a href="./build-study-population.html">Build your study population</a>. The group you identified is here your cases (those who developed the outcome), and their index date is the outcome date. For each case you sample controls: people without the outcome who were at risk exactly when the case had the outcome. When you are done you have a matched dataset of cases and controls with a matched-set id.</p>
+<p>Use this page when your study is a nested case-control study inside the register population. It comes after <a href="./build-study-population.html">Build your study population</a>. Your cases are those who developed the outcome, and their index date is the outcome date. For each case you sample controls: people without the outcome who were at risk exactly when the case had the outcome. When you are done you have a matched dataset of cases and controls with a matched-set id, saved as <code>full_cohort.rds</code>.</p>
 <p>Case-control is especially efficient when the outcome is rare, or when a covariate is expensive to extract for the whole cohort. The design choice between cohort and case-control is in <a href="./plan-your-study.html#study-type">Plan your study - what type of study</a>.</p>
 <p><strong>Before this page:</strong> <code>demographics</code> and <code>vnds_ev</code> from Step 1 and <code>pool</code> from Step 2, which you need even though you will not match a comparison cohort (<a href="./comparison-cohort.html">Comparison cohort</a>).</p>
 <div class="callout callout-style-simple callout-warning callout-titled">
@@ -682,7 +683,7 @@ Classic case-control vs.&nbsp;nested case-control: what is the difference?
 </section>
 <section id="step-1---build-the-dataset-for-matching" class="level2 step-heading">
 <h2 class="step-heading anchored" data-anchor-id="step-1---build-the-dataset-for-matching">Step 1 - Build the dataset for matching</h2>
-<p>Identifying cases and excluding prevalent cases are done on <a href="./build-study-population.html">Build your study population</a>. Here you need one row per person and residence spell, with matching variables and the dates eligibility depends on. Reuse the <code>pool</code> from <a href="./comparison-cohort.html#step-2---build-the-comparison-pool">Comparison cohort, Step 2</a> (demographics + death date + first outcome date), and <code>demographics</code> and the migration events <code>vnds_ev</code> from Step 1 there, for the residence spells. For case-control, though:</p>
+<p>Cases are identified here, from each person’s first outcome date. A first outcome before the person entered the risk set makes them neither a case nor a control (the last line of the code below). You need one row per person and residence spell, with matching variables and the dates eligibility depends on. Reuse the <code>pool</code> from <a href="./comparison-cohort.html#step-2---build-the-comparison-pool">Comparison cohort, Step 2</a> (demographics + death date + first outcome date), and <code>demographics</code> and the migration events <code>vnds_ev</code> from Step 1 there, for the residence spells. For case-control, though:</p>
 <ul>
 <li><strong>Exposure is not an eligibility criterion here:</strong> unlike the comparison cohort, where a control must be exposure-free at index. In case-control, exposure is what you study: you measure it for both cases and controls afterwards and do not use it to decide who can be a control. A control just needs to be outcome-free (and meet your other criteria) at the case’s index.</li>
 <li><strong>Who is a case, and when:</strong> the outcome date is the index date.</li>
@@ -787,12 +788,35 @@ Route B code: sample with Epi::ccwc() instead of heaven
 </section>
 <section id="analysis-conditional-logistic-regression" class="level2">
 <h2 class="anchored" data-anchor-id="analysis-conditional-logistic-regression">Analysis: conditional logistic regression</h2>
-<p>The analysis itself belongs to <a href="./regression.html">Regression</a> (under <a href="./analysis.html">Analysis</a>); here only briefly, so you know where this leads. Matched case-control data can be analysed with conditional logistic regression (<code>survival::clogit()</code> with a <code>strata()</code> term per matched set), so the matching is respected; the odds ratio from an incidence-density design estimates the rate/hazard ratio. This is the standard approach for matched case-control studies. Before the analysis you attach exposure and covariates to the matched persons (from <a href="./extract-variables.html">Extract variables</a> and <a href="./data-manipulation.html">Assemble and prepare the dataset</a>). Measure exposure in a window defined relative to each matched set’s index date (the case’s outcome date), the same window for the case and its controls. The matched-set id is called <code>case.id</code> (Route A) or <code>Set</code> (Route B).</p>
+<p>The analysis itself belongs to <a href="./regression.html">Regression</a> (under <a href="./analysis.html">Analysis</a>); here only briefly, so you know where this leads. Matched case-control data can be analysed with conditional logistic regression (<code>survival::clogit()</code> with a <code>strata()</code> term per matched set), so the matching is respected; the odds ratio from an incidence-density design estimates the rate/hazard ratio. This is the standard approach for matched case-control studies. Before the analysis you attach exposure and covariates to the matched persons (from <a href="./extract-variables.html">Extract variables</a> and <a href="./data-manipulation.html">Assemble and prepare the dataset</a>). Measure exposure in a window defined relative to each matched set’s index date (the case’s outcome date), the same window for the case and its controls. The matched-set id is called <code>case.id</code> (Route A) or <code>Set</code> (Route B); Step 3 below renames both to <code>match_id</code>.</p>
+</section>
+<section id="save-cohort" class="level2 step-heading">
+<h2 class="step-heading anchored" data-anchor-id="save-cohort">Step 3 - One table with fixed names, saved</h2>
+<p>The two routes name their columns differently. Give them the names the rest of the guide uses, and save the table under the file name the extraction pages read. <code>index_date</code> is the case’s outcome date, on the case’s row and on the rows of its controls.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 3: one table with fixed names, saved ------------------------------------</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)  <span class="co"># as_tibble, transmute, left_join</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tibble) <span class="co"># as_tibble</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Route A: case_index holds the case's date on EVERY row of the matched set</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> <span class="fu">as_tibble</span>(matched) <span class="sc">%&gt;%</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(pnr, <span class="at">index_date =</span> case_index, case, <span class="at">match_id =</span> case.id)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Route B: use these lines in place of the three above. ccwc() returns the time</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co"># as a number of days, so it is turned back into a date.</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co"># cohort &lt;- as_tibble(ncc) %&gt;%</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="co">#   transmute(pnr, index_date = as.Date(Time, origin = "1970-01-01"),</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="co">#             case = Fail, match_id = Set)</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Sex and date of birth, as in the cohort file from Comparison cohort</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(demographics <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, foed_dag, sex), <span class="at">by =</span> <span class="st">"pnr"</span>)</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(cohort, <span class="st">"path/to/full_cohort.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The same <code>pnr</code> can be on several rows (a control drawn for several cases, or a control who later becomes a case), each with its own <code>index_date</code>. So join on <code>pnr</code> and <code>index_date</code> together, never on <code>pnr</code> alone (<a href="./comparison-cohort.html#pnr-not-safe-key">why, on Comparison cohort</a>).</p>
 </section>
 <section id="what-now" class="level2">
 <h2 class="anchored" data-anchor-id="what-now">Next step: extract exposure and covariates</h2>
-<p>You have a matched dataset (cases + controls) with a matched-set id (<code>case.id</code> or <code>Set</code>). Use <code>pnr</code> to extract exposure and covariates for everyone in the dataset:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>cc_pnrs <span class="ot">&lt;-</span> <span class="fu">unique</span>(matched<span class="sc">$</span>pnr) <span class="co"># all pnr's (cases + controls) for the other extractions</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The pages under Data by subject read <code>full_cohort.rds</code> and need only <code>pnr</code> and <code>index_date</code> from it, so they work on the file you just saved:</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -819,11 +843,12 @@ Route B code: sample with Epi::ccwc() instead of heaven
 </tr>
 </tbody>
 </table>
+<p>The file has <code>case</code> and <code>match_id</code> where a cohort study has <code>exposed</code>, and a case-control study has no follow-up time. So from <a href="./joins.html">Join extracts and define follow-up</a> you use the joins only: attach each extract to <code>cohort</code> on <code>pnr</code> and <code>index_date</code>, and skip the follow-up calculation. The joined table is the <code>cc</code> that <a href="./regression.html#matched-case-control-conditional-logistic-regression">Regression</a> analyses.</p>
 </section>
 <section id="see-also" class="level2">
 <h2 class="anchored" data-anchor-id="see-also">See also</h2>
 <ul>
-<li><a href="./build-study-population.html">Build your study population</a>: identify your cases and exclude prevalent cases</li>
+<li><a href="./build-study-population.html">Build your study population</a>: the source population and the <code>diagnoses</code> table</li>
 <li><a href="./comparison-cohort.html">Comparison cohort</a>: same risk-set mechanic for a cohort design; build the pool and understand replacement there</li>
 <li><a href="./plan-your-study.html">Plan your study</a>: cohort vs.&nbsp;case-control</li>
 <li><a href="https://doi.org/10.2147/CLEP.S164456">Heide-Jørgensen et al.&nbsp;2018</a>, <em>Clinical Epidemiology</em> 10:1325-1337: sampling strategies and bias in risk-set sampling</li>
@@ -1513,6 +1538,124 @@ Route B code: sample with Epi::ccwc() instead of heaven
   } else {
     keyboardAccess();
   }
+})();
+</script>
+<!-- Column card on Registers and variables: a click on a column name opens a
+     card with what the guide says about that one column, so the reader does
+     not have to pick its note out of a list of a dozen.
+
+     Nothing new is fetched. The card is put together from what is already on
+     the page: the column's row in its table, its note, and the explanation of
+     its code system. Without JavaScript the link works as before and jumps to
+     the note. -->
+<dialog id="col-card" aria-labelledby="col-card-title">
+  <form method="dialog"><button class="col-card-close">Close</button></form>
+  <h2 id="col-card-title"></h2>
+  <div id="col-card-body"></div>
+</dialog>
+
+<script>
+(function () {
+  var card = document.getElementById("col-card");
+  if (!card || !card.showModal) return;
+  var title = document.getElementById("col-card-title");
+  var body = document.getElementById("col-card-body");
+
+  // A copy of a note, without its anchors (an id may only be on the page once).
+  function copyOf(li) {
+    var div = document.createElement("div");
+    div.innerHTML = li.innerHTML;
+    div.querySelectorAll("[id]").forEach(function (el) { el.removeAttribute("id"); });
+    return div;
+  }
+
+  function show(id) {
+    var note = document.getElementById(id).closest("li");
+    var section = note.closest("section");
+    var heading = section ? section.querySelector("h2, h3, h4") : null;
+    var name = note.querySelector("code").textContent;
+    title.innerHTML = "";
+    title.appendChild(document.createElement("code")).textContent = name;
+    if (heading) title.appendChild(document.createTextNode(" in " + heading.textContent.trim()));
+    body.innerHTML = "";
+
+    // 1. The column's row in the table: label first, then type, role and years.
+    var link = section && section.querySelector('td a[href$="#' + id + '"]');
+    if (link) {
+      var cells = Array.prototype.slice.call(link.closest("tr").cells, 1);
+      var heads = Array.prototype.slice.call(link.closest("table").tHead.rows[0].cells, 1);
+      var label = "", facts = [];
+      cells.forEach(function (td, i) {
+        var text = td.textContent.trim();
+        if (!text) return;
+        if (heads[i].textContent.trim() === "Label") label = text;
+        else facts.push(text);
+      });
+      if (label) body.appendChild(document.createElement("p")).textContent = label;
+      if (facts.length) {
+        var p = body.appendChild(document.createElement("p"));
+        p.className = "col-card-facts";
+        p.textContent = facts.join(" · ");
+      }
+    }
+
+    // 2. What the codes are, before any caveat about them.
+    var text = copyOf(note);
+    // Quarto writes the links on a page out in full, so the address of the
+    // code system is read from the part after the #.
+    var codes = note.querySelector('a[href*="#cs-"]');
+    var system = codes && document.getElementById(codes.hash.slice(1));
+    if (system) {
+      var explained = system.closest("li");
+      body.appendChild(copyOf(explained)).className = "col-card-codes";
+      // The values themselves, from the value-set table the explanation sits under.
+      var csName = explained.querySelector("code").textContent;
+      var fold = explained.closest("details");
+      var rows = fold ? fold.querySelectorAll("table tbody tr") : [];
+      Array.prototype.forEach.call(rows, function (tr) {
+        if (tr.cells[0].textContent.trim() !== csName) return;
+        var values = body.appendChild(document.createElement("p"));
+        values.className = "col-card-values";
+        values.innerHTML = "<strong>Values:</strong> " + tr.cells[1].innerHTML;
+      });
+    }
+
+    // 3. The note itself. Its lead-in (the name, and the pointer to the code
+    // system) is already on the card, so only what is left is shown.
+    var lead = text.querySelector("strong");
+    if (lead) lead.remove();
+    var pointer = text.querySelector(".col-codes");
+    if (pointer) pointer.remove();
+    if (text.textContent.trim()) {
+      text.className = "col-card-note";
+      body.appendChild(text);
+    }
+
+    // 4. The way to the note in its place on the page.
+    var go = body.appendChild(document.createElement("p")).appendChild(document.createElement("a"));
+    go.href = "#" + id;
+    go.textContent = "Show " + name + " in its register's table";
+
+    card.showModal();
+  }
+
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a) return;
+    var hash = a.hash ? decodeURIComponent(a.hash.slice(1)) : "";
+    // A link inside the card to somewhere on this page: close the card and let
+    // the link jump there.
+    if (card.contains(a)) { if (hash && document.getElementById(hash)) card.close(); return; }
+    // Only links to a column note that is on this page. Ctrl, Cmd or Shift
+    // with the click still open the link the ordinary way.
+    if (hash.indexOf("var-") !== 0 || !document.getElementById(hash)) return;
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    show(hash);
+  });
+
+  // A click outside the card (on the dimmed page) closes it, as Esc does.
+  card.addEventListener("click", function (e) { if (e.target === card) card.close(); });
 })();
 </script>
 
