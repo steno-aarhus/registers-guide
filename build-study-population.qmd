@@ -349,9 +349,15 @@ This example pulls from LPR2 only. Decide which registers your exposure needs (L
 People who already had your outcome before the index date must be excluded,
 otherwise they count as new cases even though they are not. The convention used
 throughout this guide: a diagnosis on or before the index date is prevalent
-(`<=`), and only one after it is an outcome (`>`). This applies to all designs,
-including a prevalence study without a comparison group, so it
-belongs here where you build the exposed cohort.
+(`<=`), and only one after it is an outcome (`>`). This applies whenever the
+index date is an exposure date, including a prevalence study without a
+comparison group, so it belongs here where you build the exposed cohort.
+
+In a case-control study the index date is the outcome date itself, so the rule
+is another: a case is a person's first outcome, and a first outcome before the
+person entered the risk set makes them neither a case nor a control.
+[Case-control](case-control.qmd) applies that rule. From this step it needs
+only the `diagnoses` table.
 
 Count how many drop out at each exclusion step, so you can describe the
 attrition and later draw a STROBE (Strengthening the Reporting of Observational Studies in Epidemiology) flow diagram (also called a participant or
@@ -494,21 +500,59 @@ number must not be possible to work out](export.qmd#back-calculation).
 
 ## Next step depends on your design {#what-now-choose-your-design}
 
-- **Prevalence study / cohort without a comparison group:** after this page you
-  are done: you have your study population with an index date. Continue to
-  [Extract variables](extract-variables.qmd) and [Assemble and prepare the
+- **Prevalence study / cohort without a comparison group:** [save the cohort
+  file](#save-cohort) below, then continue to [Extract
+  variables](extract-variables.qmd) and [Assemble and prepare the
   dataset](data-manipulation.qmd).
 - **Cohort study with a comparison cohort:** continue to [Comparison
   cohort](comparison-cohort.qmd), where you build a match pool
   and risk-set match a comparison group.
-- **(Nested) case-control:** continue to [Case-control](case-control.qmd),
-  where your "exposed" group above is instead your cases, and you sample controls who were at risk when the case
-  had the outcome.
+- **(Nested) case-control:** continue to [Case-control](case-control.qmd). It
+  does not use the `exposed` table. Cases are found there from each person's
+  first outcome date in `diagnoses` (Step 3 above), and controls are sampled
+  from those who were at risk on that date.
 - **Self-controlled or sibling design:** the person, or the family, is
   their own control - see [Self-controlled and sibling
   designs](special-designs.qmd).
 - **Parents, siblings or a parent's characteristics:** see [Family
   links](family-links.qmd) for how to link a child to its parents.
+
+## No comparison group: save the cohort file {#save-cohort}
+
+The pages after this one all start from one file, `full_cohort.rds`, with one
+row per person and the columns `pnr`, `index_date`, `exposed`, `sex` and
+`foed_dag`. With a comparison group, that file is saved at the end of
+[Comparison cohort](comparison-cohort.qmd). Without one, you save it yourself:
+
+```r
+# No comparison group: save the cohort file the later pages read ---------------
+library(dplyr) # semi_join, collect, mutate, select, left_join
+
+# Sex and date of birth for the exposed. bef is the lazy table from Step 1
+# (pnr, foed_dag, koen), so only the exposed are fetched.
+demographics <- bef %>%
+  semi_join(exposed %>% select(pnr), by = "pnr", copy = TRUE) %>%
+  collect() %>%
+  mutate(
+    foed_dag = as.Date(foed_dag),                        # a real date, so age can be computed later
+    sex      = if_else(koen == 1L, "Male", "Female")     # the sex code (1/2) as readable text
+  ) %>%
+  select(pnr, foed_dag, sex)
+
+cohort <- exposed %>%
+  select(pnr, index_date, exposed) %>%
+  left_join(demographics, by = "pnr")
+
+stopifnot(n_distinct(cohort$pnr) == nrow(cohort)) # check: one row per person
+
+saveRDS(cohort, "path/to/full_cohort.rds")
+```
+
+Inclusion criteria that depend on the index date (age, and residence in Denmark
+on that date) are not applied by the code on this page. If your study has them,
+apply them to `exposed` before you save: the code is [Step 1 on Comparison
+cohort](comparison-cohort.qmd#step-1---prepare-the-exposed-for-matching), and
+nothing in that step needs a comparison group.
 
 ## Further information
 

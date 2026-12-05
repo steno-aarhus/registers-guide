@@ -8,11 +8,11 @@ description: "Sample controls for a nested case-control study in Danish register
 
 Use this page when your study is a nested case-control study inside the
 register population. It comes after [Build your study
-population](build-study-population.qmd). The group you identified is here your
-cases (those who developed the outcome), and their index date is the outcome
-date. For each case you sample controls: people without the outcome who were at
+population](build-study-population.qmd). Your cases are those who developed
+the outcome, and their index date is the outcome date. For each case you sample controls: people without the outcome who were at
 risk exactly when the case had the outcome. When you are done you have a matched
-dataset of cases and controls with a matched-set id.
+dataset of cases and controls with a matched-set id, saved as
+`full_cohort.rds`.
 
 Case-control is especially efficient when the outcome is rare, or when a
 covariate is expensive to extract for the whole cohort. The design choice
@@ -58,9 +58,10 @@ from there.
 
 ## Step 1 - Build the dataset for matching {.step-heading}
 
-Identifying cases and excluding prevalent cases are done on [Build your study
-population](build-study-population.qmd). Here you need one row per person and residence spell, with matching variables and the dates eligibility
-depends on. Reuse the `pool` from [Comparison cohort, Step
+Cases are identified here, from each person's first outcome date. A first
+outcome before the person entered the risk set makes them neither a case nor a
+control (the last line of the code below). You need one row per person and
+residence spell, with matching variables and the dates eligibility depends on. Reuse the `pool` from [Comparison cohort, Step
 2](comparison-cohort.qmd#step-2---build-the-comparison-pool) (demographics +
 death date + first outcome date), and `demographics` and the migration events
 `vnds_ev` from Step 1 there, for the residence spells. For case-control, though:
@@ -195,17 +196,46 @@ persons (from [Extract variables](extract-variables.qmd) and [Assemble and
 prepare the dataset](data-manipulation.qmd)). Measure exposure in a window
 defined relative to each matched set's index date (the case's outcome date),
 the same window for the case and its controls. The matched-set id is called
-`case.id` (Route A) or `Set` (Route B).
+`case.id` (Route A) or `Set` (Route B); Step 3 below renames both to `match_id`.
+
+## Step 3 - One table with fixed names, saved {.step-heading #save-cohort}
+
+The two routes name their columns differently. Give them the names the rest of
+the guide uses, and save the table under the file name the extraction pages
+read. `index_date` is the case's outcome date, on the case's row and on the rows
+of its controls.
+
+```r
+# Step 3: one table with fixed names, saved ------------------------------------
+library(dplyr)  # as_tibble, transmute, left_join
+library(tibble) # as_tibble
+
+# Route A: case_index holds the case's date on EVERY row of the matched set
+cohort <- as_tibble(matched) %>%
+  transmute(pnr, index_date = case_index, case, match_id = case.id)
+
+# Route B: use these lines in place of the three above. ccwc() returns the time
+# as a number of days, so it is turned back into a date.
+# cohort <- as_tibble(ncc) %>%
+#   transmute(pnr, index_date = as.Date(Time, origin = "1970-01-01"),
+#             case = Fail, match_id = Set)
+
+# Sex and date of birth, as in the cohort file from Comparison cohort
+cohort <- cohort %>%
+  left_join(demographics %>% select(pnr, foed_dag, sex), by = "pnr")
+
+saveRDS(cohort, "path/to/full_cohort.rds")
+```
+
+The same `pnr` can be on several rows (a control drawn for several cases, or a
+control who later becomes a case), each with its own `index_date`. So join on
+`pnr` and `index_date` together, never on `pnr` alone ([why, on Comparison
+cohort](comparison-cohort.qmd#pnr-not-safe-key)).
 
 ## Next step: extract exposure and covariates {#what-now}
 
-You have a matched dataset (cases + controls) with a matched-set id (`case.id`
-or `Set`). Use `pnr` to extract exposure and covariates for everyone in the
-dataset:
-
-```r
-cc_pnrs <- unique(matched$pnr) # all pnr's (cases + controls) for the other extractions
-```
+The pages under Data by subject read `full_cohort.rds` and need only `pnr` and
+`index_date` from it, so they work on the file you just saved:
 
   | Extraction                         | Page                                                      |
   | ---------------------------------- | --------------------------------------------------------- |
@@ -214,10 +244,17 @@ cc_pnrs <- unique(matched$pnr) # all pnr's (cases + controls) for the other extr
   | Assemble into one analysis dataset | [Assemble and prepare the dataset](data-manipulation.qmd) |
   | Conditional logistic regression    | [Analysis](analysis.qmd)                                  |
 
+The file has `case` and `match_id` where a cohort study has `exposed`, and a
+case-control study has no follow-up time. So from [Join extracts and define
+follow-up](joins.qmd) you use the joins only: attach each extract to `cohort`
+on `pnr` and `index_date`, and skip the follow-up calculation. The joined table
+is the `cc` that [Regression](regression.qmd#matched-case-control-conditional-logistic-regression)
+analyses.
+
 ## See also
 
-- [Build your study population](build-study-population.qmd): identify your
-  cases and exclude prevalent cases
+- [Build your study population](build-study-population.qmd): the source
+  population and the `diagnoses` table
 - [Comparison cohort](comparison-cohort.qmd): same risk-set mechanic for a
   cohort design; build the pool and understand replacement there
 - [Plan your study](plan-your-study.qmd): cohort vs. case-control
