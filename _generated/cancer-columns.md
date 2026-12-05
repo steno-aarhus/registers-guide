@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- |
 | [`c_icd10`](#var-cancer-c_icd10) | character | code | ICD10 diagnose | 1978 to 2024 |
 | [`c_morfo03`](#var-cancer-c_morfo03) | character | code | ICD3 - Histologi og morfologi | 1978 to 2024 |
-| `c_topo3` | character | code | Tumorens lokalisation | 1978 to 2024 |
+| [`c_topo3`](#var-cancer-c_topo3) | character | code | Tumorens lokalisation | 1978 to 2024 |
 | [`d_diagnosedato`](#var-cancer-d_diagnosedato) | date | date | Diagnosedato |  |
 | **[`k_cprnr`](#var-cancer-k_cprnr)** | character | join key | CPR-nummer |  |
 | [`k_tumornr`](#var-cancer-k_tumornr) | character | code | Tumor løbenr. |  |
@@ -16,6 +16,7 @@
 
 - []{#var-cancer-c_icd10}**`c_icd10`:** [Codes: [ICD-10 (WHO form)](#cs-cancer-icd10).]{.col-codes} The modern diagnosis code. Older years also carry ICD-7 in c_idc7, so a series running back before ICD-10 has to use both.
 - []{#var-cancer-c_morfo03}**`c_morfo03`:** Histology and morphology, ICD-O-3. Together with c_topo3 (site) this is what distinguishes tumour types; the ICD-10 code alone does not. M9999X is not an ordinary missing value: the cancer logic sets it as a temporary placeholder when it cannot match a tumour to a confirmed morphology from the Danish Pathology Register, or not within the expected time window of the diagnosis date. It is cleared later by manual review once the real morphology is found. Filtering out only blank/NA values will not catch it.
+- []{#var-cancer-c_topo3}**`c_topo3`:** Where in the body the tumour sits, as an ICD-O-3 topography code: C plus three digits, such as C509 breast. It is not a diagnosis, even though it looks like an ICD-10 cancer code: it gives the site whether the tumour is malignant, benign, in situ or a dysplasia. Sundhedsdatastyrelsen normally does not deliver it to researchers and points to `c_icd10` instead, often together with the morphology in `c_morfo03`. Codes from 1978-2003 were converted to ICD-O-3 from the older classification. A means not stated at coding; B (not cancer) and C (does not exist before 1978) are marked as not used.
 - []{#var-cancer-d_diagnosedato}**`d_diagnosedato`:** The diagnosis date, which is the incidence date for this register.
 - []{#var-cancer-k_cprnr}**`k_cprnr`:** The person key. Named k_cprnr rather than pnr, so rename before joining to a DST register.
 - []{#var-cancer-k_tumornr}**`k_tumornr`:** One person can appear several times: the register counts incident tumours, not people. Deduplicating on the person alone collapses second primaries.
