@@ -82,6 +82,13 @@ W <- weightit(
 - `estimand = "ATE"` weights so both groups come to resemble the whole
   population.
 
+Run `weightit()` on the eligible population: the exposed and everyone who
+could have been a comparator, built as in [Build your study
+population](build-study-population.qmd) but without a matching step. Weighting
+takes the place of matching. Matched sets from [Comparison
+cohort](comparison-cohort.qmd) are already balanced on the matching factors,
+and a person matched more than once would be weighted more than once.
+
 ### Step 2: check balance
 
 The weights are only good if they actually balance the confounders. Check that
@@ -102,7 +109,10 @@ confounders) or consider stabilising/trimming the weights.
 
 Once balance is acceptable, fit the outcome model **with the weights**.
 Weighting requires **robust standard errors** (same idea as in
-[Regression](regression.qmd#clustered-standard-errors)).
+[Regression](regression.qmd#clustered-standard-errors)). Choose the model by
+the outcome: logistic regression only fits a binary outcome with a fixed
+horizon (everyone followed for the same time). With follow-up time, as in
+`analysis.rds`, use a weighted Cox or Poisson model ([below](#weighted-cox-poisson)).
 
 ```r
 library(sandwich) # vcovHC(): robust variance
@@ -133,6 +143,28 @@ default, or you can bootstrap the whole procedure. If the same person is in the
 data more than once, cluster on `pnr` as in
 [Regression](regression.qmd#clustered-standard-errors).
 :::
+
+#### With follow-up time: weighted Cox or Poisson {#weighted-cox-poisson}
+
+```r
+library(survival) # coxph(), Surv()
+
+# Weighted Cox: hazard ratio. robust = TRUE gives robust (sandwich) standard errors.
+cox_w <- coxph(Surv(followup_years, outcome) ~ exposure, data = df,
+               weights = w, robust = TRUE)
+summary(cox_w)$conf.int # HR with 95% CI
+
+# Weighted Poisson: rate ratio. The offset makes it a model of events per person-year.
+pois_w <- glm(outcome ~ exposure + offset(log(followup_years)), data = df,
+              weights = w, family = poisson)
+exp(coefci(pois_w, vcov = vcovHC(pois_w, type = "HC0"))) # IRR 95% CI, robust
+exp(coef(pois_w))                                        # IRR
+```
+
+The models themselves are explained on [Time-to-event](time-to-event.qmd)
+(Cox) and [Rates and rate ratios (Poisson)](rates-poisson.qmd). Poisson prints
+no warning about non-integer weights. If the same person is in the data more
+than once, add `cluster = pnr` to `coxph()`.
 
 <details>
 <summary>The alternative to weighting: standardization (the g-formula)</summary>
