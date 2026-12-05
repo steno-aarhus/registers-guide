@@ -73,8 +73,8 @@
 
 | Code system | Values |
 | --- | --- |
-| `icd10` | Not listed here - see [DST's classification](https://icd.who.int/browse10/) |
-| `kont_type` | Not listed here - see [DST's classification](https://cdn1.gopublic.dk/sundhedsdatastyrelsen/media/15700/LPR_indberetningsvejledning_v.1.2.pdf) |
+| `icd10` | Not listed here - see [WHO ICD-10 browser](https://icd.who.int/browse10/) |
+| `kont_type` | Not listed here - see [Vejledning til indberetning til LPR3](https://cdn1.gopublic.dk/sundhedsdatastyrelsen/media/15700/LPR_indberetningsvejledning_v.1.2.pdf) |
 | `lprindberetningssystem` | `LPR3`, `MiniPAS`, `LPR2`, `LPR1` |
 
 What these code systems are:

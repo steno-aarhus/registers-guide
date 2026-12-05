@@ -57,7 +57,7 @@
 
 | Code system | Values |
 | --- | --- |
-| `hfaudd` | Not listed here - see [DST's classification](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/disced15-audd) |
+| `hfaudd` | Not listed here - see [DST's DISCED-15 classification](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/disced15-audd) |
 
 What these code systems are:
 

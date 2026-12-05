@@ -77,7 +77,7 @@
 | Code system | Values |
 | --- | --- |
 | `mfr_procedure_type` | `I` Indikation, `P` Procedure (efter LPR3) / Vigtigste operation i et operativt indgreb (før LPR3), `D` Deloperation, anden operation(er) i et operativt indgreb, `V` Vigtigste operation i en afsluttet kontakt, `+` Tillægskode, Samhørende operation eller Sideangivelse (før LPR3) / Tillægskode, Anvendt kontrast, Handlingsspecifikation, Personalekategori eller Sideangivelse (efter LPR3) |
-| `icd10` | Not listed here - see [DST's classification](https://icd.who.int/browse10/) |
+| `icd10` | Not listed here - see [WHO ICD-10 browser](https://icd.who.int/browse10/) |
 | `lprindberetningssystem` | `LPR3`, `MiniPAS`, `LPR2`, `LPR1` |
 
 What these code systems are:

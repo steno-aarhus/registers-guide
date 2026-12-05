@@ -41,7 +41,7 @@
 
 | Code system | Values |
 | --- | --- |
-| `icd10_sks` | Not listed here - see [DST's classification](https://medinfo.dk/sks/brows.php) |
+| `icd10_sks` | Not listed here - see [SKS browser (medinfo.dk)](https://medinfo.dk/sks/brows.php) |
 | `diagtype` | `A` Aktionsdiagnose, `B` Bidiagnose, `G` Grundmorbus, naar forskellig fra aktionsdiagnose, `H` Henvisningsdiagnose, `M` Midlertidig diagnose, kun for aabne somatisk ambulante besoeg, `C` Komplikation |
 
 What these code systems are:

@@ -91,7 +91,7 @@
 
 | Code system | Values |
 | --- | --- |
-| `atc` | Not listed here - see [DST's classification](https://atcddd.fhi.no/atc/structure_and_principles/) |
+| `atc` | Not listed here - see [WHO ATC/DDD Index](https://atcddd.fhi.no/atc/structure_and_principles/) |
 
 What these code systems are:
 

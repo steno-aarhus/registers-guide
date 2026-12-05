@@ -72,7 +72,7 @@
 
 | Code system | Values |
 | --- | --- |
-| `icd10` | Not listed here - see [DST's classification](https://icd.who.int/browse10/) |
+| `icd10` | Not listed here - see [WHO ICD-10 browser](https://icd.who.int/browse10/) |
 
 What these code systems are:
 

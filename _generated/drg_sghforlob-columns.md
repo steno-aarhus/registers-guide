@@ -128,7 +128,7 @@
 
 | Code system | Values |
 | --- | --- |
-| `icd10_sks` | Not listed here - see [DST's classification](https://medinfo.dk/sks/brows.php) |
+| `icd10_sks` | Not listed here - see [SKS browser (medinfo.dk)](https://medinfo.dk/sks/brows.php) |
 | `koen` | `1` Mand, `2` Kvinde, `9` Uoplyst |
 
 What these code systems are:

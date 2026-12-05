@@ -40,7 +40,7 @@
 
 | Code system | Values |
 | --- | --- |
-| `sks` | Not listed here - see [DST's classification](https://medinfo.dk/sks/brows.php) |
+| `sks` | Not listed here - see [SKS browser (medinfo.dk)](https://medinfo.dk/sks/brows.php) |
 
 What these code systems are:
 

@@ -116,7 +116,7 @@
 | Code system | Values |
 | --- | --- |
 | `pattype` | `0` Heldoegnspatient (to 2001), Indlagt patient (2002-), `1` Dagpatient (to 1986), Deldoegnspatient (1987-2001), `2` Natpatient (to 1986), Ambulant patient (1987-), `3` Skadestuepatient |
-| `icd10_sks` | Not listed here - see [DST's classification](https://medinfo.dk/sks/brows.php) |
+| `icd10_sks` | Not listed here - see [SKS browser (medinfo.dk)](https://medinfo.dk/sks/brows.php) |
 | `indm` | `1` Akut, `2` Ikke akut, `9` Uoplyst |
 | `c_udm` | `1` Udskrevet/afsluttet til alment praktiserende læge, `2` Udskrevet/afsluttet til praktiserende speciallæge, `3` Udskrevet/afsluttet til eget heldøgnsafsnit eller eget deldøgnsafsnit, `4` Ingen lægelig opfølgning (må kun anvendes for psykiatriske afdelinger), `5` Udskrevet/afsluttet til andet heldøgnsafsnit eller andet deldøgnsafsnit, `6` Udskrevet/afsluttet til ambulatorium, `7` Udeblevet (kun ambulante patienter), `8` Død, `9` Uoplyst, `A` Andet, `B` Udskrevet/afsluttet til eget ambulatorium, `C` Udskrevet/afsluttet til andet ambulatorium, `E` Behandling i udlandet (hvor sygehus beslutter behandling i udlandet), `F` Afsluttet til sygehusafsnit, `G` Afsluttet til sygehusafsnit, venteforløb, `K` Afsluttet til sygehusafsnit (hjemmet), `L` Afsluttet til sygehusafsnit, venteforløb (hjemmet) |
 | `c_henm` | `0` Ingen henvisning, `1` Henvist fra alment praktiserende læge, `2` Henvist fra praktiserende speciallæge, `3` Henvist fra eget heldøgnsafsnit eller eget deldøgnsafsnit, `5` Henvist fra andet heldøgnsafsnit eller andet deldøgnsafsnit, `6` Henvist fra skadestue eller ambulatorium, `8` Herfødt, `9` Uoplyst, `A` Andet, `B` Eget ambulatorium, `C` Andet ambulatorium, `D` Skadestue, `E` Udlandet (kun direkte henvisninger), `F` Henvist fra sygehusafsnit, `G` Henvist fra sygehusafsnit, venteforløb |
@@ -135,7 +135,7 @@
 | `c_senstat` | `0` Ja, samme afdeling, `1` Ja, anden afdeling, `2` Ja, andet sygehus, `3` Ja, alderdoms- eller plejehjem, `5` Ja, rekreationshjem, `6` Ja, andre institutioner, `7` Ingen, `8` Død, `9` Uoplyst |
 | `c_udtil` | `0` Hjemmet, `1` Hjemmet ekskl. døgnistitution, `2` Psykiatrisk hospital/sygehusafdeling, `3` Psykiatrisk dag/nathospital, `4` Somatisk afdeling, `5` Plejehjem/institution, `6` Andet, `8` Død, `9` Uoplyst, `A` Andet |
 | `c_ulykke` | `0` Nej, `1` Ja, trafikulykke, `2` Ja, arbejdsulykke, `3` Ja, idrætsulykke, `4` Ja, hjemmeulykke, `5` Ja, anden ulykke, `6` Uoplyst, `7` Uoplyst |
-| `icd8` | Not listed here - see [DST's classification](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer) |
+| `icd8` | Not listed here - see [Retired classification, no current DST page](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer) |
 
 What these code systems are:
 
