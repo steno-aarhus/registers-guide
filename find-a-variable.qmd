@@ -805,14 +805,20 @@ information.
     var cardIds = exactName
       ? pointed.filter(function (id) { return terms.indexOf(id) !== -1; })
       : pointed;
-    // A register already among the first eight columns is not suggested again:
-    // the reader can see it. Without this, "parity" put three registers above
-    // paritet, all of which held a parity column shown right below.
-    var seen = {};
-    order.slice(0, 8).forEach(function (name) {
-      groups[name].forEach(function (v) { seen[v.register] = true; });
+    // The suggested registers are for a search that no column answers by
+    // itself. When one of the first eight columns has every typed word (or a
+    // synonym of it) in its name or label, the columns come first and nothing
+    // is suggested above them. Without this, "parity" put three registers
+    // above paritet. "HbA1c results" and "dentist and physiotherapist
+    // services" still get their register suggested: no column says all that,
+    // so the register is the answer.
+    var answered = order.slice(0, 8).some(function (name) {
+      return groups[name].some(function (v) {
+        var own = (v.name + " " + (v.label || "")).toLowerCase();
+        return terms.every(function (t) { return fieldMatch(own, [t], expanded); });
+      });
     });
-    var shownSuggested = exactName ? [] : suggested.filter(function (id) { return !seen[id]; });
+    var shownSuggested = (exactName || answered) ? [] : suggested;
     var more = shownSuggested.length - 8;
     var suggest = shownSuggested.length
       ? '<p class="vf-lead">Registers with these words in their description</p>' +
