@@ -721,8 +721,8 @@ E:/workdata/[projectnumber]/
 <tbody>
 <tr class="odd">
 <td><code>.parquet</code> / parquet folder</td>
-<td><code>arrow</code>, <code>fastreg</code> or <code>duckplyr</code></td>
-<td><code>open_dataset("path/")</code>, <code>read_register("name")</code> or <code>read_parquet_duckdb("path/")</code></td>
+<td><code>fastreg</code>, <code>arrow</code> or <code>duckplyr</code></td>
+<td><code>read_register("name")</code>, <code>open_dataset("path/")</code> or <code>read_parquet_duckdb("path/")</code></td>
 <td><strong>Lazy</strong> - nothing in RAM until <code>collect()</code></td>
 </tr>
 <tr class="even">
@@ -753,11 +753,13 @@ E:/workdata/[projectnumber]/
 </table>
 <section id="three-ways-to-open-parquet" class="level3">
 <h3 class="anchored" data-anchor-id="three-ways-to-open-parquet">Three ways to open parquet</h3>
+<p>Use <code>read_register()</code> unless one of the other two fits better: it is what the examples in this guide use.</p>
 <ul>
-<li><strong><code>open_dataset()</code> (arrow):</strong> you write the path to the parquet folder, e.g. <code>open_dataset("path/to/bef/")</code>. It works on any parquet, on any project.</li>
-<li><strong><code>read_register()</code> (fastreg):</strong> you write only the register name, e.g. <code>read_register("bef")</code>, because you have told fastreg once where the parquet lives (see <a href="./parquet-and-fastreg.html#fastreg-paths">Point fastreg at your registers</a>; every <code>read_register()</code> example in this guide assumes that call has been made). It hands you a DuckDB-backed table, so more dplyr functions work without an extra <code>to_duckdb()</code> step. It requires the registers to be stored one folder per year, the layout fastreg writes (<a href="./parquet-and-fastreg.html#choose-a-converter">Choose a way to convert</a>).</li>
-<li><strong><code>read_parquet_duckdb()</code> (duckplyr):</strong> you write the path, like <code>open_dataset()</code>, but you get a DuckDB-backed table straight away, without the arrow-to-DuckDB step (<code>to_duckdb()</code>). Since fastreg 0.14.3, <code>read_register()</code> uses this same function underneath. It does not make it safe to filter a datetime column such as <code>kont_starttidspunkt</code> with a date: that rule applies whichever of the three you use (see <a href="./dst-pitfalls.html#4-date-columns-are-not-always-in-date-format">pitfall 4</a>). It needs an up-to-date <code>duckplyr</code> and <code>duckdb</code>: DST’s pre-installed versions are old and come back after every server reset, so <a href="./log-in-dst.html#update-duckplyr">reinstall them at the start of each session</a>.</li>
+<li><strong><code>read_register()</code> (fastreg):</strong> you write only the register name, e.g. <code>read_register("bef")</code>, because you have told fastreg once where the parquet lives (see <a href="./parquet-and-fastreg.html#fastreg-paths">Point fastreg at your registers</a>; every <code>read_register()</code> example in this guide assumes that call has been made). It hands you a DuckDB-backed table, so more dplyr functions work without an extra <code>to_duckdb()</code> step. It requires the registers to be stored one folder per year, the layout fastreg writes (<a href="./parquet-and-fastreg.html#choose-a-converter">Choose a way to convert</a>). What it returns depends on the fastreg version (<a href="./parquet-and-fastreg.html#fastreg-versions">versions</a>).</li>
+<li><strong><code>open_dataset()</code> (arrow):</strong> you write the path to the parquet folder, e.g. <code>open_dataset("path/to/bef/")</code>. It works on any parquet, on any project, so use it for parquet that is not in fastreg’s layout, such as your own saved extracts.</li>
+<li><strong><code>read_parquet_duckdb()</code> (duckplyr):</strong> you write the path, like <code>open_dataset()</code>, but you get a DuckDB-backed table straight away, without the arrow-to-DuckDB step (<code>to_duckdb()</code>). It needs an up-to-date <code>duckplyr</code> and <code>duckdb</code> (<a href="./log-in-dst.html#update-duckplyr">reinstall them at the start of each session</a>).</li>
 </ul>
+<p>A datetime column such as <code>kont_starttidspunkt</code> is not safe to filter with a date, whichever of the three you use (<a href="./dst-pitfalls.html#4-date-columns-are-not-always-in-date-format">pitfall 4</a>).</p>
 <p>Whichever you pick, the rest of your code is the same: <code>filter()</code>, <code>select()</code> and <code>collect()</code> are written the same way, and you do not need to rewrite existing scripts to use a different one.</p>
 <p>The exact path depends on your project and server. Column names for each register are in <a href="./register-reference.html#overview">Registers and variables</a>.</p>
 <div class="callout callout-style-simple callout-note callout-titled">
@@ -783,7 +785,7 @@ E:/workdata/[projectnumber]/
 <p><code>union_by_name = TRUE</code> matches the files’ columns by name instead of by position, and fills in <code>NA</code> for the years where a column does not exist. Without it, DuckDB expects every file to have the same columns and stops with an error when they do not.</p>
 <p>Do not switch it on by default. Without it you get an error that tells you the register changed structure, which you want to know before you analyse it. With it you get a column that is silently <code>NA</code> for some years, and an <code>NA</code> you did not expect is much harder to spot than an error. Use it once you know what changed and have decided to read everything anyway.</p>
 <p>You only need it for a folder of several files with differing columns. A single file, or a register whose years all match, does not need it.</p>
-<p>fastreg’s <code>read_register()</code> and <code>read_parquet_dataset()</code> already combine the years by column name (with arrow’s <code>unify_schemas</code> up to version 0.14.2, with <code>union_by_name</code> from 0.14.3), so with them you get the <code>NA</code>-filled columns, not the error.</p>
+<p>fastreg’s <code>read_register()</code> and <code>read_parquet_dataset()</code> already combine the years by column name, so with them you get the <code>NA</code>-filled columns, not the error.</p>
 </div>
 </div>
 </div>
@@ -907,7 +909,7 @@ When to use each format (Parquet, RDS, SAS, CSV)
 <div class="callout-body-container callout-body">
 <ul>
 <li><a href="https://www.epirhandbook.com/en/new_pages/importing.html">Import and export</a> in <em>The Epidemiologist R Handbook</em>.</li>
-<li><a href="https://r4ds.hadley.nz/arrow.html">Arrow</a> in <em>R for Data Science</em>: reading parquet with <code>open_dataset()</code> and using dplyr directly on arrow data, the loading pattern this guide builds on.</li>
+<li><a href="https://r4ds.hadley.nz/arrow.html">Arrow</a> in <em>R for Data Science</em>: reading parquet with <code>open_dataset()</code> and using dplyr directly on arrow data. fastreg builds on the same pattern.</li>
 </ul>
 </div>
 </div>

@@ -614,7 +614,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#what-is-parquet" id="toc-what-is-parquet" class="nav-link active" data-scroll-target="#what-is-parquet">What is parquet, and why use it?</a></li>
   <li><a href="#check-file-types" id="toc-check-file-types" class="nav-link" data-scroll-target="#check-file-types">Step 1 - Check that your registers are in parquet</a></li>
-  <li><a href="#install-fastreg" id="toc-install-fastreg" class="nav-link" data-scroll-target="#install-fastreg">Step 2 - Install fastreg</a></li>
+  <li><a href="#install-fastreg" id="toc-install-fastreg" class="nav-link" data-scroll-target="#install-fastreg">Step 2 - Install fastreg</a>
+  <ul class="collapse">
+  <li><a href="#fastreg-versions" id="toc-fastreg-versions" class="nav-link" data-scroll-target="#fastreg-versions">Which fastreg version you have</a></li>
+  </ul></li>
   <li><a href="#fastreg-paths" id="toc-fastreg-paths" class="nav-link" data-scroll-target="#fastreg-paths">Step 3 - Point fastreg at your registers</a></li>
   <li><a href="#test-read" id="toc-test-read" class="nav-link" data-scroll-target="#test-read">Step 4 - Test: read one register</a>
   <ul class="collapse">
@@ -690,6 +693,49 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><a href="https://dp-next.github.io/fastreg/"><code>fastreg</code></a> is the R package that reads a converted register by name. If <code>library(fastreg)</code> works, it is installed and you can go on to step 3. If R answers that there is no package called ‘fastreg’, install it first:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"fastreg"</span>) <span class="co"># once; again if library(fastreg) stops finding it</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="fastreg-versions" class="level3">
+<h3 class="anchored" data-anchor-id="fastreg-versions">Which fastreg version you have</h3>
+<p>fastreg changes quickly, and a few things in this guide depend on its version. Check yours with <code>packageVersion("fastreg")</code> and find its row:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Version</th>
+<th>Where it comes from</th>
+<th><code>read_register()</code> gives you (<code>class()</code> starts with)</th>
+<th>Reinstall duckplyr and duckdb every session?</th>
+<th>Finds a register with no year in its name?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.14.2 or older</td>
+<td>CRAN (the Comprehensive R Archive Network, where R packages are published): <code>install.packages("fastreg")</code> gives 0.14.1 (December 2026)</td>
+<td><code>"tbl_duckdb_connection"</code>: arrow opens the parquet, DuckDB runs the query</td>
+<td>No</td>
+<td>No: <a href="#when-read-register-fails">use the full path</a></td>
+</tr>
+<tr class="even">
+<td>0.14.3 to 0.15.1</td>
+<td><a href="https://github.com/dp-next/fastreg">GitHub</a></td>
+<td><code>"prudent_duckplyr_df"</code>: a duckplyr table, which also says <code>"data.frame"</code> although nothing is fetched yet</td>
+<td>Yes: <a href="./log-in-dst.html#update-duckplyr">Log in to DST</a></td>
+<td>No: <a href="#when-read-register-fails">use the full path</a></td>
+</tr>
+<tr class="odd">
+<td>0.15.2 or newer</td>
+<td><a href="https://github.com/dp-next/fastreg">GitHub</a></td>
+<td>as 0.14.3</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>Both kinds of table are lazy: nothing is in R until <code>collect()</code>. The code in this guide is written for 0.14.1, the version <code>install.packages()</code> gives you. Two differences are known on the newer versions (tested on synthetic data with 0.15.4, December 2026):</p>
+<ul>
+<li><code>rename_with(tolower)</code>, which almost every example starts with, stops before <code>collect()</code> with “No relational implementation for <code>rename_with()</code>”.</li>
+<li><code>%in%</code> directly on a text column works, where 0.14.2 and older stop (<a href="./extraction-step-by-step.html#in-text-column">Read a register</a>).</li>
+</ul>
+</section>
 </section>
 <section id="fastreg-paths" class="level2">
 <h2 class="anchored" data-anchor-id="fastreg-paths">Step 3 - Point fastreg at your registers</h2>
@@ -701,7 +747,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">fastreg.project_workdata_dir =</span> <span class="st">"E:/workdata/[projectnumber]/[your-parquet-folder]/"</span>,</span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">fastreg.project_rawdata_dir =</span> <span class="st">"E:/rawdata/[projectnumber]/"</span></span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>After that, <code>read_register("bef")</code> works by name, with no path in each call. Without the call, fastreg 0.14.1 (the version on CRAN, the Comprehensive R Archive Network, where R packages are published) guesses the two folders from a six-digit project number in the path of your working directory, and it guesses <code>E:/[projectnumber]/workdata/</code>, which is not the layout the paths in this guide follow, so the read finds nothing. Always set the paths: then the script itself also says where its data comes from.</p>
+<p>After that, <code>read_register("bef")</code> works by name, with no path in each call. Without the call, fastreg 0.14.1 (<a href="#fastreg-versions">versions</a>) guesses the two folders from a six-digit project number in the path of your working directory, and it guesses <code>E:/[projectnumber]/workdata/</code>, which is not the layout the paths in this guide follow, so the read finds nothing. Always set the paths: then the script itself also says where its data comes from.</p>
 <p><strong>Set it once, at the top of the script, next to the <code>library()</code> calls.</strong> Every <code>read_register()</code> example in this guide assumes it has been set, and none of them repeat it: two lines of someone else’s project paths in every code block would be noise, and it would suggest the call belongs next to each read rather than once at the top.</p>
 <p>Three things that otherwise cost you time:</p>
 <ul>
@@ -781,8 +827,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>Install fastreg (<a href="#install-fastreg">step 2</a>)</td>
 </tr>
 <tr class="odd">
-<td>At the start of every session</td>
-<td>Reinstall duckplyr and duckdb (<a href="./log-in-dst.html#update-duckplyr">Log in to DST</a>); <code>read_register()</code> uses them from fastreg 0.14.3</td>
+<td>At the start of every session, on fastreg 0.14.3 or newer</td>
+<td>Reinstall duckplyr and duckdb (<a href="./log-in-dst.html#update-duckplyr">Log in to DST</a>, <a href="#fastreg-versions">versions</a>)</td>
 </tr>
 <tr class="even">
 <td>At the top of every script that reads a register</td>
@@ -933,7 +979,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <pre><code>&lt;register&gt;/year=YYYY/part-XXX.parquet</code></pre>
 <p>That <code>year=</code> level is what produces the <code>year</code> column you filter on later. It is a partition marker, not a DST variable and not a date - see <a href="./file-formats.html#year-column">reading a register split by year</a>.</p>
 <p>Both halves count: the <code>year=</code> subfolder and the <code>part-</code> filename. This is not a bug but a deliberate choice. The function is built for data converted with fastreg’s <code>convert()</code>, and is not meant to guess every way parquet files might otherwise be named. If the register is laid out differently - say as one flat folder of parquet files, or with filenames without <code>part-</code> - <code>read_register()</code> cannot see it, no matter how correctly you set the path.</p>
-<p><strong>A register delivered as one file with no year in its name</strong> is a common case (the hospital medication register, SMR, is one). <code>convert()</code> puts it in a folder named <code>year=__HIVE_DEFAULT_PARTITION__</code>, and up to fastreg 0.15.1, which includes the CRAN release 0.14.1, <code>read_register()</code> and <code>list_parquet_datasets()</code> only look for <code>year=</code> followed by four digits, so the register is not found. Open it with <code>read_parquet_dataset()</code> and the full path, as below. From 0.15.2 (installed from <a href="https://github.com/dp-next/fastreg">GitHub</a>) <code>read_register()</code> finds it.</p>
+<p><strong>A register delivered as one file with no year in its name</strong> is a common case (the hospital medication register, SMR, is one). <code>convert()</code> puts it in a folder named <code>year=__HIVE_DEFAULT_PARTITION__</code>. Before fastreg 0.15.2 <code>read_register()</code> and <code>list_parquet_datasets()</code> only look for <code>year=</code> followed by four digits, so the register is not found (<a href="#fastreg-versions">versions</a>). Open it with <code>read_parquet_dataset()</code> and the full path, as below.</p>
 <p>In that case you use one of fastreg’s two other reading functions:</p>
 <table class="caption-top table">
 <colgroup>
@@ -966,7 +1012,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>All three hand you a lazy <strong>DuckDB table</strong>, so the rest of your code is exactly the same whichever one you use. What kind of DuckDB table depends on the fastreg version: up to 0.14.2 (which includes the CRAN release, 0.14.1) it is a <code>tbl_duckdb_connection</code> made through arrow; from 0.14.3 (installed from <a href="https://github.com/dp-next/fastreg">GitHub</a>) it is a duckplyr data frame whose <code>class()</code> starts with <code>"prudent_duckplyr_df"</code>. Check yours with <code>packageVersion("fastreg")</code>.</p>
+<p>All three hand you a lazy <strong>DuckDB table</strong>, so the rest of your code is exactly the same whichever one you use. Which kind of DuckDB table depends on the fastreg version (<a href="#fastreg-versions">versions</a>).</p>
 <div class="callout callout-style-simple callout-important">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
