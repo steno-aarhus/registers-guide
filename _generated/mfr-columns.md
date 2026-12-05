@@ -13,7 +13,7 @@
 | [`flerfoldsfoedsel_beregnet`](#var-mfr-flerfoldsfoedsel_beregnet) | character | code | Child's order in a multiple birth (derived) |  |
 | [`gestationsalder_dage`](#var-mfr-gestationsalder_dage) | numeric | value | Gestational age in days |  |
 | `hoejde_moder` | numeric | value | Mother's height (cm) | 2003 to 2018 |
-| `laengde_barn` | character | code | Child's length (cm) |  |
+| `laengde_barn` | numeric | value | Child's length (cm) |  |
 | [`paritet`](#var-mfr-paritet) | numeric | value | Parity: completed pregnancies including stillbirths, counting this birth |  |
 | [`rygerstatus_moder`](#var-mfr-rygerstatus_moder) | character | code | Mother's smoking status in pregnancy |  |
 | `vaegt_barn` | numeric | value | Child's weight (grams) |  |
