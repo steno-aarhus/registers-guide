@@ -5,7 +5,11 @@
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
 | **`recnum`** | character | join key | Contact identifier |
-| `c_ulyk` | character | code | Accident/injury code |
+| [`c_ulyk`](#var-t_psyk_ulyk-c_ulyk) | character | code | Accident/injury code |
+
+**Worth knowing about the columns above:**
+
+- []{#var-t_psyk_ulyk-c_ulyk}**`c_ulyk`:** One accident code per row, covering all the accident information on the contact: what kind of accident it was and its circumstances, such as place, injury mechanism and mode of transport. Before 2000 the same information sat in separate columns on the contact table. DST does not name the classification; the categories match SKS's classification of external causes of injury, the EU codes (EUA activity, EUB injury mechanism, EUG place of injury and so on; see the [SKS browser](https://medinfo.dk/sks/brows.php)). A code can change meaning over time, so DST looks up the version valid on the contact's discharge date.
 
 <details>
 <summary>All other columns (2)</summary>

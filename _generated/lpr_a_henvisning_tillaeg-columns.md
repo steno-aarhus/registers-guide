@@ -4,7 +4,11 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| `HENV_AARSAG_TILL` | character | code | Referral reason addendum code |
+| [`HENV_AARSAG_TILL`](#var-lpr_a_henvisning_tillaeg-henv_aarsag_till) | character | code | Referral reason addendum code |
+
+**Worth knowing about the columns above:**
+
+- []{#var-lpr_a_henvisning_tillaeg-henv_aarsag_till}**`HENV_AARSAG_TILL`:** An add-on code (tillaegskode) to the referral reason on a contact or course. Recording a referral reason is generally voluntary, and Sundhedsdatastyrelsen found no contact with one when it wrote its guidance in March 2022, so expect this table to be sparse or empty.
 
 <details>
 <summary>All other columns (4)</summary>

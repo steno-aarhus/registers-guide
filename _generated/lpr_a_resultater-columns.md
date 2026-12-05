@@ -4,7 +4,11 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| `RES_INDB` | character | code | Result report type code |
+| [`RES_INDB`](#var-lpr_a_resultater-res_indb) | character | code | Result report type code |
+
+**Worth knowing about the columns above:**
+
+- []{#var-lpr_a_resultater-res_indb}**`RES_INDB`:** Which mandatory result report this row belongs to, as an SKS code from the RAA branch. RAA01 is the cancer notification, RAA02 and RAA03 the birth reports for mother and child, RAA04 abortion, RAA05 injury and RAA08 implants; the list runs to RAA13 and grows over time. In LPR3 these reports replace the mandatory add-on codes, accident fields and birth table of LPR2. Look codes up in the [SKS browser](https://medinfo.dk/sks/brows.php).
 
 <details>
 <summary>All other columns (22)</summary>
