@@ -49,7 +49,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -577,7 +577,8 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#what-is-an-analysis-ready-dataset" id="toc-what-is-an-analysis-ready-dataset" class="nav-link active" data-scroll-target="#what-is-an-analysis-ready-dataset">What is an analysis-ready dataset?</a>
+  <li><a href="#join-key" id="toc-join-key" class="nav-link active" data-scroll-target="#join-key">The join key: <code>pnr</code>, or <code>pnr</code> and <code>index_date</code></a></li>
+  <li><a href="#what-is-an-analysis-ready-dataset" id="toc-what-is-an-analysis-ready-dataset" class="nav-link" data-scroll-target="#what-is-an-analysis-ready-dataset">What is an analysis-ready dataset?</a>
   <ul class="collapse">
   <li><a href="#what-have-you-already-saved" id="toc-what-have-you-already-saved" class="nav-link" data-scroll-target="#what-have-you-already-saved">What have you already saved?</a></li>
   </ul></li>
@@ -625,13 +626,23 @@ ul.task-list li input[type="checkbox"] {
 <p>You arrive at this part of the guide with separate RDS (R’s own file format, .rds) files: your cohort from <a href="./build-study-population.html">Build your study population</a> and the variables you extracted in <a href="./extract-variables.html">Extract variables</a> - outcomes, socioeconomics and comorbidity (sex and date of birth are already in the cohort file). You leave with one analysis-ready dataset ready for <a href="./analysis.html">Analysis</a>.</p>
 <p>Before you can analyse, you need to:</p>
 <ol type="1">
-<li>Shape each extract into <strong>one row per person</strong> (most registers are in long format with many rows per person)</li>
+<li>Shape each extract into <strong>one row per cohort row</strong>: one row per person, or per person and index date if a <code>pnr</code> is in your cohort more than once (most registers are in long format with many rows per person)</li>
 <li>Assemble them into <strong>one analysis-ready dataset</strong> with <code>left_join()</code></li>
 </ol>
 <p>That is what this part of the guide is about. The technique for step 1 is either <code>group_by() + slice()</code> or <code>pivot_wider()</code> - the choice depends on what you want out of the register. Step 2 is a <code>left_join()</code> onto the cohort, so everyone in the cohort is kept.</p>
+<section id="join-key" class="level2">
+<h2 class="anchored" data-anchor-id="join-key">The join key: <code>pnr</code>, or <code>pnr</code> and <code>index_date</code></h2>
+<p>One rule decides which columns an extract carries and what you join it on:</p>
+<ul>
+<li><strong>Measured relative to the index date</strong> (an outcome after index, a covariate at baseline, comorbidity in a lookback window, costs during follow-up): carry <code>pnr</code> and <code>index_date</code> together, from the extraction to the join.</li>
+<li><strong>Belongs to the person, whatever the date</strong> (date of birth, sex, date of death): <code>pnr</code> alone.</li>
+</ul>
+<p>The reason is matching with replacement. The same <code>pnr</code> can then be in your cohort several times, once per matched set, each time with its own index date. A value keyed on <code>pnr</code> alone is attached to all of those rows, including the ones where it was measured in the wrong window, and nothing warns you. When every <code>pnr</code> is in the cohort once, the two keys give the same result, so use <code>pnr</code> and <code>index_date</code> anyway: the code then keeps working if the design changes.</p>
+<p>Some functions take a single id column, for example <code>survival::tmerge()</code> or <code>EpiForsk::charlson_score()</code>. For those, give each cohort row its own id first, <code>mutate(row_id = row_number())</code>, and join the result back on <code>row_id</code>.</p>
+</section>
 <section id="what-is-an-analysis-ready-dataset" class="level2">
 <h2 class="anchored" data-anchor-id="what-is-an-analysis-ready-dataset">What is an analysis-ready dataset?</h2>
-<p>An analysis-ready dataset has <strong>one row per person</strong> and <strong>one column per variable</strong> - what we call <em>wide format</em>:</p>
+<p>An analysis-ready dataset has <strong>one row per person</strong> (per person and index date, if a <code>pnr</code> repeats) and <strong>one column per variable</strong> - what we call <em>wide format</em>:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 5%">
@@ -742,7 +753,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>The goal of these pages is to assemble them into one dataset with <code>left_join()</code> - one new column per file. The cohort is the backbone: each extract is joined on via <code>pnr</code> (or <code>pnr</code> + <code>index_date</code> when the value is measured at index) and adds its columns - all cohort members are kept, and people with no match get <code>NA</code>.</p>
+<p>The goal of these pages is to assemble them into one dataset with <code>left_join()</code> - one new column per file. The cohort is the backbone: each extract is joined on via <code>pnr</code> + <code>index_date</code> (or <code>pnr</code> alone for a value that belongs to the person, see <a href="#join-key">the join key</a>) and adds its columns - all cohort members are kept, and people with no match get <code>NA</code>.</p>
 <div class="callout callout-style-simple callout-important">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">

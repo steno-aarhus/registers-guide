@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-04">
+<meta name="dcterms.date" content="2026-12-05">
 <meta name="description" content="Healthcare costs from Danish registers: DRG-priced hospital contacts at Statistics Denmark (DST), the tariff year in the LPR3 DRG files, contact or hospital-course prices, and what a DRG price covers.">
 
 <title>Healthcare costs from Danish registers (DRG at DST) – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -646,7 +646,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 4, 2026</p>
+      <p class="date">December 5, 2026</p>
     </div>
   </div>
   
@@ -659,7 +659,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>Use this page if your study needs healthcare costs per person. The registers hold no single cost variable: costs are assembled from several sources, each priced in its own way. This page says where the costs are, and how to read the DRG (Diagnosis Related Groups) registers at Statistics Denmark (DST), which put a price on hospital contacts.</p>
-<p><strong>Before this page:</strong> <code>cohort</code>, one row per person with <code>pnr</code>, <code>index_date</code> and <code>censor_date</code> (<a href="./joins.html#follow-up-time">Join extracts and define follow-up</a>).</p>
+<p><strong>Before this page:</strong> <code>cohort</code>, one row per person (per person and index date, if a <code>pnr</code> repeats) with <code>pnr</code>, <code>index_date</code> and <code>censor_date</code> (<a href="./joins.html#follow-up-time">Join extracts and define follow-up</a>).</p>
 <p>Looking for how to analyse costs once you have them: models, censoring, price year? That is on <a href="./analysing-costs.html">Analysing costs</a>.</p>
 <div class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
@@ -811,42 +811,46 @@ The other consistent way: one tariff system
 </section>
 <section id="cost-per-person" class="level2">
 <h2 class="anchored" data-anchor-id="cost-per-person">From the registers to a cost per person</h2>
-<p>The recipe below takes the hospital courses in <code>DRG_SGHFORLOB</code> (the <a href="#drg-price-level">course price</a>), with each activity year priced in its own tariff year (see <a href="#drg-tariff-year">above</a>). It keeps the courses that ended during each person’s follow-up, brings the prices to one price year and sums them per person. A course counts in the year it ended, as <code>aktivitetsaar</code> does. This is somatic hospital care only: add the other sources the same way, with their gaps in mind (<a href="#sources">where costs come from</a>). For 2002 to 2017, the same filter on follow-up needs the dates of <code>DRGSOMA_HEL</code> and <code>DRGSOMA_AMB</code>, which a delivery may lack (<a href="#drg-lpr2-dates">LPR2 DRG costs</a>). If your follow-up is longer than a year, discount each course before the sum (<a href="./analysing-costs.html#discounting">Discounting</a>).</p>
+<p>The recipe below takes the hospital courses in <code>DRG_SGHFORLOB</code> (the <a href="#drg-price-level">course price</a>), with each activity year priced in its own tariff year (see <a href="#drg-tariff-year">above</a>). It keeps the courses that ended during each person’s follow-up, brings the prices to one price year and sums them per person and index date (<a href="./data-manipulation.html#join-key">the join key</a>). A course counts in the year it ended, as <code>aktivitetsaar</code> does. This is somatic hospital care only: add the other sources the same way, with their gaps in mind (<a href="#sources">where costs come from</a>). For 2002 to 2017, the same filter on follow-up needs the dates of <code>DRGSOMA_HEL</code> and <code>DRGSOMA_AMB</code>, which a delivery may lack (<a href="#drg-lpr2-dates">LPR2 DRG costs</a>). If your follow-up is longer than a year, discount each course before the sum (<a href="./analysing-costs.html#discounting">Discounting</a>).</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readr)   <span class="co"># read_csv()</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># cohort: one row per person with pnr, index_date and censor_date (the end of</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># follow-up, defined on Join extracts and define follow-up)</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># price_index: one row per year with the columns year and index, taken from</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># StatBank PRIS8 or the Danish Regions' health price index (see Analysing costs)</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>price_index <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"path/to/price_index.csv"</span>)</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>PRICE_YEAR  <span class="ot">&lt;-</span> <span class="dv">2024</span>                                  <span class="co"># the price year you report in</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>base_index  <span class="ot">&lt;-</span> price_index<span class="sc">$</span>index[price_index<span class="sc">$</span>year <span class="sc">==</span> PRICE_YEAR]</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>courses <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"drg_sghforlob"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="co"># year is the tariff year (the year in the file name). Keep each activity year</span></span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="co"># from the file with the same tariff year; 2019 and 2020 come from the 2021 file</span></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> aktivitetsaar <span class="sc">|</span> (aktivitetsaar <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">2019</span>, <span class="dv">2020</span>) <span class="sc">&amp;</span> year <span class="sc">==</span> <span class="dv">2021</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(cohort <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, <span class="at">tariff_year =</span> year, <span class="at">course_end =</span> udtidspunkt_drgsghf,</span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>         <span class="at">cost =</span> totalpris_drgsghf) <span class="sc">%&gt;%</span></span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">course_end =</span> <span class="fu">as.Date</span>(course_end))          <span class="co"># datetime -&gt; date, now in R</span></span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>hospital_cost <span class="ot">&lt;-</span> courses <span class="sc">%&gt;%</span></span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(cohort <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, index_date, censor_date), <span class="at">by =</span> <span class="st">"pnr"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(course_end <span class="sc">&gt;</span> index_date, course_end <span class="sc">&lt;=</span> censor_date) <span class="sc">%&gt;%</span>   <span class="co"># ended during follow-up</span></span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(price_index, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"tariff_year"</span> <span class="ot">=</span> <span class="st">"year"</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">cost =</span> cost <span class="sc">*</span> base_index <span class="sc">/</span> index) <span class="sc">%&gt;%</span>      <span class="co"># from tariff-year prices to PRICE_YEAR prices</span></span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">hospital_cost =</span> <span class="fu">sum</span>(cost), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="co"># A person with no course during follow-up has a cost of 0, not a missing value</span></span>
-<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
-<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(hospital_cost, <span class="at">by =</span> <span class="st">"pnr"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">hospital_cost =</span> <span class="fu">coalesce</span>(hospital_cost, <span class="dv">0</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># cohort: one row per person (per person and index date, if a pnr repeats) with</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># pnr, index_date and censor_date (the end of follow-up, defined on Join</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># extracts and define follow-up)</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># price_index: one row per year with the columns year and index, taken from</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># StatBank PRIS8 or the Danish Regions' health price index (see Analysing costs)</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>price_index <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"path/to/price_index.csv"</span>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>PRICE_YEAR  <span class="ot">&lt;-</span> <span class="dv">2024</span>                                  <span class="co"># the price year you report in</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>base_index  <span class="ot">&lt;-</span> price_index<span class="sc">$</span>index[price_index<span class="sc">$</span>year <span class="sc">==</span> PRICE_YEAR]</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>courses <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"drg_sghforlob"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="co"># year is the tariff year (the year in the file name). Keep each activity year</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  <span class="co"># from the file with the same tariff year; 2019 and 2020 come from the 2021 file</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> aktivitetsaar <span class="sc">|</span> (aktivitetsaar <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">2019</span>, <span class="dv">2020</span>) <span class="sc">&amp;</span> year <span class="sc">==</span> <span class="dv">2021</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(cohort <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, <span class="at">tariff_year =</span> year, <span class="at">course_end =</span> udtidspunkt_drgsghf,</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>         <span class="at">cost =</span> totalpris_drgsghf) <span class="sc">%&gt;%</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">course_end =</span> <span class="fu">as.Date</span>(course_end))          <span class="co"># datetime -&gt; date, now in R</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="co"># Costs are counted relative to each index date, so the key is pnr + index_date:</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="co"># a pnr in the cohort twice gets each follow-up period summed on its own.</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>hospital_cost <span class="ot">&lt;-</span> courses <span class="sc">%&gt;%</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(cohort <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, index_date, censor_date), <span class="at">by =</span> <span class="st">"pnr"</span>,</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>             <span class="at">relationship =</span> <span class="st">"many-to-many"</span>) <span class="sc">%&gt;%</span>      <span class="co"># every course meets every index date of that pnr</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(course_end <span class="sc">&gt;</span> index_date, course_end <span class="sc">&lt;=</span> censor_date) <span class="sc">%&gt;%</span>   <span class="co"># ended during follow-up</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(price_index, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"tariff_year"</span> <span class="ot">=</span> <span class="st">"year"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">cost =</span> cost <span class="sc">*</span> base_index <span class="sc">/</span> index) <span class="sc">%&gt;%</span>      <span class="co"># from tariff-year prices to PRICE_YEAR prices</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr, index_date) <span class="sc">%&gt;%</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">hospital_cost =</span> <span class="fu">sum</span>(cost), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a><span class="co"># A person with no course during follow-up has a cost of 0, not a missing value</span></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(hospital_cost, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">hospital_cost =</span> <span class="fu">coalesce</span>(hospital_cost, <span class="dv">0</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Check before you go on: count the courses per <code>tariff_year</code> (each activity year should come from one file only), and look at <code>price_index</code> for every <code>tariff_year</code> you have, since a year missing from it gives a missing cost. How to analyse the result is on <a href="./analysing-costs.html">Analysing costs</a>.</p>
 </section>
 <section id="see-also" class="level2">

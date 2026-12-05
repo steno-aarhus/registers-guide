@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -620,13 +620,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#bef-alone-cannot-decide-residence" id="toc-bef-alone-cannot-decide-residence" class="nav-link" data-scroll-target="#bef-alone-cannot-decide-residence">BEF alone cannot decide residence</a></li>
   <li><a href="#use-bef-and-vnds-together" id="toc-use-bef-and-vnds-together" class="nav-link" data-scroll-target="#use-bef-and-vnds-together">Use BEF and VNDS together</a></li>
-  <li><a href="#code-the-source-population-at-study-start" id="toc-code-the-source-population-at-study-start" class="nav-link" data-scroll-target="#code-the-source-population-at-study-start">Code: the source population at study start</a></li>
+  <li><a href="#person-table" id="toc-person-table" class="nav-link" data-scroll-target="#person-table">Code: the person table, migrations and residence</a></li>
   </ul></li>
   <li><a href="#step-2---identify-the-exposed-or-cases" id="toc-step-2---identify-the-exposed-or-cases" class="nav-link" data-scroll-target="#step-2---identify-the-exposed-or-cases">Step 2 - Identify the exposed (or cases)</a></li>
   <li><a href="#step-3---exclude-prevalent-cases" id="toc-step-3---exclude-prevalent-cases" class="nav-link" data-scroll-target="#step-3---exclude-prevalent-cases">Step 3 - Exclude prevalent cases</a>
   <ul class="collapse">
   <li><a href="#code-exclude-prevalent-cases-with-a-function" id="toc-code-exclude-prevalent-cases-with-a-function" class="nav-link" data-scroll-target="#code-exclude-prevalent-cases-with-a-function">Code: exclude prevalent cases with a function</a></li>
   </ul></li>
+  <li><a href="#step-4" id="toc-step-4" class="nav-link" data-scroll-target="#step-4">Step 4 - Apply the inclusion criteria on the index date</a></li>
   <li><a href="#participant-flow-diagram-strobe" id="toc-participant-flow-diagram-strobe" class="nav-link" data-scroll-target="#participant-flow-diagram-strobe">Participant flow diagram (STROBE)</a></li>
   <li><a href="#what-now-choose-your-design" id="toc-what-now-choose-your-design" class="nav-link" data-scroll-target="#what-now-choose-your-design">Next step depends on your design</a></li>
   <li><a href="#save-cohort" id="toc-save-cohort" class="nav-link" data-scroll-target="#save-cohort">No comparison group: save the cohort file</a></li>
@@ -729,9 +730,9 @@ What is an index date?
 <p>The rule is therefore a default with exceptions: resident since birth, unless VNDS says otherwise. For each person, find the latest VNDS event before the index date:</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 37%">
-<col style="width: 27%">
-<col style="width: 34%">
+<col style="width: 60%">
+<col style="width: 17%">
+<col style="width: 22%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -752,9 +753,19 @@ What is an index date?
 <td>-</td>
 </tr>
 <tr class="odd">
-<td>no events</td>
+<td>none, and no events at all</td>
 <td>Yes</td>
 <td>the date of birth</td>
+</tr>
+<tr class="even">
+<td>none, and the first event is an emigration</td>
+<td>Yes</td>
+<td>the date of birth</td>
+</tr>
+<tr class="odd">
+<td>none, and the first event is an immigration (born abroad)</td>
+<td>No</td>
+<td>-</td>
 </tr>
 </tbody>
 </table>
@@ -795,77 +806,131 @@ What is an index date?
 </div>
 </div>
 </section>
-<section id="code-the-source-population-at-study-start" class="level3">
-<h3 class="anchored" data-anchor-id="code-the-source-population-at-study-start">Code: the source population at study start</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 1: the source population at study start (BEF + VNDS) --------------------</span></span>
+<section id="person-table" class="level3">
+<h3 class="anchored" data-anchor-id="person-table">Code: the person table, migrations and residence</h3>
+<p>This code makes the four things every design builds on. It keeps the registers lazy and only fetches the people you ask for, so nothing here pulls the whole population into R:</p>
+<ul>
+<li><code>persons</code>: one row per person with date of birth, sex and date of death.</li>
+<li><code>migrations</code>: every immigration and emigration.</li>
+<li><code>residence_spells()</code>: the residence rule above, written as periods. A spell starts at birth or at an immigration and ends at the next migration event.</li>
+<li><code>eligible_on()</code>: for each person and date, the age, whether the person was alive and resident, and the years of continuous residence up to that date.</li>
+</ul>
+<p>Step 4 uses <code>eligible_on()</code> for the exposed. <a href="./comparison-cohort.html">Comparison cohort</a> and <a href="./case-control.html">Case-control</a> reuse the first three to build their pools.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 1: the person table, migrations and residence ---------------------------</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)   <span class="co"># the verbs are translated to SQL and run in DuckDB</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Here residence is decided at ONE fixed date: study start. That is the simplest</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># version, and it gives a list at person level. If each person has their own index</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># date the rule is the same - but the date only exists later, see the note below</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># the code.</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>STUDY_START <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">"2010-01-01"</span>)   <span class="co"># we choose: first day of the study</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 1.1 The population and date of birth (BEF, all snapshots combined) -----------</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co"># One row per person across ALL snapshots. Using a single year's snapshot loses</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># those who moved home later that year. BEF can correct a birth date (or sex)</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co"># between snapshots, so distinct(pnr, foed_dag, koen) could give a person two</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co"># rows: take each person's latest snapshot, which holds the corrected value.</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"bef"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(referencetid, <span class="at">n =</span> <span class="dv">1</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, foed_dag, koen)</span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="co"># 1.2 Latest migration event BEFORE study start --------------------------------</span></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Everything is lazy: DuckDB does the lookup, and we only fetch the result at the</span></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="co"># end. Pulling VNDS into R first fills memory for no reason.</span></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>vnds <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"vnds"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, indud_kode, haend_dato)</span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>latest_event <span class="ot">&lt;-</span> vnds <span class="sc">%&gt;%</span></span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(haend_dato <span class="sc">&lt;=</span> STUDY_START) <span class="sc">%&gt;%</span>                 <span class="co"># only events before study start</span></span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(haend_dato, <span class="at">n =</span> <span class="dv">1</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span>   <span class="co"># the latest of them</span></span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, <span class="at">last_code =</span> indud_kode, <span class="at">last_date =</span> haend_dato)</span>
-<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="co"># 1.3 Date of death (DOD) -------------------------------------------------------</span></span>
-<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="co"># BEF and VNDS do not remove the dead: a person who died before study start still</span></span>
-<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="co"># has old BEF snapshots and no VNDS exit. DOD is applied on top.</span></span>
-<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>dod <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"dod"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, <span class="at">death_date =</span> doddato)</span>
-<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="co"># 1.4 Decide residence and apply the criteria ----------------------------------</span></span>
-<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a><span class="co"># left_join: people WITHOUT events get NA - and NA here means "never left",</span></span>
-<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="co"># i.e. resident since birth. That is the default, not an exception.</span></span>
-<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>source_population <span class="ot">&lt;-</span> bef <span class="sc">%&gt;%</span></span>
-<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(latest_event, <span class="at">by =</span> <span class="st">"pnr"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(dod, <span class="at">by =</span> <span class="st">"pnr"</span>) <span class="sc">%&gt;%</span>                         <span class="co"># NA = not dead</span></span>
-<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">is.na</span>(death_date) <span class="sc">|</span> death_date <span class="sc">&gt;</span> STUDY_START) <span class="sc">%&gt;%</span>  <span class="co"># alive at study start</span></span>
-<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>    <span class="at">resident       =</span> <span class="fu">is.na</span>(last_code) <span class="sc">|</span> last_code <span class="sc">==</span> <span class="st">"I"</span>,   <span class="co"># no event OR last one was an entry</span></span>
-<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>    <span class="at">resident_since =</span> <span class="fu">if_else</span>(<span class="fu">is.na</span>(last_code), foed_dag, last_date)</span>
-<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(resident) <span class="sc">%&gt;%</span>                                                 <span class="co"># resident at study start</span></span>
-<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">as.numeric</span>(STUDY_START <span class="sc">-</span> resident_since) <span class="sc">/</span> <span class="fl">365.25</span> <span class="sc">&gt;=</span> <span class="dv">5</span>) <span class="sc">%&gt;%</span>   <span class="co"># 5 years continuous residence</span></span>
-<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()   <span class="co"># only now is data pulled into RAM</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 1.1 The person table: one row per person (lazy - nothing is read in yet) -----</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># BEF can correct a birth date (or sex) between snapshots, so take each person's</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># latest snapshot, which holds the corrected value.</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>dod <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"dod"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, <span class="at">death_date =</span> doddato)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>persons <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"bef"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(referencetid, <span class="at">n =</span> <span class="dv">1</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span>   <span class="co"># latest snapshot per person</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, foed_dag, koen) <span class="sc">%&gt;%</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(dod, <span class="at">by =</span> <span class="st">"pnr"</span>)                               <span class="co"># NA = no registered death</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="co"># 1.2 All migration events: one row per immigration ("I") or emigration ("U") --</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>migrations <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"vnds"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, indud_kode, haend_dato)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="co"># 1.3 Residence spells: one row per period of residence in Denmark --------------</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="co"># A spell starts at birth or at an immigration and ends at the next migration</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="co"># event (NA = no later event: still resident). A person whose first event is an</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="co"># immigration was born abroad, so they get no spell from birth.</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="co"># Only the people in 'pnrs' are fetched: pass the pnr's you need.</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="co"># join_by(closest()) needs dplyr 1.1.0 or newer.</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>residence_spells <span class="ot">&lt;-</span> <span class="cf">function</span>(pnrs, persons, migrations) {</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  ids <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">pnr =</span> <span class="fu">unique</span>(pnrs))</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>  people <span class="ot">&lt;-</span> persons <span class="sc">%&gt;%</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>    <span class="fu">semi_join</span>(ids, <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span>   <span class="co"># copy = TRUE sends ids into DuckDB</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(pnr, foed_dag) <span class="sc">%&gt;%</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>    <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">foed_dag =</span> <span class="fu">as.Date</span>(foed_dag))</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>  events <span class="ot">&lt;-</span> migrations <span class="sc">%&gt;%</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>    <span class="fu">semi_join</span>(ids, <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>    <span class="fu">collect</span>()</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Born abroad = the first migration event is an immigration</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>  born_abroad <span class="ot">&lt;-</span> events <span class="sc">%&gt;%</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>    <span class="fu">slice_min</span>(haend_dato, <span class="at">n =</span> <span class="dv">1</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span>   <span class="co"># each person's first event</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(indud_kode <span class="sc">==</span> <span class="st">"I"</span>)</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_rows</span>(</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>    people <span class="sc">%&gt;%</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>      <span class="fu">anti_join</span>(born_abroad, <span class="at">by =</span> <span class="st">"pnr"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(pnr, <span class="at">spell_start =</span> foed_dag),                      <span class="co"># from birth</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>    events <span class="sc">%&gt;%</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>      <span class="fu">filter</span>(indud_kode <span class="sc">==</span> <span class="st">"I"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(pnr, <span class="at">spell_start =</span> haend_dato)                     <span class="co"># from each immigration</span></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>    <span class="fu">left_join</span>(events <span class="sc">%&gt;%</span> <span class="fu">distinct</span>(pnr, <span class="at">spell_end =</span> haend_dato),       <span class="co"># distinct: two events on one date give one end</span></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>              <span class="fu">join_by</span>(pnr, <span class="fu">closest</span>(spell_start <span class="sc">&lt;</span> spell_end)))   <span class="co"># the next migration event after the start</span></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="co"># 1.4 Eligible on a given date --------------------------------------------------</span></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a><span class="co"># dates: one row per person and date, with the columns pnr and index_date.</span></span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a><span class="co"># Adds date of birth, sex and date of death, and on that date: age, alive,</span></span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a><span class="co"># resident (inside a residence spell) and years of continuous residence.</span></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a><span class="co"># An event ON the date counts: an emigration on the index date means not resident.</span></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>eligible_on <span class="ot">&lt;-</span> <span class="cf">function</span>(dates, persons, migrations) {</span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>  people <span class="ot">&lt;-</span> persons <span class="sc">%&gt;%</span></span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>    <span class="fu">semi_join</span>(dates <span class="sc">%&gt;%</span> <span class="fu">distinct</span>(pnr), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>    <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">foed_dag =</span> <span class="fu">as.Date</span>(foed_dag), <span class="at">death_date =</span> <span class="fu">as.Date</span>(death_date))</span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>  spells <span class="ot">&lt;-</span> <span class="fu">residence_spells</span>(dates<span class="sc">$</span>pnr, persons, migrations) <span class="sc">%&gt;%</span></span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">spell_end =</span> <span class="fu">coalesce</span>(spell_end, <span class="fu">as.Date</span>(<span class="st">"9999-12-31"</span>)))   <span class="co"># open spell = no end</span></span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>  dates <span class="sc">%&gt;%</span></span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>    <span class="fu">left_join</span>(people, <span class="at">by =</span> <span class="st">"pnr"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>    <span class="fu">left_join</span>(spells, <span class="fu">join_by</span>(pnr, index_date <span class="sc">&gt;=</span> spell_start, index_date <span class="sc">&lt;</span> spell_end)) <span class="sc">%&gt;%</span>   <span class="co"># the spell the date falls in</span></span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>      <span class="at">age_at_index   =</span> <span class="fu">as.numeric</span>(index_date <span class="sc">-</span> foed_dag) <span class="sc">/</span> <span class="fl">365.25</span>,</span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a>      <span class="at">alive          =</span> <span class="fu">is.na</span>(death_date) <span class="sc">|</span> death_date <span class="sc">&gt;</span> index_date,</span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>      <span class="at">resident       =</span> <span class="sc">!</span><span class="fu">is.na</span>(spell_start),                            <span class="co"># no spell on the date = not resident</span></span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>      <span class="at">years_resident =</span> <span class="fu">as.numeric</span>(index_date <span class="sc">-</span> spell_start) <span class="sc">/</span> <span class="fl">365.25</span>   <span class="co"># continuous residence; NA if not resident</span></span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">%&gt;%</span></span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(<span class="sc">-</span>spell_start, <span class="sc">-</span>spell_end)</span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<details>
+<summary>
+Your project has <code>vnds_hist</code>, <code>vnds_ind</code> and <code>vnds_ud</code> instead of <code>vnds</code>
+</summary>
+<p>DST (Statistics Denmark) closed VNDS in February 2026 and split it into <code>vnds_hist</code> (both directions, 1973 to 2004), <code>vnds_ind</code> (immigrations from 2005) and <code>vnds_ud</code> (emigrations from 2005); <a href="./register-reference.html#vnds">VNDS in Registers and variables</a> explains why. Build <code>migrations</code> from the three instead, and do not add the old <code>vnds</code>: the same migration would be counted twice. The two new registers have no <code>indud_kode</code>, because every row is one direction, so the code adds it. Count <code>indud_kode</code> in your own <code>vnds_hist</code> before you rely on <code>"I"</code> and <code>"U"</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1.2 with the registers that replaced VNDS -------------------------------------</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>migrations <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"vnds_hist"</span>) <span class="sc">%&gt;%</span>                 <span class="co"># 1973-2004, same columns as the old VNDS</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, indud_kode, haend_dato) <span class="sc">%&gt;%</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">union_all</span>(<span class="fu">read_register</span>(<span class="st">"vnds_ind"</span>) <span class="sc">%&gt;%</span>                     <span class="co"># immigrations from 2005</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>              <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>              <span class="fu">transmute</span>(pnr, <span class="at">indud_kode =</span> <span class="st">"I"</span>, haend_dato)) <span class="sc">%&gt;%</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">union_all</span>(<span class="fu">read_register</span>(<span class="st">"vnds_ud"</span>) <span class="sc">%&gt;%</span>                      <span class="co"># emigrations from 2005</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>              <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>              <span class="fu">transmute</span>(pnr, <span class="at">indud_kode =</span> <span class="st">"U"</span>, haend_dato))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<p><strong>Check the functions on a few people before you trust them.</strong> Pick some with several migration events and compare <code>residence_spells()</code> with their rows in <code>migrations</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>check_pnrs <span class="ot">&lt;-</span> migrations <span class="sc">%&gt;%</span> <span class="fu">count</span>(pnr) <span class="sc">%&gt;%</span> <span class="fu">filter</span>(n <span class="sc">&gt;=</span> <span class="dv">3</span>) <span class="sc">%&gt;%</span> <span class="fu">head</span>(<span class="dv">5</span>) <span class="sc">%&gt;%</span> <span class="fu">collect</span>() <span class="sc">%&gt;%</span> <span class="fu">pull</span>(pnr)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>migrations <span class="sc">%&gt;%</span> <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> check_pnrs), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="fu">collect</span>() <span class="sc">%&gt;%</span> <span class="fu">arrange</span>(pnr, haend_dato)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">residence_spells</span>(check_pnrs, persons, migrations) <span class="sc">%&gt;%</span> <span class="fu">arrange</span>(pnr, spell_start)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-simple callout-note">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Does each person have their own index date?</strong> Then the same rule applies, but it has to be used where the date exists, not here. The index date is not a property of the person:</p>
+<p><strong>Residence is decided on each person’s own date, never once for everyone.</strong> The index date is not a property of the person:</p>
 <ul>
-<li><strong>The exposed</strong> get their index date in Step 2 (the exposure date). Residence is therefore decided for them when you prepare the exposed on <a href="./comparison-cohort.html">Comparison cohort</a>.</li>
-<li><strong>Comparison persons</strong> are only assigned an index date at the match itself, and the <em>same</em> person can be a candidate at several different index dates - and be resident at one but not the other. So residence is decided per (person, index date) at match time on <a href="./comparison-cohort.html">Comparison cohort</a>, never once and for all.</li>
+<li><strong>The exposed</strong> get their index date in Step 2 (the exposure date), and Step 4 below applies <code>eligible_on()</code> to them on that date.</li>
+<li><strong>Comparison persons and controls</strong> are only assigned an index date at the match itself, and the <em>same</em> person can be a candidate at several different index dates, and be resident at one but not the other. So <a href="./comparison-cohort.html">Comparison cohort</a> and <a href="./case-control.html">Case-control</a> give each person one row per residence spell, and the matching function checks the spell on each date.</li>
 </ul>
-<p>So the source population here is at person level, while eligibility at index is at the level of person and date.</p>
 </div>
 </div>
 </div>
@@ -917,94 +982,94 @@ What is an index date?
 Example A: exposure defined by a surgery or procedure (SKS codes, the Danish health care classification)
 </summary>
 <p><code>lpr_sksopr</code> holds the procedure code (<code>c_opr</code>) and <code>recnum</code>, but not <code>pnr</code> or date; those are in <code>lpr_adm</code>. So you join the two on <code>recnum</code> to get person, date and procedure together, the same pattern as for diagnoses, see <a href="./understand-lpr.html#contact-and-diagnosis-tables">Understand LPR</a>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 2A: identify the exposed via SKS codes ----------------------------------</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register - read a register by name</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)   <span class="co"># filter, select, group_by, slice, ungroup, bind_rows, mutate</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># without fastreg: open_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/&lt;register&gt;/") %&gt;% rename_with(tolower) for each register</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Adapt these codes to your study</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Code texts from the SKS browser (medinfo.dk/sks/brows.php). Check the validity</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># dates for your study period in SKS: KJDF40/KJDF41 are not in the 2005 edition of the</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># SKS operation classification, so they cannot catch sleeve operations before</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co"># they were introduced.</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>RYGB     <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"KJDF10"</span>, <span class="st">"KJDF11"</span>) <span class="co"># "Gastric bypass", "Laparoskopisk gastric bypass"</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>SG       <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"KJDF40"</span>, <span class="st">"KJDF41"</span>) <span class="co"># "Sleeve gastrektomi", "Laparoskopisk sleeve gastrektomi"</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="co"># KJDF96/KJDF97 are "Anden (laparoskopisk) volumenindskrænkende operation på</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="co"># mavesæk" (other volume-reducing stomach operation), not sleeve codes as such.</span></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Add them only if "other" belongs in your exposure definition.</span></span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>BS_CODES <span class="ot">&lt;-</span> <span class="fu">c</span>(RYGB, SG)           <span class="co"># combined vector</span></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="co"># 1A.1 LPR2: procedures 1996 to 31 March 2019 ----------------------------------</span></span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>lpr_sksopr <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_sksopr"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower)</span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>lpr_adm    <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_adm"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower)</span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>exp_lpr2 <span class="ot">&lt;-</span> lpr_sksopr <span class="sc">%&gt;%</span></span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">c_opr =</span> BS_CODES), <span class="at">by =</span> <span class="st">"c_opr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="co"># only bariatric procedures (not filter(%in%): see Extract from LPR)</span></span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(recnum, <span class="at">sks_code =</span> c_opr) <span class="sc">%&gt;%</span>                      <span class="co"># recnum is the join key to lpr_adm</span></span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(</span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    lpr_adm <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, recnum, <span class="at">index_date =</span> d_inddto), <span class="co"># attach pnr and date</span></span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"recnum"</span></span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="co"># 1A.2 LPR3: procedures from 2019 onwards --------------------------------------</span></span>
-<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>proc <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_a_procregistrering"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower)</span>
-<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>lpr_a_k  <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_a_kontakt"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(lprindberetningssystem <span class="sc">==</span> <span class="st">"LPR3"</span>)                  <span class="co"># only genuine LPR3 contacts, see Understand LPR</span></span>
-<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>exp_lpr3 <span class="ot">&lt;-</span> proc <span class="sc">%&gt;%</span></span>
-<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">proc_kode =</span> BS_CODES), <span class="at">by =</span> <span class="st">"proc_kode"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="co"># only bariatric procedures</span></span>
-<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(dw_ek_kontakt, <span class="at">sks_code =</span> proc_kode) <span class="sc">%&gt;%</span>           <span class="co"># dw_ek_kontakt joins to the contact</span></span>
-<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(</span>
-<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>    lpr_a_k <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, dw_ek_kontakt, <span class="at">index_date =</span> kont_starttidspunkt),</span>
-<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"dw_ek_kontakt"</span></span>
-<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">index_date =</span> <span class="fu">as.Date</span>(index_date))                  <span class="co"># datetime → date</span></span>
-<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a><span class="co"># 1A.3 Combine and take one procedure per person (the first) -------------------</span></span>
-<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a><span class="co"># The result is called "exposed" - only the exposed group, NOT the full cohort yet</span></span>
-<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>exposed <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(exp_lpr2, exp_lpr3) <span class="sc">%&gt;%</span></span>
-<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span>                                        <span class="co"># group per person</span></span>
-<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(index_date) <span class="sc">%&gt;%</span>                                   <span class="co"># oldest date first</span></span>
-<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">%&gt;%</span>                                              <span class="co"># one procedure per person (the first)</span></span>
-<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span>                                             <span class="co"># release grouping (see Long ↔ wide format)</span></span>
-<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">exposed =</span> <span class="dv">1</span>L)                                      <span class="co"># mark as exposed (1 = yes)</span></span>
-<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(exposed)                                              <span class="co"># number of unique operated individuals</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 2A: identify the exposed via SKS codes ----------------------------------</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register - read a register by name</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)   <span class="co"># filter, select, group_by, slice, ungroup, bind_rows, mutate</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># without fastreg: open_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/&lt;register&gt;/") %&gt;% rename_with(tolower) for each register</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Adapt these codes to your study</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Code texts from the SKS browser (medinfo.dk/sks/brows.php). Check the validity</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="co"># dates for your study period in SKS: KJDF40/KJDF41 are not in the 2005 edition of the</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># SKS operation classification, so they cannot catch sleeve operations before</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co"># they were introduced.</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>RYGB     <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"KJDF10"</span>, <span class="st">"KJDF11"</span>) <span class="co"># "Gastric bypass", "Laparoskopisk gastric bypass"</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>SG       <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"KJDF40"</span>, <span class="st">"KJDF41"</span>) <span class="co"># "Sleeve gastrektomi", "Laparoskopisk sleeve gastrektomi"</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="co"># KJDF96/KJDF97 are "Anden (laparoskopisk) volumenindskrænkende operation på</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="co"># mavesæk" (other volume-reducing stomach operation), not sleeve codes as such.</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Add them only if "other" belongs in your exposure definition.</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>BS_CODES <span class="ot">&lt;-</span> <span class="fu">c</span>(RYGB, SG)           <span class="co"># combined vector</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="co"># 1A.1 LPR2: procedures 1996 to 31 March 2019 ----------------------------------</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>lpr_sksopr <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_sksopr"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower)</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>lpr_adm    <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_adm"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower)</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>exp_lpr2 <span class="ot">&lt;-</span> lpr_sksopr <span class="sc">%&gt;%</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">c_opr =</span> BS_CODES), <span class="at">by =</span> <span class="st">"c_opr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="co"># only bariatric procedures (not filter(%in%): see Extract from LPR)</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(recnum, <span class="at">sks_code =</span> c_opr) <span class="sc">%&gt;%</span>                      <span class="co"># recnum is the join key to lpr_adm</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    lpr_adm <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, recnum, <span class="at">index_date =</span> d_inddto), <span class="co"># attach pnr and date</span></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"recnum"</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a><span class="co"># 1A.2 LPR3: procedures from 2019 onwards --------------------------------------</span></span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>proc <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_a_procregistrering"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower)</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>lpr_a_k  <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_a_kontakt"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(lprindberetningssystem <span class="sc">==</span> <span class="st">"LPR3"</span>)                  <span class="co"># only genuine LPR3 contacts, see Understand LPR</span></span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>exp_lpr3 <span class="ot">&lt;-</span> proc <span class="sc">%&gt;%</span></span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">proc_kode =</span> BS_CODES), <span class="at">by =</span> <span class="st">"proc_kode"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="co"># only bariatric procedures</span></span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(dw_ek_kontakt, <span class="at">sks_code =</span> proc_kode) <span class="sc">%&gt;%</span>           <span class="co"># dw_ek_kontakt joins to the contact</span></span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(</span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>    lpr_a_k <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, dw_ek_kontakt, <span class="at">index_date =</span> kont_starttidspunkt),</span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"dw_ek_kontakt"</span></span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">index_date =</span> <span class="fu">as.Date</span>(index_date))                  <span class="co"># datetime → date</span></span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a><span class="co"># 1A.3 Combine and take one procedure per person (the first) -------------------</span></span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a><span class="co"># The result is called "exposed" - only the exposed group, NOT the full cohort yet</span></span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a>exposed <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(exp_lpr2, exp_lpr3) <span class="sc">%&gt;%</span></span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span>                                        <span class="co"># group per person</span></span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(index_date) <span class="sc">%&gt;%</span>                                   <span class="co"># oldest date first</span></span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">%&gt;%</span>                                              <span class="co"># one procedure per person (the first)</span></span>
+<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span>                                             <span class="co"># release grouping (see Long ↔ wide format)</span></span>
+<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">exposed =</span> <span class="dv">1</span>L)                                      <span class="co"># mark as exposed (1 = yes)</span></span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(exposed)                                              <span class="co"># number of unique operated individuals</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Note that <code>exposed</code> holds only the operated individuals. The full cohort (exposed + comparison group) is built on <a href="./comparison-cohort.html">Comparison cohort</a> and saved as <code>cohort</code> - and it is <code>cohort</code>, not <code>exposed</code>, that the later pages use as <code>cohort_pnrs</code>.</p>
 </details>
 <details>
 <summary>
 Example B: exposure defined by a hospital diagnosis (ICD-10 codes)
 </summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 2B: identify the exposed via ICD diagnosis ------------------------------</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Same LPR pattern as in Extract from LPR - but without semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE),</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># as the cohort does not yet exist. You query the full population to identify the exposed.</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>lpr_diag <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_diag"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower)</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>lpr_adm  <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_adm"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower)</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>exposed <span class="ot">&lt;-</span> lpr_adm <span class="sc">%&gt;%</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    lpr_diag <span class="sc">%&gt;%</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">c_diagtype =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>)), <span class="at">by =</span> <span class="st">"c_diagtype"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>      <span class="fu">filter</span>(<span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>) <span class="sc">==</span> <span class="st">"E11"</span>) <span class="sc">%&gt;%</span>             <span class="co"># T2D: "DE11" → strip D-prefix</span></span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(recnum, c_diag),</span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"recnum"</span></span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, <span class="at">index_date =</span> d_inddto) <span class="sc">%&gt;%</span></span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
-<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(index_date) <span class="sc">%&gt;%</span></span>
-<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">%&gt;%</span>                                              <span class="co"># first diagnosis per person</span></span>
-<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">exposed =</span> <span class="dv">1</span>L)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 2B: identify the exposed via ICD diagnosis ------------------------------</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Same LPR pattern as in Extract from LPR - but without semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE),</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># as the cohort does not yet exist. You query the full population to identify the exposed.</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>lpr_diag <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_diag"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>lpr_adm  <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_adm"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>exposed <span class="ot">&lt;-</span> lpr_adm <span class="sc">%&gt;%</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    lpr_diag <span class="sc">%&gt;%</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">c_diagtype =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>)), <span class="at">by =</span> <span class="st">"c_diagtype"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>      <span class="fu">filter</span>(<span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>) <span class="sc">==</span> <span class="st">"E11"</span>) <span class="sc">%&gt;%</span>             <span class="co"># T2D: "DE11" → strip D-prefix</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(recnum, c_diag),</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"recnum"</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, <span class="at">index_date =</span> d_inddto) <span class="sc">%&gt;%</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(index_date) <span class="sc">%&gt;%</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">%&gt;%</span>                                              <span class="co"># first diagnosis per person</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">exposed =</span> <span class="dv">1</span>L)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-simple callout-note">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -1025,63 +1090,79 @@ Example B: exposure defined by a hospital diagnosis (ICD-10 codes)
 <section id="code-exclude-prevalent-cases-with-a-function" class="level3">
 <h3 class="anchored" data-anchor-id="code-exclude-prevalent-cases-with-a-function">Code: exclude prevalent cases with a function</h3>
 <p>If the same check is needed more than once (e.g.&nbsp;also on a comparison group later, see <a href="./comparison-cohort.html">Comparison cohort</a>), wrap the logic in a function so the two checks do not drift apart. See <a href="./good-coding-practice.html">Good coding practice</a>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 3: exclude prevalent cases ----------------------------------------------</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>OUTCOME_CODES <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"S72"</span>)   <span class="co"># hip fracture (example study) - ICD-10 for your outcome, adapt</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># diagnoses = every contact with an outcome code, for EVERYONE in BEF (not only</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># the exposed), so the same table can be reused for the comparison pool later.</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co"># get_lpr_diagnoses() is the helper from the page Extract from LPR: define it first.</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>all_pnrs <span class="ot">&lt;-</span> bef <span class="sc">%&gt;%</span>                <span class="co"># bef from Step 1 (still lazy)</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr) <span class="sc">%&gt;%</span>                <span class="co"># one row per person</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(pnr)                        <span class="co"># vector with every pnr in BEF</span></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>diagnoses <span class="ot">&lt;-</span> <span class="fu">get_lpr_diagnoses</span>(</span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">pnr_vector =</span> all_pnrs,           <span class="co"># everyone, not only the exposed</span></span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">icd_codes  =</span> OUTCOME_CODES       <span class="co"># only the outcome codes are fetched</span></span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Columns: source | pnr | c_pattype | date_contact | date_end | c_diag | c_diagtype | icd3</span></span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="co"># We make our OWN function (a reusable block of code). It takes three arguments:</span></span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="co">#   diagnoses = your LPR diagnosis extract (columns: pnr, date_contact, icd3)</span></span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="co">#   codes     = the ICD codes that define your outcome (here OUTCOME_CODES)</span></span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="co">#   cohort    = the group to check, with pnr + index_date</span></span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a><span class="co"># It returns the pnr that had the outcome ON or BEFORE their own index date.</span></span>
-<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>prior_outcome_pnrs <span class="ot">&lt;-</span> <span class="cf">function</span>(diagnoses, codes, cohort) {</span>
-<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>  diagnoses <span class="sc">%&gt;%</span></span>
-<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(icd3 <span class="sc">%in%</span> codes) <span class="sc">%&gt;%</span></span>
-<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">inner_join</span>(cohort <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, index_date), <span class="at">by =</span> <span class="st">"pnr"</span>) <span class="sc">%&gt;%</span>   <span class="co"># attach each person's index</span></span>
-<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(date_contact <span class="sc">&lt;=</span> index_date) <span class="sc">%&gt;%</span>                           <span class="co"># contacts ON or BEFORE index</span></span>
-<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    <span class="co"># distinct(pnr) alone is only correct if pnr is unique in your cohort. If</span></span>
-<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>    <span class="co"># it is not (e.g. a comparison cohort matched with replacement, so the</span></span>
-<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>    <span class="co"># same pnr has several index_dates), this over-excludes: a diagnosis that</span></span>
-<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>    <span class="co"># predates only ONE of a person's index_dates would drop them from ALL of</span></span>
-<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>    <span class="co"># their occurrences below, not just that one. Fix: distinct(pnr,</span></span>
-<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>    <span class="co"># index_date) here, and anti_join(prevalent, by = c("pnr", "index_date"))</span></span>
-<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>    <span class="co"># in place of the filter(!pnr %in% prevalent) below - same idea as nmi.qmd.</span></span>
-<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>    <span class="fu">distinct</span>(pnr) <span class="sc">%&gt;%</span>                                                 <span class="co"># one row per person</span></span>
-<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>    <span class="fu">pull</span>(pnr)                                                         <span class="co"># vector of pnr's to exclude</span></span>
-<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>prevalent <span class="ot">&lt;-</span> <span class="fu">prior_outcome_pnrs</span>(diagnoses, OUTCOME_CODES, exposed)</span>
-<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>n_before <span class="ot">&lt;-</span> <span class="fu">nrow</span>(exposed)                     <span class="co"># nrow() = number of rows (here: number of persons)</span></span>
-<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>exposed <span class="ot">&lt;-</span> exposed <span class="sc">%&gt;%</span></span>
-<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span>pnr <span class="sc">%in%</span> prevalent)                 <span class="co"># keep only those WITHOUT a prevalent outcome - see the comment above if pnr repeats</span></span>
-<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a><span class="co"># cat() simply prints a readable line in the console so you can follow the attrition.</span></span>
-<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"After prevalence exclusion:"</span>, <span class="fu">nrow</span>(exposed),</span>
-<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a>    <span class="st">"| excluded:"</span>, n_before <span class="sc">-</span> <span class="fu">nrow</span>(exposed), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
-<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a><span class="co"># If the message is only for yourself, you can settle for:  nrow(exposed)   # number remaining</span></span>
-<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">n_distinct</span>(exposed<span class="sc">$</span>pnr) <span class="sc">==</span> <span class="fu">nrow</span>(exposed))   <span class="co"># check: one row per person</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 3: exclude prevalent cases ----------------------------------------------</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>OUTCOME_CODES <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"S72"</span>)   <span class="co"># hip fracture (example study) - ICD-10 for your outcome, adapt</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co"># diagnoses = every contact with an outcome code, for EVERYONE in BEF (not only</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co"># the exposed), so the same table can be reused for the comparison pool later.</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="co"># get_lpr_diagnoses() is the helper from the page Extract from LPR: define it first.</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>all_pnrs <span class="ot">&lt;-</span> persons <span class="sc">%&gt;%</span>            <span class="co"># the person table from Step 1 (one row per person, still lazy)</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr) <span class="sc">%&gt;%</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(pnr)                        <span class="co"># vector with every pnr in BEF</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>diagnoses <span class="ot">&lt;-</span> <span class="fu">get_lpr_diagnoses</span>(</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">pnr_vector =</span> all_pnrs,           <span class="co"># everyone, not only the exposed</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">icd_codes  =</span> OUTCOME_CODES       <span class="co"># only the outcome codes are fetched</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Columns: source | pnr | c_pattype | date_contact | date_end | c_diag | c_diagtype | icd3</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="co"># We make our OWN function (a reusable block of code). It takes three arguments:</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a><span class="co">#   diagnoses = your LPR diagnosis extract (columns: pnr, date_contact, icd3)</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a><span class="co">#   codes     = the ICD codes that define your outcome (here OUTCOME_CODES)</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a><span class="co">#   cohort    = the group to check, with pnr + index_date</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a><span class="co"># It returns the rows (pnr + index_date) with the outcome ON or BEFORE that</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a><span class="co"># index date. pnr + index_date, not pnr alone: the check is relative to the</span></span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a><span class="co"># index date (see the rule on Assemble and prepare the dataset).</span></span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>prior_outcomes <span class="ot">&lt;-</span> <span class="cf">function</span>(diagnoses, codes, cohort) {</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>  diagnoses <span class="sc">%&gt;%</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(icd3 <span class="sc">%in%</span> codes) <span class="sc">%&gt;%</span></span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">inner_join</span>(cohort <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, index_date), <span class="at">by =</span> <span class="st">"pnr"</span>,</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>               <span class="at">relationship =</span> <span class="st">"many-to-many"</span>) <span class="sc">%&gt;%</span>                   <span class="co"># attach each row's index date</span></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(date_contact <span class="sc">&lt;=</span> index_date) <span class="sc">%&gt;%</span>                           <span class="co"># contacts ON or BEFORE index</span></span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>    <span class="fu">distinct</span>(pnr, index_date)                                        <span class="co"># one row per person and index date</span></span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>prevalent <span class="ot">&lt;-</span> <span class="fu">prior_outcomes</span>(diagnoses, OUTCOME_CODES, exposed)</span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>n_before <span class="ot">&lt;-</span> <span class="fu">nrow</span>(exposed)                     <span class="co"># nrow() = number of rows (here: number of persons)</span></span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>exposed <span class="ot">&lt;-</span> exposed <span class="sc">%&gt;%</span></span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">anti_join</span>(prevalent, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>))   <span class="co"># keep only those WITHOUT a prevalent outcome</span></span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a><span class="co"># cat() simply prints a readable line in the console so you can follow the attrition.</span></span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"After prevalence exclusion:"</span>, <span class="fu">nrow</span>(exposed),</span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a>    <span class="st">"| excluded:"</span>, n_before <span class="sc">-</span> <span class="fu">nrow</span>(exposed), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a><span class="co"># If the message is only for yourself, you can settle for:  nrow(exposed)   # number remaining</span></span>
+<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">n_distinct</span>(exposed<span class="sc">$</span>pnr) <span class="sc">==</span> <span class="fu">nrow</span>(exposed))   <span class="co"># check: one row per person</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Planning a comparison cohort?</strong> Extract the outcome (and exposure) dates for the whole population here rather than just for the exposed, and reuse them: restricted to the exposed as above, and later for the comparison pool (see <a href="./comparison-cohort.html">Comparison cohort</a>). Filtering the diagnosis codes returns everyone with the diagnosis anyway, so it saves a second query against the registers.</p>
-<p><strong>If that comparison group is matched with replacement, know what <code>distinct(pnr) %&gt;% pull(pnr)</code> excludes.</strong> <code>prior_outcome_pnrs()</code> checks each row against that row’s own <code>index_date</code> (the <code>inner_join</code> before the filter), but the final <code>distinct(pnr)</code> collapses the result to a plain list of people, so <code>filter(!pnr %in% prevalent)</code> drops every row for that <code>pnr</code>, not just the one where they had a prevalent outcome. If the same person is matched to a different case with an earlier <code>index_date</code>, where they did not yet have the outcome, that instance gets excluded too. That may be the conservative rule you want, but decide it on purpose. See <a href="./comparison-cohort.html#step-4---assemble-validate-and-save">the callout on repeated <code>pnr</code> on Comparison cohort</a> for the general repeated-<code>pnr</code> problem this is one version of.</p>
 </section>
+</section>
+<section id="step-4" class="level2 step-heading">
+<h2 class="step-heading anchored" data-anchor-id="step-4">Step 4 - Apply the inclusion criteria on the index date</h2>
+<p>Criteria such as age and residence in Denmark are decided on each person’s own index date, with <code>eligible_on()</code> from <a href="#person-table">Step 1</a>. Comparison persons and controls are checked against the same criteria at the match, on <a href="./comparison-cohort.html">Comparison cohort</a> and <a href="./case-control.html">Case-control</a>, so both groups are treated alike.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 4: inclusion criteria on each person's own index date -------------------</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>n_before <span class="ot">&lt;-</span> <span class="fu">nrow</span>(exposed)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>exposed <span class="ot">&lt;-</span> exposed <span class="sc">%&gt;%</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">eligible_on</span>(persons, migrations) <span class="sc">%&gt;%</span>   <span class="co"># adds foed_dag, koen, death_date, age_at_index, alive, resident, years_resident</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(alive, resident) <span class="sc">%&gt;%</span>            <span class="co"># alive and resident in Denmark ON the index date</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(age_at_index <span class="sc">&gt;=</span> <span class="dv">18</span>) <span class="sc">%&gt;%</span>         <span class="co"># e.g. adults only - adapt</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(years_resident <span class="sc">&gt;=</span> <span class="dv">5</span>)            <span class="co"># 5 years CONTINUOUS residence - adapt, see the fold-out below</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"After inclusion criteria:"</span>, <span class="fu">nrow</span>(exposed),</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"| excluded:"</span>, n_before <span class="sc">-</span> <span class="fu">nrow</span>(exposed), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">n_distinct</span>(exposed<span class="sc">$</span>pnr) <span class="sc">==</span> <span class="fu">nrow</span>(exposed))   <span class="co"># check: one row per person</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<details>
+<summary>
+How the 5-year residence requirement works, and why not the earliest BEF year
+</summary>
+<p><code>years_resident</code> is the time since the start of the residence spell the index date falls in: the latest immigration before index, or the date of birth if the person was born in Denmark and has not left since. So <code>years_resident &gt;= 5</code> means at least 5 years of continuous residence up to the index date.</p>
+<p><strong>Why not use the earliest BEF year?</strong> Because BEF is snapshots and says nothing about whether residence was continuous. Someone seen in BEF in 2005, but living abroad 2006-2012 and moving home in 2013, has an earliest BEF year of 2005 and would satisfy a 5-year requirement at index in 2015, even though they have only lived here for two years. A BEF-based lookback can also never look further back than the BEF years in your delivery. The residence spells from VNDS (the migration register) have neither problem, but read the six checks in <a href="#step-1">Step 1</a> before you trust them.</p>
+</details>
 </section>
 <section id="participant-flow-diagram-strobe" class="level2">
 <h2 class="anchored" data-anchor-id="participant-flow-diagram-strobe">Participant flow diagram (STROBE)</h2>
-<p>The N counts you made in Step 2 and Step 3 come together in a STROBE flow diagram: a figure showing how many people were in from the start, how many were excluded at each step and why, and how many ended up in the study population. The diagram below also shows where the data comes from at each step (the numbers are simulated).</p>
+<p>The N counts you made in Steps 2 to 4 come together in a STROBE flow diagram: a figure showing how many people were in from the start, how many were excluded at each step and why, and how many ended up in the study population. The diagram below also shows where the data comes from at each step (the numbers are simulated).</p>
 <div class="cell" data-layout-align="default">
 <div class="cell-output-display">
 <div>
@@ -1092,13 +1173,15 @@ Example B: exposure defined by a hospital diagnosis (ICD-10 codes)
     A[("Source registers - whole population&lt;br&gt;LPR2: lpr_sksopr + lpr_adm&lt;br&gt;LPR3: lpr_a_procregistrering + lpr_a_kontakt")]:::store
     B["Step 2: filter on exposure codes&lt;br&gt;exposed with pnr + index_date&lt;br&gt;n = 12,300"]:::step
     E1["Excluded in Step 3:&lt;br&gt;prevalent outcome before index&lt;br&gt;(from LPR diagnoses)&lt;br&gt;n = 1,150"]:::excl
-    C["Exposed cohort&lt;br&gt;n = 11,150"]:::step
+    E2["Excluded in Step 4:&lt;br&gt;under 18, or under 5 years of&lt;br&gt;residence at index (BEF, VNDS)&lt;br&gt;n = 420"]:::excl
+    C["Exposed cohort&lt;br&gt;n = 10,730"]:::step
     F["Optional:&lt;br&gt;+ matched comparison cohort"]:::optional
     D["Final study population&lt;br&gt;pnr + index_date&lt;br&gt;(→ Extract variables)"]:::result
 
     A --&gt; B
     B --&gt; C
     B -.-&gt;|attrition| E1
+    B -.-&gt;|attrition| E2
     C -.-&gt; F
     C --&gt; D
     F -.-&gt; D
@@ -1118,7 +1201,8 @@ Example B: exposure defined by a hospital diagnosis (ICD-10 codes)
 <ul>
 <li><strong>Source registers:</strong> the whole population’s LPR data (you have no cohort list yet). LPR2 and LPR3 are opened lazily with <code>read_register()</code>, see Step 2 above.</li>
 <li><strong>Step 2:</strong> you filter on your exposure codes and attach <code>pnr</code> + <code>index_date</code>. The result is <code>exposed</code>.</li>
-<li><strong>Step 3 (exclusion):</strong> prevalent cases (people with the outcome before their index date) are found in the LPR diagnoses and removed. That is the <code>n_before - nrow(exposed)</code> shown in the exclusion box.</li>
+<li><strong>Step 3 (exclusion):</strong> prevalent cases (people with the outcome before their index date) are found in the LPR diagnoses and removed. That is the <code>n_before - nrow(exposed)</code> shown in the first exclusion box.</li>
+<li><strong>Step 4 (exclusion):</strong> people who do not meet the inclusion criteria on their index date (here age and residence) are removed. That is the second exclusion box.</li>
 <li><strong>Final study population:</strong> <code>pnr</code> + <code>index_date</code> per person, ready for <a href="./extract-variables.html">Extract variables</a>. If you build a comparison cohort, <a href="./comparison-cohort.html">Comparison cohort</a> comes before the last step.</li>
 </ul>
 <div class="callout callout-style-simple callout-warning">
@@ -1144,29 +1228,17 @@ Example B: exposure defined by a hospital diagnosis (ICD-10 codes)
 </section>
 <section id="save-cohort" class="level2">
 <h2 class="anchored" data-anchor-id="save-cohort">No comparison group: save the cohort file</h2>
-<p>The pages after this one all start from one file, <code>full_cohort.rds</code>, with one row per person and the columns <code>pnr</code>, <code>index_date</code>, <code>exposed</code>, <code>sex</code> and <code>foed_dag</code>. With a comparison group, that file is saved at the end of <a href="./comparison-cohort.html">Comparison cohort</a>. Without one, you save it yourself:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># No comparison group: save the cohort file the later pages read ---------------</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># semi_join, collect, mutate, select, left_join</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Sex and date of birth for the exposed. bef is the lazy table from Step 1</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># (pnr, foed_dag, koen), so only the exposed are fetched.</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>demographics <span class="ot">&lt;-</span> bef <span class="sc">%&gt;%</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(exposed <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">foed_dag =</span> <span class="fu">as.Date</span>(foed_dag),                        <span class="co"># a real date, so age can be computed later</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">sex      =</span> <span class="fu">if_else</span>(koen <span class="sc">==</span> <span class="dv">1</span>L, <span class="st">"Male"</span>, <span class="st">"Female"</span>)     <span class="co"># the sex code (1/2) as readable text</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, foed_dag, sex)</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> exposed <span class="sc">%&gt;%</span></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, index_date, exposed) <span class="sc">%&gt;%</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(demographics, <span class="at">by =</span> <span class="st">"pnr"</span>)</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">n_distinct</span>(cohort<span class="sc">$</span>pnr) <span class="sc">==</span> <span class="fu">nrow</span>(cohort)) <span class="co"># check: one row per person</span></span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(cohort, <span class="st">"path/to/full_cohort.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Inclusion criteria that depend on the index date (age, and residence in Denmark on that date) are not applied by the code on this page. If your study has them, apply them to <code>exposed</code> before you save: the code is <a href="./comparison-cohort.html#step-1---prepare-the-exposed-for-matching">Step 1 on Comparison cohort</a>, and nothing in that step needs a comparison group.</p>
+<p>The pages after this one all start from one file, <code>full_cohort.rds</code>, with one row per person and the columns <code>pnr</code>, <code>index_date</code>, <code>exposed</code>, <code>sex</code> and <code>foed_dag</code>. With a comparison group, that file is saved at the end of <a href="./comparison-cohort.html">Comparison cohort</a>. Without one, you save it yourself from <code>exposed</code>, which after Step 4 already has the date of birth and sex:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># No comparison group: save the cohort file the later pages read ---------------</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># mutate, select</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> exposed <span class="sc">%&gt;%</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">sex =</span> <span class="fu">if_else</span>(koen <span class="sc">==</span> <span class="dv">1</span>L, <span class="st">"Male"</span>, <span class="st">"Female"</span>)) <span class="sc">%&gt;%</span>   <span class="co"># the sex code (1/2) as readable text</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, index_date, exposed, sex, foed_dag)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">n_distinct</span>(cohort<span class="sc">$</span>pnr) <span class="sc">==</span> <span class="fu">nrow</span>(cohort)) <span class="co"># check: one row per person</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(cohort, <span class="st">"path/to/full_cohort.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="further-information" class="level2">
 <h2 class="anchored" data-anchor-id="further-information">Further information</h2>
