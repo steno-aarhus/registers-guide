@@ -175,6 +175,47 @@ clean_prose <- function(lines) {
   gsub(" +", " ", text)
 }
 
+# A register's section shows its columns in a table that Quarto pulls in from
+# _generated/<id>-columns.md. clean_prose() drops that include line, so without
+# this a search for "apgar" could not find the MFR section, whose prose never
+# says the word. The table is built from schema/registers/<id>.yaml, so read the
+# columns from there: each column's name and its English and Danish label.
+#
+# It also returns the years the registers cover, so the search page can tell
+# that "births 2010" belongs to MFR (1997-2018) and not to Nyfoedte (2019 on).
+# A section that shows several registers (DODSAARS, DODSAASG and DODSAARSAGER
+# share one) gets the span from the first start to the last end: one period per
+# section keeps the page's rule to a single comparison. Nothing here checks that
+# the registers of a section leave no gap between them. In December 2026 they
+# all overlapped or followed one another (checked by hand); a register added to
+# a section later with a gap would make a year in the gap look covered.
+# The schema writes a period as a year (1997), a month ("1985-12") or a quarter
+# ("2019-Q1"); the first four characters are the year in all three.
+first_year <- function(x) {
+  if (is.null(x)) NA_integer_ else as.integer(substr(as.character(x), 1, 4))
+}
+
+register_columns <- function(lines) {
+  inc <- regmatches(lines, regexpr("_generated/[A-Za-z0-9_]+-columns\\.md", lines))
+  ids <- sub("^_generated/(.*)-columns\\.md$", "\\1", inc)
+  words <- character(); from <- integer(); to <- integer()
+  for (id in ids) {
+    reg <- yaml.load_file(file.path(ROOT, "schema", "registers", paste0(id, ".yaml")))
+    for (col in reg$columns) words <- c(words, col$name, col$label$en, col$label$da)
+    # lpr_adm and lpr_diag give no period for the register, only one per
+    # column, so for them take the span of their columns.
+    cov <- if (!is.null(reg$coverage)) list(reg$coverage) else
+      lapply(reg$columns, function(col) col$coverage)
+    from <- c(from, vapply(cov, function(x) first_year(x$from), integer(1)))
+    to <- c(to, vapply(cov, function(x) first_year(x$to), integer(1)))
+  }
+  list(
+    words = paste(unique(words), collapse = " "),
+    from = if (any(!is.na(from))) min(from, na.rm = TRUE) else NA_integer_,
+    to = if (any(!is.na(to))) max(to, na.rm = TRUE) else NA_integer_
+  )
+}
+
 # Harvest ----------------------------------------------------------------------
 
 qmd <- list.files(ROOT, pattern = "\\.qmd$", recursive = TRUE, full.names = TRUE)
@@ -251,7 +292,10 @@ for (path in sort(qmd, method = "radix")) {
     head_line <- if (i == 1 && !is_head[from]) "" else block[1]
     body <- clean_prose(if (nzchar(head_line)) block[-1] else block)
     ct <- code_terms(if (nzchar(head_line)) block[-1] else block)
-    if (nchar(body) < 40 && nchar(ct) < 20) next
+    cols <- register_columns(block)
+    # A section that is only a column table ("lpr_adm - Contacts") is kept:
+    # its columns are what a reader searches for.
+    if (nchar(body) < 40 && nchar(ct) < 20 && !nzchar(cols$words)) next
 
     entries[[length(entries) + 1]] <- list(
       page = rel,
@@ -262,7 +306,10 @@ for (path in sort(qmd, method = "radix")) {
       # 1200 characters, and half the sections are longer than that, so
       # whatever came after the cut could not be found.
       text = body,
-      code = ct
+      code = ct,
+      columns = cols$words,
+      from = cols$from,
+      to = cols$to
     )
   }
 }
@@ -283,7 +330,13 @@ sections <- vapply(entries, function(e) paste0(
     paste0('"heading":', json_string(e$heading)),
     paste0('"anchor":', json_string(e$anchor)),
     paste0('"text":', json_string(e$text)),
-    paste0('"code":', json_string(e$code))
+    paste0('"code":', json_string(e$code)),
+    # Only for a section that shows a register; the page reads a missing
+    # field as empty.
+    if (nzchar(e$columns)) paste0('"columns":', json_string(e$columns)),
+    # The years go in as numbers. Both must be known: R would write a missing
+    # one as NA, which is not valid JSON, and the search page would not load.
+    if (!is.na(e$from) && !is.na(e$to)) paste0('"from":', e$from, ',"to":', e$to)
   ), collapse = ","), "}"), character(1))
 
 groups <- vapply(syn, function(g) paste0("[",
