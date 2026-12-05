@@ -325,6 +325,23 @@ information.
     return link.replace(/\.qmd(#|$)/, ".html$1");
   }
 
+  // Notes and descriptions in the schema are written in markdown, because the
+  // register pages show them through Quarto. Here they go in as HTML, so the
+  // three forms the schema uses are turned into HTML: `code`, **bold** and
+  // [text](page.qmd#anchor). The text is escaped first, so nothing in it can
+  // become HTML of its own. Not for labels and value names: those are DST's
+  // own words, and a * in them ("Øjenlægehjælp *kfa*") is DST's character.
+  function md(s) {
+    return esc(s)
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      // \x5b and \x5d are "[" and "]": written as codes because the guide's
+      // house-rule check reads an escaped bracket as a broken markdown link.
+      .replace(/\x5b([^\x5d]+)\x5d\(([^)\s]+)\)/g, function (m, text, link) {
+        return '<a href="' + toHtml(link) + '">' + text + "</a>";
+      });
+  }
+
   // The sections of the guide that explain this column or register, chosen by
   // hand in the schema (see_also), each with a label that says what it covers.
   function linkList(sa) {
@@ -354,7 +371,7 @@ information.
         ? ", " + esc(cs.name) : "") +
       ", not <code>" + esc(v.code_system || "") + "</code>. " +
       "A code list for one matches nothing in the other, and nothing errors." +
-      (cs && cs.note ? " " + esc(cs.note) : "") + "</p>";
+      (cs && cs.note ? " " + md(cs.note) : "") + "</p>";
   }
 
   // Every claim on this page comes from somewhere. Saying where lets a reader
@@ -413,7 +430,7 @@ information.
         ". Check it still covers your period.</div>"
       : "";
     var overlap = r.overlap_note
-      ? '<div class="vf-note vf-danger">' + esc(r.overlap_note) + "</div>" : "";
+      ? '<div class="vf-note vf-danger">' + md(r.overlap_note) + "</div>" : "";
     return '<div class="vf-meta">' +
            bits.map(function (b) { return '<span class="vf-bit">' + b + "</span>"; })
                .join(" &middot; ") + "</div>" + warn + overlap;
@@ -433,7 +450,7 @@ information.
     var r = REG[id];
     if (!r) return "";
     var bits = [];
-    if (r.description) bits.push(esc(r.description));
+    if (r.description) bits.push(md(r.description));
     if (r.joins) bits.push("Joins to other registers: " + esc(r.joins) + ".");
     if (r.guide_section && r.source_url) {
       bits.push('<a href="' + esc(r.source_url) + '">Register documentation at the source</a>.');
@@ -476,8 +493,8 @@ information.
     // caveat about ATC codes is no use to a reader who does not know what an
     // ATC code is.
     return (cs.description ? '<p class="vf-note">' + esc(cs.name || id) + ": " +
-                             esc(cs.description) + "</p>" : "") +
-      (cs.note ? '<p class="vf-note vf-caveat">' + esc(cs.note) + "</p>" : "") +
+                             md(cs.description) + "</p>" : "") +
+      (cs.note ? '<p class="vf-note vf-caveat">' + md(cs.note) + "</p>" : "") +
       '<details class="vf-cs"><summary>' +
       (cs.values && cs.values.length ? cs.values.length + " values" : "Code system") +
       ": " + esc(cs.name || id) + "</summary>" + body +
@@ -726,7 +743,7 @@ information.
         (v.origin ? '<p class="vf-note"><strong>' + esc(v.origin) + "</strong></p>" : "") +
         (v.superseded_by ? '<p class="vf-note vf-danger">Replaced by <code>' +
            esc(v.superseded_by) + "</code>. Using this one alone leaves a gap.</p>" : "") +
-        (v.note ? '<p class="vf-note">' + esc(v.note) + "</p>" : "") +
+        (v.note ? '<p class="vf-note">' + md(v.note) + "</p>" : "") +
         (v.derivation ? '<p class="vf-note">How it is computed: <code>' +
            esc(v.derivation) + "</code>" +
            (v.derivation_source ? ' <a href="' + esc(v.derivation_source) + '">source</a>' : "") +
