@@ -243,48 +243,73 @@ on a date, values accumulated over a period), Forløb (rows with a start and an
 end date) and Hændelse (one row per event, with one date). The type tells you
 what a row means. BEF's reference date is the last day of a quarter (31
 December for the annual file). Since 2008, BEF is also delivered quarterly
-(March, June, September, December).
-
-::: {.callout-note}
-**`year == 2020` meaning 1 January 2020 is a project convention.** In many
-projects BEF snapshots are renamed so that `year == 2020` refers to the
-population composition as of 1 January 2020, but that does not follow from DST's
-delivery naming. Confirm the convention in your project guide.
-
-See DST's official BEF documentation: [statistikdokumentation/befolkningen
-→](https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/befolkningen)
-:::
+(March, June, September, December), so one `year` can hold four rows per
+person.
 
 A person is in a BEF file only if they were alive and living in Denmark on that
 file's reference date. DST's file `BEF202012` is the status on 31 December 2020,
 so a person who died in June 2020 is in `BEF201912` and `BEF202003`, but not in
-`BEF202006` or any later file. Which file your project calls `year == 2020`
-depends on the convention above, so a filter on `year` cannot tell you who was
-alive on a given date.
+`BEF202006` or any later file. The `year` column does not say which of these
+files a row came from ([pitfall 11](#year-is-not-a-date)), so a filter on
+`year` can tell you neither who was alive on a date nor which snapshot you have.
+
+### Which row applies on a date {#bef-row-at-date}
+
+The rule this guide uses everywhere a page asks for a person's status on a
+date (municipality, family, origin, anything BEF holds on that date):
+
+**The status on date X is the row with the latest `referencetid` on or before
+X.**
+
+`referencetid` is the snapshot's reference date. DST's variable list gives it
+as a date, but check `class()` after `collect()` in your own delivery ([pitfall
+4](#4-date-columns-are-not-always-in-date-format)).
 
 ```r
-# WRONG: do not use BEF to check "alive on a specific date"
-bef_2020 <- bef %>%
-  filter(year == 2020) # everyone alive and resident on that file's reference date
-# - including those who die after that date
+library(dplyr) # filter, semi_join, group_by, slice_max, collect
 
-# CORRECT: combine with dod (not dodsaars - see pitfall 1) to exclude deaths
-index_date <- as.Date("2020-06-30") # your index date
+# One date for everyone: the status on 30 June 2020 -----------------------------
+status_date <- as.Date("2020-06-30")
 
-deaths <- read_register("dod") %>% # without fastreg: open_dataset("path/to/dod/")
-  rename_with(tolower) %>%
+bef_status <- bef %>%                                         # bef = read_register("bef") %>% rename_with(tolower)
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>%
-  select(pnr, doddato) %>%
+  filter(referencetid <= !!status_date) %>%                   # snapshots on or before the date
+  group_by(pnr) %>%
+  slice_max(referencetid, n = 1, with_ties = FALSE) %>%       # the latest of them
+  ungroup() %>%
+  select(pnr, referencetid, kom) %>%                          # kom (municipality) as the example
   collect()
 
-bef_alive <- bef_2020 %>%
+# Each person's own index date: the status at index -----------------------------
+# The cohort's rows are collected first (only the cohort's pnr), then each row is
+# matched to its own snapshots. pnr + index_date is the key, because the status
+# belongs to the date (see the join key on Assemble and prepare the dataset).
+bef_at_index <- bef %>%
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>%
-  select(pnr) %>%
-  distinct() %>% # one row per person (BEF is quarterly)
+  select(pnr, referencetid, kom) %>%
   collect() %>%
-  left_join(deaths, by = "pnr") %>%
-  filter(is.na(doddato) | doddato > index_date) # alive at index date
+  inner_join(cohort %>% distinct(pnr, index_date), by = "pnr",
+             relationship = "many-to-many") %>%               # every snapshot x every index date of that pnr
+  filter(referencetid <= index_date) %>%
+  group_by(pnr, index_date) %>%
+  slice_max(referencetid, n = 1, with_ties = FALSE) %>%
+  ungroup()
 ```
+
+The latest row on or before the date is the status as last registered, not
+proof that the person was alive or living in Denmark on the date. Someone who
+died or emigrated keeps their last snapshot. Use DOD (the register of deaths) for
+death, not `dodsaars` ([pitfall 1](#death-registers)), and the residence rule
+on [Build your study population](build-study-population.qmd#step-1) for
+residence.
+
+Three pages ask a different question and use another rule, each for a reason
+given on the page: [Build your study
+population](build-study-population.qmd#person-table) takes the latest snapshot
+overall (the corrected date of birth), [Socioeconomic
+variables](socioeconomic-variables.qmd) the December snapshot (the family a
+person belongs to on 31 December, as FAIK income does), and [Family
+links](family-links.qmd#step-1) the first snapshot with a parent's id.
 
 ## 6. The "a" in `lpr_a_diagnose` does not mean A-type diagnoses {#lpr-a-not-a-diagnoses}
 
@@ -426,7 +451,8 @@ row came from. Filtering on it is fast, because only the files for those years
 are read, but it does not tell you when anything happened. `year == 2020` in BEF
 does not say which quarterly snapshot you have. When the timing matters, use the
 register's own date column (`hf_vfra` in the education register, UDDA, `d_inddto` in `lpr_adm`,
-`referencetid` in BEF). The two uses look identical in the code.
+`referencetid` in BEF, with [the rule in pitfall 5](#bef-row-at-date)). The
+two uses look identical in the code.
 
 It is only a year at all if the register arrived as one file per year. Some
 registers arrive as a single file covering everything, and then every row
