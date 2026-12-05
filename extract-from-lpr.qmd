@@ -10,7 +10,7 @@ This page has the code for pulling diagnoses out of LPR (the National Patient Re
 several outcomes at once, and as a reusable function, `get_lpr_diagnoses()`,
 that the later pages call. You need it whenever an outcome, an exposure or a
 comorbidity is defined by hospital diagnoses. When you are done you have one
-table with `pnr`, contact date and ICD (International Classification of Diseases) code from LPR2 and LPR3 (from 2019) combined, and you
+table with `pnr` (the pseudonymised person ID), contact date and ICD (International Classification of Diseases) code from LPR2 and LPR3 (from 2019) combined, and you
 know how to reduce it to one row per person.
 
 Read [Understand LPR](understand-lpr.qmd) first. The code relies on what that
@@ -34,7 +34,7 @@ what a count means? That is on [Understand LPR](understand-lpr.qmd).
 ## Before you run the code {#before-you-run}
 
 **Check the column names in your own delivery.** The examples use the names the
-registers typically have, but LPR_A renamed a number of them, and [what you were
+registers typically have, but LPR_A (DST's `lpr_a_*` patient-register tables) renamed a number of them, and [what you were
 given is not what the register
 contains](understand-lpr.qmd#lpr-is-split-into-two-periods). List them with
 [`arrow::schema()`](function-guide.qmd#arrow-schema), and look the confirmed
@@ -90,7 +90,7 @@ delivery where `lpr_a_diagnose` had it. If it is missing, ask DST to add it:
 ### Private hospitals are in a separate register {#private-hospitals}
 
 Private hospitals and clinics report to a separate system, MiniPas, which
-Sundhedsdatastyrelsen documents as a register of its own, [MiniPas -
+Sundhedsdatastyrelsen (the Danish Health Data Authority) documents as a register of its own, [MiniPas -
 LPR](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=19),
 covering 2002 onwards. At DST the corresponding registers are `priv_adm`,
 `priv_diag` and their satellites (2002 to 31 March 2019, [DST's register
@@ -153,6 +153,7 @@ library(fastreg) # read_register - read a register by name
 library(arrow)   # open_dataset - fallback without fastreg
 library(dplyr)
 
+cohort      <- readRDS("path/to/full_cohort.rds") # your cohort: pnr + index_date
 cohort_pnrs <- unique(cohort$pnr)
 CODES_REGEX <- "^DE1[0-4]"   # diabetes mellitus (E10-E14) - with D-prefix
 ```
@@ -425,6 +426,8 @@ The function [`get_lpr_diagnoses()`](#reusable-function) further down this page
 does those steps in one call. Define the function first, then run:
 
 ```r
+cohort_pnrs <- unique(readRDS("path/to/full_cohort.rds")$pnr) # the cohort's pnr's, as in the Setup
+
 # all_dx: every A and B diagnosis for the cohort (no icd_codes = no filter on codes)
 all_dx <- get_lpr_diagnoses(pnr_vector = cohort_pnrs)
 
@@ -525,7 +528,7 @@ It uses `open_dataset()` on local `synth_data/` folders; fastreg's `read_registe
 
 The example extracts CVD (cardiovascular disease) diagnoses (ischaemic heart disease, ICD-10 I20–I25) from LPR2 and LPR3 combined - the same steps as above, runnable locally on synthetic data. It follows the [one-outcome route](#one-outcome): specific codes are filtered out *before* `collect()`.
 
-The synthetic LPR data is generated with [`fiktive`](https://github.com/sara-schwartz/fiktive), which you already know from [the practice run](first-extraction.qmd#preparation-install-fiktive-and-generate-synthetic-data). The practice run saves `bef` and `lpr_adm` only. Run the block below for the diagnosis tables. It uses the same `n`, window, and seed, so `lpr_adm` matches.
+The synthetic LPR data is generated with [`fiktive`](https://github.com/sara-schwartz/fiktive), installed as in [Practice run on synthetic data](first-extraction.qmd#preparation-install-fiktive-and-generate-synthetic-data). That page saves `bef` and `lpr_adm` only. Run the block below for the diagnosis tables. It uses the same `n`, window, and seed, so `lpr_adm` matches.
 
 ```r
 # Install fiktive for the first time:
@@ -536,7 +539,7 @@ library(dplyr)      # filter, select, mutate, inner_join, bind_rows
 library(arrow)      # open_dataset, write_parquet
 
 # Preparation: generate synthetic data (run only once) -------------------------
-# One call, same n / window / seed as the practice run. Child tables only join their
+# One call, same n / window / seed as the Practice run page. Child tables only join their
 # parent when they share that population. LPR2 somatic contacts stop around
 # 2019-03 and lpr_a_diagnose starts in 2019, so the window covers both.
 schema <- load_registers_schema()
@@ -561,7 +564,7 @@ write_parquet(tables$lpr_a_diagnose, "synth_data/lpr_a_diagnose/lpr_a_diagnose.p
 ```
 
 **The path is relative to your working directory** - check with `getwd()`.
-If you have already run the preparation block in [the practice run](first-extraction.qmd), `synth_data/bef/` and `synth_data/lpr_adm/` are already saved. This page still needs `lpr_diag`, `lpr_a_kontakt`, and `lpr_a_diagnose` from the block above.
+If you have already run the preparation block on [Practice run on synthetic data](first-extraction.qmd), `synth_data/bef/` and `synth_data/lpr_adm/` are already saved. This page still needs `lpr_diag`, `lpr_a_kontakt`, and `lpr_a_diagnose` from the block above.
 
 On this fixture `senere_afkraeftet` is never `"Ja"`, so the retracted-diagnosis filter below removes nothing. Keep it: that is the filter you use on real LPR3.
 
