@@ -16,11 +16,14 @@ build-schema-tables:
 build-search-index:
   Rscript tools/build-search-index.R
 
-# Measure how well "Search by meaning" ranks: runs the queries in
-# tools/search-queries.csv through the page's own script and prints the rank of
-# the expected page for each. A measurement, not a pass/fail check.
+# Measure how well the two searches rank: runs the queries in
+# tools/search-queries.csv through "Search by meaning" and those in
+# tools/variable-queries.csv through "Find a variable", each with the page's
+# own script, and prints the rank of the expected place for each. A
+# measurement, not a pass/fail check.
 check-search: build-search-index
   node tools/search-quality.js
+  node tools/variable-search-quality.js
 
 # The weekly once-over: everything that can rot without the build noticing
 check-weekly: check-guide check-urls check-spelling check-dst-overview
