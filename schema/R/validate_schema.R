@@ -172,6 +172,19 @@ validate_schema <- function(schema = load_schema()) {
       }
     }
 
+    # A Danish label taken from somewhere other than the column's own source
+    # (Sundhedsdatastyrelsen's documentation, where DST gives no label) names
+    # that place in label.da_source. A source with no label is a leftover.
+    for (cl in r$columns) {
+      src <- cl$label$da_source
+      if (!is.null(src) && !grepl("^https?://", src)) {
+        add(where, ", column '", cl$id, "': label.da_source must be a URL, not '", src, "'")
+      }
+      if (!is.null(src) && is.null(cl$label$da)) {
+        add(where, ", column '", cl$id, "': label.da_source is set but label.da is empty")
+      }
+    }
+
     # The generated table shows key columns and folds the rest away. A register
     # with none would render as an empty table above a fold-out holding
     # everything, which looks broken rather than curated.
