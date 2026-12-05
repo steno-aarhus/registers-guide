@@ -4,7 +4,7 @@
 library(fastreg)
 library(dplyr)
 cohort <- readRDS("path/to/full_cohort.rds")
-outcome <- readRDS("path/to/extract_hip_fracture.rds") # pnr, event_date
+hip_fracture <- readRDS("path/to/extract_hip_fracture.rds") # pnr, index_date, event_date
 lpr_adm <- read_register("lpr_adm") %>% rename_with(tolower)
 lpr_diag <- read_register("lpr_diag") %>% rename_with(tolower)
 bef <- read_register("bef") %>% rename_with(tolower)
