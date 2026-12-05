@@ -286,6 +286,11 @@ RUN_FIRST <- c(
   "file-formats.qmd",            # an example cohort, saved as full_cohort.rds
   "first-extraction.qmd",        # synth_data/bef and lpr_adm
   "extract-from-lpr.qmd",        # all_dx.rds, extract_hip_fracture.rds
+  # These two save full_cohort.rds for their own design (no comparison group,
+  # case-control). They run before Comparison cohort for the same reason as
+  # File types: the pages after them read the matched cohort.
+  "build-study-population.qmd",
+  "case-control.qmd",
   "comparison-cohort.qmd",       # the real full_cohort.rds, read by most pages
   "outcomes.qmd",                # extract_hip_fracture.rds
   "death-and-emigration.qmd",    # extract_death.rds, extract_emigration.rds
