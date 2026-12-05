@@ -16,9 +16,13 @@ If you would rather not match and instead adjust for confounders in the
 analysis, go to [Without matching](#without-matching-an-unmatched-comparison-group)
 near the end of the page.
 
-**Before this page:** `exposed` (the exposed after prevalent cases are excluded,
-with `pnr`, `index_date` and `exposed = 1`), `diagnoses` and `OUTCOME_CODES`
-([Build your study population](build-study-population.qmd)).
+**Before this page:** from [Build your study
+population](build-study-population.qmd), in the same R session: `exposed` (after
+Steps 3 and 4, with `pnr`, `index_date`, `exposed = 1`, `foed_dag` and `koen`),
+the person table `persons`, `migrations`, the function `residence_spells()`,
+`diagnoses`, `OUTCOME_CODES`, and the exposure tables `exp_lpr2` and
+`exp_lpr3` from Example A (or the table you had at the same point for another
+exposure).
 
 ::: {.callout-warning title="Structural guidance, not verified code"}
 The examples show the shape of each step. They have **not yet been run end to end
@@ -152,11 +156,11 @@ replacement). Also confirm package names and arguments on your own project.
 
 ## Step 1 - Prepare the exposed for matching {.step-heading}
 
-Identifying the exposed and excluding prevalent cases are done on [Build your
-study population](build-study-population.qmd). Here you attach sex and birth
-date from BEF (needed if you want to match on age or birth year), derive the
-variables you need (e.g. age at index), and apply your
-inclusion criteria. The same criteria are applied to the pool in Step 2.
+Identifying the exposed, excluding prevalent cases and applying the inclusion
+criteria on the index date are done on [Build your study
+population](build-study-population.qmd) (Steps 2 to 4). After Step 4 there,
+`exposed` already has the date of birth, the sex code and the age at index.
+Here you only add the variables you match on.
 
 **Deriving a variable.** A new column is computed from existing ones with
 `mutate()`. Age at index is the days between index and birth over 365.25 (a year
@@ -171,147 +175,44 @@ The same applies to other derived measures, e.g. `mutate(bmi = weight_kg /
 always agree - see [Join extracts and define
 follow-up](joins.qmd#derived-variables-create-new-columns).
 
-`read_register()` requires fastreg set up with the path to your registers ([Point fastreg at your
-registers](parquet-and-fastreg.qmd#fastreg-paths)). If they are still SAS (a
-statistics program) files, convert them first ([Convert SAS files to
-Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)).
-
 ```r
 # Step 1: prepare the exposed for matching -------------------------------------
-library(fastreg); library(arrow); library(dplyr); library(lubridate)  # read_register (arrow/open_dataset as fallback)
+library(dplyr)     # mutate, distinct
+library(lubridate) # year()
 
-# 1.1 Constants (what we choose and can change) --------------------------------
-RATIO     <- 5L        # comparison persons per exposed
-YEAR_FROM <- 2005L     # study window: FIRST BEF year. Must reach at least 5 years before your earliest index (see fold-out)
-YEAR_TO   <- 2022L     # study window: last BEF year
+RATIO <- 5L        # comparison persons per exposed
 
-# Open BEF via fastreg (read_register gets the path; lazy - nothing is read in yet)
-bef <- read_register("bef") %>% # without fastreg: open_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/bef/")
-  rename_with(tolower)                          # column names to lower case
-
-# 1.2 Pull BEF person-years ONCE (reused for the pool in Step 2) ---------------
-bef_py <- bef %>%
-  filter(year >= YEAR_FROM, year <= YEAR_TO) %>%  # study window only
-  select(pnr, foed_dag, koen, year) %>%           # only the columns we need
-  collect()                                       # pull into RAM - one concrete table (not lazy)
-
-# Demographics: ONE (newest) row per person - sex/birth date do not change over time
-demographics <- bef_py %>%
-  arrange(pnr, desc(year)) %>%                  # newest BEF year on top per person (desc = descending)
-  distinct(pnr, .keep_all = TRUE) %>%           # keep the top = newest row per person
-  mutate(
-    foed_dag   = as.Date(foed_dag),             # turn the text into a real date, so we can compute (e.g. age)
-    birth_year = year(foed_dag),                # extract birth year - used as a matching variable
-    sex        = if_else(koen == 1L, "Male", "Female")  # translate the sex code (1/2) to readable text (matching variable)
-  ) %>%
-  select(pnr, foed_dag, birth_year, sex)        # keep only what we need going forward
-
-# Migration events: ONE row per entry/exit. Used both here and on the pool in
-# Step 2. We keep the events - NOT one date per person - because a person can
-# have left and come back, and which one applies depends on the index date.
-vnds_ev <- read_register("vnds") %>%
-  rename_with(tolower) %>%
-  select(pnr, indud_kode, haend_dato) %>%
-  collect()
-
-# Residence at index: the latest event BEFORE the index date decides it.
-# See Build your study population (defining the source population) for the rule and its pitfalls.
-residence <- exposed %>%
-  select(pnr, index_date) %>%
-  left_join(vnds_ev, by = "pnr", relationship = "many-to-many") %>%
-  filter(is.na(haend_dato) | haend_dato <= index_date) %>%   # only events before index
-  group_by(pnr, index_date) %>%
-  slice_max(haend_dato, n = 1, with_ties = FALSE) %>%        # the latest of them
-  ungroup() %>%
-  select(pnr, index_date, last_code = indud_kode, last_date = haend_dato)
-
-# 1.3 Attach demographics to the exposed ---------------------------------------
-# (from Build your study population: identified + prevalent cases excluded)
 exposed <- exposed %>%
-  left_join(demographics, by = "pnr") %>%       # add sex, birth date, birth year
-  left_join(residence, by = c("pnr", "index_date")) %>%   # add latest migration event
   mutate(
-    age_at_index = as.numeric(index_date - foed_dag) / 365.25,  # derived: age at index in years
-    # No event = never left = resident since birth. That is the default rule:
-    # VNDS holds ONLY migrations, so most people have no rows at all.
-    resident       = is.na(last_code) | last_code == "I",
-    resident_since = if_else(is.na(last_code), foed_dag, last_date),
-    years_resident = as.numeric(index_date - resident_since) / 365.25  # continuous residence at index
+    birth_year = year(foed_dag),                          # matching variable
+    sex        = if_else(koen == 1L, "Male", "Female")    # the sex code (1/2) as readable text (matching variable)
   )
-
-# 1.4 Inclusion criteria (the SAME are applied to the pool in Step 2) ----------
-n_before <- nrow(exposed)                       # nrow() = number of rows (here: persons) before exclusion
-exposed <- exposed %>%
-  filter(age_at_index >= 18) %>%                          # e.g. adults only - adapt
-  filter(resident) %>%                                    # resident in Denmark ON the index date
-  filter(years_resident >= 5)                             # 5 years CONTINUOUS residence; see fold-out below
-cat("After inclusion criteria:", nrow(exposed),
-    "| excluded:", n_before - nrow(exposed), "\n")
-# cat() just prints a readable line in the console; see the Function guide for cat() and nrow()
 
 stopifnot(n_distinct(exposed$pnr) == nrow(exposed))  # STOPS with an error if NOT one row per person
 ```
 
-<details>
-<summary>How the 5-year residence requirement works, and why not the earliest BEF year</summary>
-
-The requirement is that the person has lived in Denmark continuously for at
-least 5 years up to their index date:
-
-`years_resident >= 5`, where `resident_since` is the start of the current
-residence period.
-
-`resident_since` is the date of the latest immigration before index, or the
-date of birth if the person never left. The same requirement is used on the
-exposed (Step 1) and on the pool at match time (Step 3), so both groups are
-treated identically.
-
-**Why not use the earliest BEF year?** Because BEF is snapshots and says
-nothing about whether residence was continuous. Someone seen in BEF in 2005, but
-living abroad 2006-2012 and moving home in 2013, has an earliest BEF year of 2005
-and would satisfy a 5-year requirement at index in 2015 - even though they have
-really only lived here for two years. A BEF-based lookback is also always bounded
-by `YEAR_FROM` and can therefore never look further back than your study window.
-The residence period from VNDS (the migration register) has neither problem. See
-[Build your study population - the source
-population](build-study-population.qmd#step-1) for the rule and the six things
-to check before trusting it.
-
-`bef` is loaded lazily (`read_register()`), but `bef_py` is pulled into RAM with `collect()` - it is a concrete table we compute on, not a lazy filter.
-
-</details>
-
 ## Step 2 - Build the comparison pool {.step-heading}
 
-Now you build the pool that the comparison group will be drawn from. A member
-must satisfy two things: (1) be in BEF in the relevant years (i.e. resident in
-Denmark), and (2) meet your inclusion and exclusion criteria. The criteria
-depend on dates from several registers (death, emigration, exposure, outcome),
-so you join several tables to assemble the pool.
+Now you build the pool that the comparison group will be drawn from: everyone
+who could be matched to one of the exposed, with the dates their eligibility
+depends on.
 
-**The focus now shifts from the exposed to the whole population.** On [Build
-your study population](build-study-population.qmd) the exposure definition gave
-you data for the exposed only. A comparison person can be anyone in the
-background population, so the
-variables that decide eligibility - demographics, death date, migration events,
-exposure date, outcome date, lookback - must be available for the whole
-population. That is why `bef_py`/`demographics` were pulled for everyone in Step
-1, and why the dates here are extracted for the population too.
+**The focus now shifts from the exposed to the population.** A comparison
+person can be anyone in the background population, so the dates that decide
+eligibility (date of birth, death, exposure, outcome, migrations) are needed
+for them too. You do not need everyone, though: a comparison person must have
+the same sex and birth year as an exposed person, so the pool is fetched only
+for those combinations. The filter runs in DuckDB, before anything is
+collected.
 
-The time-varying criteria (alive, exposure-free and outcome-free ON the assigned
-index date) cannot be filtered out here - they are decided at match time in Step
-3: in Route A via `end_fu` (the date a person stops being eligible as a control),
-in Route B via the eligibility filters in the loop. So in this step you make sure
-the pool carries all the dates needed to apply them.
-
-The pool is built on top of `demographics` from Step 1 (the same BEF extract,
-not pulled again), with everything eligibility depends on: death date, exposure
-date and outcome date (so the outcome before the
-assigned index date can be excluded for the comparison person, exactly as for
-the exposed). Residence and lookback are instead decided from the migration
-events (`vnds_ev`) at match time, because the answer depends on the index date.
-The dates are extracted for the whole population with the same patterns as
-[Extract from LPR (the National Patient Register)](extract-from-lpr.qmd).
+The time-varying criteria (alive, resident, exposure-free and outcome-free ON
+the assigned index date) cannot be filtered out here - they are decided at
+match time in Step 3: in Route A via the residence spells and `end_fu` (the
+date a person stops being eligible as a control), in Route B via the
+eligibility filters in the loop. So in this step you make sure the pool carries
+all the dates needed to apply them. The outcome and exposure dates are
+extracted for the whole population with the same patterns as [Extract from LPR
+(the National Patient Register)](extract-from-lpr.qmd).
 
 ::: {.callout-important}
 **The comparison person must be exposure-free on the index date, not "never exposed".**
@@ -325,18 +226,26 @@ introduces bias.
 
 ### Code: eligibility dates for the whole population {#code-eligibility-dates}
 
-Each date table ends up as one row per person (just the date eligibility depends on), so the pool join below keys on `pnr`.
+Each date table ends up as one row per person (just the date eligibility
+depends on), so the pool join below keys on `pnr`: these dates belong to the
+person, not to an index date.
 
-`diagnoses` and `exposure_raw` come from [Build your study population](build-study-population.qmd). `diagnoses` is the table you built there in Step 3 with `get_lpr_diagnoses()`: every contact with an outcome code, for everyone in BEF and not only the exposed, with the columns `pnr`, `date_contact` and `icd3`. It is not a raw register: the diagnosis registers (`lpr_diag`, `lpr_a_diagnose`) have neither `pnr` nor a date, which is why [Extract from LPR](extract-from-lpr.qmd) joins and combines them first. `exposure_raw` is built in 2.2 below from the procedure tables in Example A on that page.
+`diagnoses` is the table you built on [Build your study
+population](build-study-population.qmd) in Step 3 with `get_lpr_diagnoses()`:
+every contact with an outcome code, for everyone in BEF and not only the
+exposed, with the columns `pnr`, `date_contact` and `icd3`. It is not a raw
+register: the diagnosis registers (`lpr_diag`, `lpr_a_diagnose`) have neither
+`pnr` nor a date, which is why [Extract from LPR](extract-from-lpr.qmd) joins
+and combines them first. `exposure_raw` is built in 2.2 below from the
+procedure tables in Example A on that page.
 
 ```r
 # Extract eligibility dates for the WHOLE population ---------------------------
-library(fastreg); library(arrow); library(dplyr)  # read_register (arrow/open_dataset as fallback)
+library(dplyr)
 
 # 2.1 First outcome date for EVERYONE ------------------------------------------
 # 'diagnoses' is the table from Build your study population, Step 3 (see the note above): outcome contacts for everyone in BEF.
 # Filter on the outcome codes -> all persons with the diagnosis, regardless of exposure.
-# (In Build your study population we joined to the exposed; here we aggregate for everyone.)
 outcome <- diagnoses %>%
   filter(icd3 %in% OUTCOME_CODES) %>%                # the same outcome codes you used to exclude prevalent cases
   group_by(pnr) %>%
@@ -361,47 +270,55 @@ exp_dt <- exposure_raw %>%                            # one row per exposure eve
   ungroup() %>%
   select(pnr, exposure_date)
 
-# 2.3 Date of death (DOD) for EVERYONE -----------------------------------------
-# Migration events are pulled in Step 1.
-# Same pattern as on Death and emigration - note: NO semi_join against the exposed (pnr).
-death <- read_register("dod") %>% # without fastreg: open_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/dod/")
-  rename_with(tolower) %>%
-  select(pnr, death_date = doddato) %>%            # exact date of death
-  collect()
-
-# VNDS: keep ALL events, not just the first exit. A person can have left and come
-# back, so whether they are resident depends on the index date. vnds_ev is already
-# extracted in Step 1 and reused here.
-# Do NOT take the first emigration as "the date the person leaves the study": it
-# can fall BEFORE index for someone who has moved back.
-
-# 2.4 Save as .rds (reused in both steps below) --------------------------------
+# 2.3 Save as .rds, so a new R session can start from here ---------------------
 saveRDS(outcome, "path/to/outcome_dates.rds")     # first outcome per person
 saveRDS(exp_dt,  "path/to/exposure_dates.rds")    # first exposure per person
-saveRDS(death,   "path/to/death_dates.rds")       # date of death
-saveRDS(vnds_ev, "path/to/migration_events.rds")  # ALL entries/exits (not one date per person)
 ```
 
-Extract these dates once for the whole population and reuse them for both the exposed and the pool, so you do not query the registers twice.
+The date of death is already in the person table (`persons`, Step 1 on Build
+your study population), and residence comes from the migration events at match
+time, because the answer depends on the index date.
 
 ### Code: build the pool {#code-build-the-pool}
 
 ```r
-# Build the comparison pool (demographics + the dates) -------------------------
-# death, outcome, exp_dt: extracted for the WHOLE population in the block above
-# (or loaded with readRDS if you saved them). Each is one row per person.
+# Build the comparison pool ------------------------------------------------------
+library(dplyr)     # semi_join, collect, left_join
+library(lubridate) # year()
 
-# The pool REUSES demographics from Step 1 (we do NOT pull BEF again) and adds the dates.
-# demographics already has one row per person (pnr, foed_dag, birth_year, sex).
-# Note: the migration events (vnds_ev) are NOT joined in here. They are one row
-# per event, and which one applies depends on the index date - so they are looked
-# up at match time in Step 3, not here.
+# The sex and birth-year combinations among the exposed, plus one birth year on
+# either side: Route B matches on age at index, and two people of the same age
+# can be born in neighbouring years. Nobody outside these can be matched.
+strata <- bind_rows(
+  exposed %>% distinct(koen, birth_year),
+  exposed %>% distinct(koen, birth_year = birth_year - 1),
+  exposed %>% distinct(koen, birth_year = birth_year + 1)
+) %>%
+  distinct()
 
-pool <- demographics %>%
-  left_join(death,      by = "pnr") %>%           # date of death;     NA = no registered death
-  left_join(outcome,    by = "pnr") %>%           # first outcome;     NA = never outcome
-  left_join(exp_dt,     by = "pnr")               # first exposure;    NA = never exposed
-# Note: we do NOT remove all exposed - exposure-free status is decided ON index in Step 3.
+# persons is the lazy person table from Build your study population, Step 1
+# (pnr, foed_dag, koen, death_date). Only people in the strata are fetched.
+pool <- persons %>%
+  mutate(birth_year = year(foed_dag)) %>%                          # computed in DuckDB
+  semi_join(strata, by = c("koen", "birth_year"), copy = TRUE) %>% # sex and birth year of an exposed person (+-1 year)
+  collect() %>%
+  mutate(
+    foed_dag   = as.Date(foed_dag),
+    death_date = as.Date(death_date),
+    sex        = if_else(koen == 1L, "Male", "Female")             # same coding as the exposed
+  ) %>%
+  left_join(outcome, by = "pnr") %>%           # first outcome;  NA = never outcome
+  left_join(exp_dt,  by = "pnr")               # first exposure; NA = never exposed
+# The pool includes the exposed themselves: before their own exposure they can be
+# comparison persons for earlier index dates. Exposure-free status is decided ON
+# index in Step 3, so nobody is removed for being exposed.
+
+nrow(pool)   # people who could be matched
+
+# Residence spells for everyone in the pool: one row per period of residence in
+# Denmark, made by residence_spells() from Build your study population, Step 1.
+# Both routes in Step 3 use them to check residence on each index date.
+spells <- residence_spells(pool$pnr, persons, migrations)
 ```
 
 ::: {.callout-important}
@@ -445,40 +362,24 @@ uses `exposed` and `pool` directly and does not need this assembly.)
 library(heaven)   # exposureMatch
 STUDY_END <- as.Date("2022-12-31")   # we choose: last day of the study
 
-# Residence spells: ONE row per period of residence in Denmark. A spell starts at
-# birth or at an immigration and ends at the person's next migration event (NA = no
-# later event). This is the residence rule from Step 1 written as intervals: on any
-# index date, the spell a person is in started at their latest immigration before
-# that date, or at birth if they have no event before it. exposureMatch() allows only
-# one at-risk interval per row, so a person who left and came back gets one row per
-# spell, and is at risk again from their return.
-# join_by(closest()) needs dplyr 1.1.0 or newer.
-spells <- bind_rows(
-  demographics %>% select(pnr, spell_start = foed_dag),                            # from birth
-  vnds_ev %>% filter(indud_kode == "I") %>% select(pnr, spell_start = haend_dato)  # from each immigration
-) %>%
-  left_join(vnds_ev %>% select(pnr, spell_end = haend_dato),
-            join_by(pnr, closest(spell_start < spell_end))) %>%   # the next migration event after the start
-  left_join(demographics %>% select(pnr, foed_dag), by = "pnr") %>%
-  mutate(
-    spell_id = paste(pnr, spell_start),            # one id per row (exposureMatch needs a unique id)
-    # Entry: the date the person first meets the SAME criteria as the exposed in Step 1
-    # within this spell (age >= 18 and 5 years continuous residence). Passed as a
-    # date.term below, so a control must have reached it before the case's index.
-    eligible_from = pmax(foed_dag + ceiling(18 * 365.25),     # age >= 18 (adapt)
-                         spell_start + ceiling(5 * 365.25))   # 5 years residence in this spell
-  ) %>%
-  select(pnr, spell_id, spell_start, spell_end, eligible_from)
-
-# Assemble ONE table with one row per person and spell, for the exposed and the pool alike.
+# exposureMatch() allows only one at-risk interval per row, so the table has one
+# row per person and residence spell ('spells' from Step 2): a person who left
+# and came back is at risk again from their return.
 # transmute() = like mutate(), but keeps ONLY the columns we name here (the rest are
 # dropped) - so the table is clean for matching.
 all_persons <- pool %>%
   inner_join(spells, by = "pnr", relationship = "one-to-many") %>%
   left_join(exposed %>% select(pnr, index_date), by = "pnr") %>%   # NA for the never-exposed
   mutate(
+    spell_id = paste(pnr, spell_start),            # one id per row (exposureMatch needs a unique id)
+    # Entry: the date the person first meets the SAME criteria as the exposed in
+    # Step 4 on Build your study population, within this spell (age >= 18 and 5
+    # years continuous residence). Passed as a date.term below, so a control must
+    # have reached it before the case's index.
+    eligible_from = pmax(foed_dag + ceiling(18 * 365.25),     # age >= 18 (adapt)
+                         spell_start + ceiling(5 * 365.25)),  # 5 years residence in this spell
     # event = 1 only on the exposed person's spell that contains the index date (resident
-    # ON index, as in Step 1). Their earlier spells stay in as event = 0, so they can be
+    # ON index). Their earlier spells stay in as event = 0, so they can be
     # controls for earlier cases while they lived here.
     event = as.integer(!is.na(index_date) & spell_start <= index_date &
                          (is.na(spell_end) | spell_end > index_date))
@@ -495,7 +396,7 @@ all_persons <- pool %>%
     end_fu     = pmin(spell_end, death_date, exposure_date,
                       first_outcome_date, STUDY_END, na.rm = TRUE),  # na.rm: ignore missing dates
     eligible_from = if_else(event == 1L,
-                            pmin(eligible_from, index_date - 1),     # met in Step 1; strictly before index, as date.terms compare with <
+                            pmin(eligible_from, index_date - 1),     # met in Step 4; strictly before index, as date.terms compare with <
                             eligible_from)
   ) %>%
   filter(event == 1L | eligible_from < end_fu) %>%  # drop spells in which the person is never at risk
@@ -531,7 +432,7 @@ cohort <- as_tibble(matched) %>%
     match_id   = case.id,                    # the matched set
     sex        = as.character(sex)           # back from factor to text
   ) %>%
-  left_join(demographics %>% select(pnr, foed_dag), by = "pnr") %>%  # birth date (for age)
+  left_join(pool %>% select(pnr, foed_dag), by = "pnr") %>%          # birth date (for age)
   left_join(exp_dt, by = "pnr") %>%                                  # own first exposure date; NA = never exposed
   mutate(
     # censoring date if a comparison person is later exposed - the same rule as in Route B
@@ -547,11 +448,11 @@ cohort <- as_tibble(matched) %>%
 who emigrates in 2008 and moves back in 2010 would leave the risk set in 2008 and
 never re-enter. With one row per spell they are at risk until 2008 and again once
 they meet the 5-year residence requirement after their return (from 2015), which
-is the same rule Step 1 and Route B apply on each index date. Each row also ends
-at death, so nobody can be drawn for an index date after they died or emigrated,
-including people who become exposed later. The residence rule itself is the one
-from Step 1, with the limits described in [Build your study population - the
-source population](build-study-population.qmd#step-1).
+is the same rule Route B and Step 4 on Build your study population apply on each
+index date. Each row also ends at death, so nobody can be drawn for an index
+date after they died or emigrated, including people who become exposed later.
+The residence rule itself, and its limits, are in [Build your study population -
+the source population](build-study-population.qmd#step-1).
 :::
 
 **What can `exposureMatch()` handle itself?** A great deal: it matches exactly
@@ -614,15 +515,13 @@ for (i in seq_len(nrow(exp_sorted))) {                   # loop one exposed pers
   idx <- exp_sorted$index_date[i]                        # this exposed person's index date
   age <- floor(as.numeric(idx - exp_sorted$foed_dag[i]) / 365.25)  # integer age at index
 
-  # Residence ON this index date: the latest migration event before idx. It has to
-  # be looked up here inside the loop, not once for everyone, precisely because the
-  # answer depends on idx (a person can have left and come back). See Build your study population, source population.
-  status_idx <- vnds_ev %>%
-    filter(haend_dato <= idx) %>%
-    group_by(pnr) %>%
-    slice_max(haend_dato, n = 1, with_ties = FALSE) %>%
-    ungroup() %>%
-    select(pnr, last_code = indud_kode, last_date = haend_dato)
+  # Residence ON this index date, from the residence spells (Step 2). It has to be
+  # looked up here inside the loop, not once for everyone, because the answer
+  # depends on idx (a person can have left and come back).
+  resident_idx <- spells %>%
+    filter(spell_start <= idx, is.na(spell_end) | spell_end > idx) %>%  # in a residence spell on idx
+    filter(as.numeric(idx - spell_start) / 365.25 >= 5) %>%            # 5 years continuous residence
+    select(pnr)
 
   eligible <- pool %>%                                                 # find possible controls in the pool
     filter(sex == exp_sorted$sex[i]) %>%                               # same sex
@@ -630,9 +529,7 @@ for (i in seq_len(nrow(exp_sorted))) {                   # loop one exposed pers
     filter(is.na(death_date)         | death_date         >  idx) %>%  # alive on index
     filter(is.na(exposure_date)      | exposure_date      >  idx) %>%  # exposure-free ON index
     filter(is.na(first_outcome_date) | first_outcome_date >  idx) %>%  # outcome-free on index (an outcome ON index is prevalent, as for the exposed)
-    left_join(status_idx, by = "pnr") %>%                              # latest event before idx
-    filter(is.na(last_code) | last_code == "I") %>%                    # resident on index (no event = never left)
-    filter(as.numeric(idx - if_else(is.na(last_code), foed_dag, last_date)) / 365.25 >= 5) %>%  # 5 years continuous residence
+    semi_join(resident_idx, by = "pnr") %>%                            # resident on idx, 5 years continuous
     filter(!WITHOUT_REPLACEMENT | !pnr %in% used)                      # not already used (only without replacement)
 
   n <- min(RATIO, nrow(eligible))                        # draw up to RATIO (fewer if the pool is thin)
@@ -719,35 +616,18 @@ saveRDS(cohort, "path/to/full_cohort.rds")
 
 ::: {#pnr-not-safe-key .callout-important}
 **If the `count(pnr)` check above printed a number greater than 0, `pnr` alone
-is no longer a safe join key for anything measured relative to the index date.**
-Much of this guide shows the simple case with one row per `pnr` in `cohort`. With
-replacement, that is no longer true: the same `pnr` can carry several
-different `index_date`s, one per matched set it was drawn into. A downstream
-`left_join(..., by = "pnr")` - for outcomes, diagnoses, medication flags, SES
-variables, anything measured relative to `index_date` - will then silently
-mix values across that person's different index dates: no error, no `NA`,
-just a value from the wrong window attached to the wrong row.
+is not a safe join key for anything measured relative to the index date.** With
+replacement, the same `pnr` can carry several different `index_date`s, one per
+matched set it was drawn into. A `left_join(..., by = "pnr")` for outcomes,
+diagnoses, medication flags, SES variables or anything else measured relative
+to `index_date` then attaches a value from the wrong window to the wrong row:
+no error, no `NA`.
 
-The fix: give `cohort` a stable row id before you extract anything else,
-and use it (or `pnr` + `index_date` together, as the complete recipe in [Join
-extracts and define follow-up](joins.qmd) does) as the join key from here on,
-instead of `pnr` alone:
-
-```r
-cohort <- cohort %>%
-  mutate(row_id = row_number()) # one id per cohort row - stays unique even if pnr repeats
-
-saveRDS(cohort, "path/to/full_cohort.rds") # save again, now with row_id
-```
-
-[Socioeconomic variables](socioeconomic-variables.qmd#row-id)
-works through this pattern end to end - why a plain `pnr` join goes wrong and
-how to carry the id through every subsequent extraction - use it as a
-template regardless of which variable you are attaching.
-
-If the `count(pnr)` check above printed 0 (no person drawn more than
-once), none of this applies: `pnr` alone is a safe join key
-throughout the rest of the guide, and you can ignore this callout entirely.
+So the guide keys everything measured relative to the index date on `pnr` and
+`index_date` together, from the extraction to the join, whether or not your
+`pnr`s repeat. The rule, and the one exception (functions that take a single id
+column), are in [Assemble and prepare the dataset - the join
+key](data-manipulation.qmd#join-key).
 :::
 
 `bind_rows()` here, and the `left_join()` you use next to attach outcomes and
@@ -826,7 +706,8 @@ cohort_pnrs <- unique(cohort$pnr) # vector with all pnr's - both exposed and com
 
 `cohort_pnrs` thus contains the pnr's for both exposed and comparison
 persons, not just the exposed. Extraction of outcomes and covariates must
-cover the entire study population.
+cover the entire study population, and keep `pnr` and `index_date` together
+([the join key](data-manipulation.qmd#join-key)).
 
   | Extraction                                      | Page                                                                           |
   | ----------------------------------------------- | ------------------------------------------------------------------------------ |
