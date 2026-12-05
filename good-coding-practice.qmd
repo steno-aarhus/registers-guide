@@ -533,6 +533,26 @@ killed, you lose all unsaved work. DST does not state in its [RAM
 guide](https://www.dst.dk/Site/Dst/SingleFiles/GetArchiveFile.aspx?fi=4500415120635&fo=0&ext=forskning)
 (PDF, Danish) at what level this happens, so do not plan around a fixed limit.
 
+**Slow code, or a session that was closed?** Most of it is fixed in the first
+two places on this list, so check them in this order:
+
+1. **Are the registers in parquet, and read lazily?** A SAS file is read into
+   RAM in whole; parquet is read only as far as you ask
+   ([Lazy or full loading](file-formats.qmd#lazy-vs-full)). Only SAS files on
+   your project? [Convert them to
+   parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet).
+2. **Do you filter and select before `collect()`?** Only what is left at
+   `collect()` reaches R ([Filter rows and select columns before
+   `collect()`](extraction-step-by-step.qmd#filter-before-collect)).
+3. **Do you join two large registers?** Join them inside DuckDB, before
+   anything reaches R ([Several registers on one DuckDB
+   connection](parquet-and-fastreg.qmd#duckdb-views)).
+4. **Are old objects still in memory?** Remove them as you go, and find the
+   largest ones (below, and [Seeing your memory use from inside
+   R](#see-ram-in-r)).
+5. **Is the table still large after `collect()`?** Then `data.table` may be
+   faster than dplyr (below).
+
 ::: {.callout-important}
 **Save often, and write to disk along the way.** Save your code continuously,
 and write intermediate results to disk with `saveRDS()` (cf. sections 2 and 10),
