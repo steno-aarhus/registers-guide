@@ -27,8 +27,8 @@
 | --- | --- | --- | --- |
 | [`c_indm`](#var-t_psyk_adm-c_indm) | character | code | Admission mode |
 | [`c_udm`](#var-t_psyk_adm-c_udm) | character | code | Discharge mode |
-| `c_sgh` | character | code | Hospital |
-| `c_afd` | character | code | Department |
+| [`c_sgh`](#var-t_psyk_adm-c_sgh) | character | code | Hospital |
+| [`c_afd`](#var-t_psyk_adm-c_afd) | character | code | Department |
 | `c_spec` | character | code | Specialty |
 | `v_indtime` | integer | value | Admission hour |
 | `v_indminut` | integer | value | Admission minute |
@@ -60,6 +60,8 @@
 
 - []{#var-t_psyk_adm-c_indm}**`c_indm`:** [Codes: [Indlaeggelsesmaade (LPR2 c_indm)](#cs-t_psyk_adm-indm).]{.col-codes}
 - []{#var-t_psyk_adm-c_udm}**`c_udm`:** [Codes: [Udskrivningsmaade (LPR2 c_udm)](#cs-t_psyk_adm-c_udm).]{.col-codes}
+- []{#var-t_psyk_adm-c_sgh}**`c_sgh`:** [Codes: [Sygehuskode (LPR hospital code)](#cs-t_psyk_adm-sgh).]{.col-codes}
+- []{#var-t_psyk_adm-c_afd}**`c_afd`:** Three characters, naming a department within the hospital in `c_sgh`, so read the two together. The first two characters are the department (one head consultant's area), the third the section within it, such as a subspecialty, an outpatient clinic or an emergency room. DST publishes no list of department codes ([TIMES: AFD](https://www.dst.dk/da/Statistik/dokumentation/Times/forebyggelsesregistret/afd)).
 - []{#var-t_psyk_adm-c_amt}**`c_amt`:** Called c_bopamt until 2005, when it was renamed c_amt; Sundhedsdatastyrelsen reports no break in the content.
 - []{#var-t_psyk_adm-c_blok}**`c_blok`:** [Codes: [Blokdiagnose (LPR2 c_blok)](#cs-t_psyk_adm-c_blok).]{.col-codes}
 - []{#var-t_psyk_adm-c_henm}**`c_henm`:** [Codes: [Henvisningsmaade (LPR2 c_henm)](#cs-t_psyk_adm-c_henm).]{.col-codes} Codes change twice: in 1999 code 6 was replaced by B, C and D, and in 2004 codes 3, 5, B, C and D were replaced by F and G.
@@ -82,7 +84,7 @@
 - `recnum` joins to **T_PSYK_DIAG** (one-to-many).
 
 <details>
-<summary>Value sets for the coded columns (8)</summary>
+<summary>Value sets for the coded columns (9)</summary>
 
 | Code system | Values |
 | --- | --- |
@@ -90,6 +92,7 @@
 | `icd10_sks` | Not listed here - see [SKS browser (medinfo.dk)](https://medinfo.dk/sks/brows.php) |
 | `indm` | `1` Akut, `2` Ikke akut, `9` Uoplyst |
 | `c_udm` | `1` Udskrevet/afsluttet til alment praktiserende læge, `2` Udskrevet/afsluttet til praktiserende speciallæge, `3` Udskrevet/afsluttet til eget heldøgnsafsnit eller eget deldøgnsafsnit, `4` Ingen lægelig opfølgning (må kun anvendes for psykiatriske afdelinger), `5` Udskrevet/afsluttet til andet heldøgnsafsnit eller andet deldøgnsafsnit, `6` Udskrevet/afsluttet til ambulatorium, `7` Udeblevet (kun ambulante patienter), `8` Død, `9` Uoplyst, `A` Andet, `B` Udskrevet/afsluttet til eget ambulatorium, `C` Udskrevet/afsluttet til andet ambulatorium, `E` Behandling i udlandet (hvor sygehus beslutter behandling i udlandet), `F` Afsluttet til sygehusafsnit, `G` Afsluttet til sygehusafsnit, venteforløb, `K` Afsluttet til sygehusafsnit (hjemmet), `L` Afsluttet til sygehusafsnit, venteforløb (hjemmet) |
+| `sgh` | Not listed here - see [DST's TIMES page for SGH (value set D282170.TXT_SGH)](https://www.dst.dk/da/Statistik/dokumentation/Times/forebyggelsesregistret/sgh) |
 | `c_blok` | `1` Medicinsk blok, `2` Kirurgisk blok, `5` Psykiatrisk blok, `6` Laboratorie blok, `8` Øvrige specialer, `9` Andre specialer, `99` Uden for specialer |
 | `c_henm` | `0` Ingen henvisning, `1` Henvist fra alment praktiserende læge, `2` Henvist fra praktiserende speciallæge, `3` Henvist fra eget heldøgnsafsnit eller eget deldøgnsafsnit, `5` Henvist fra andet heldøgnsafsnit eller andet deldøgnsafsnit, `6` Henvist fra skadestue eller ambulatorium, `8` Herfødt, `9` Uoplyst, `A` Andet, `B` Eget ambulatorium, `C` Andet ambulatorium, `D` Skadestue, `E` Udlandet (kun direkte henvisninger), `F` Henvist fra sygehusafsnit, `G` Henvist fra sygehusafsnit, venteforløb |
 | `c_kontaars` | `1` Sygdom og tilstand uden direkte sammenhæng med udefra påført læsion, `2` Ulykke, `3` Voldshandling, `4` Selvmord/selvmordsforsøg, `5` Senfølge, `6` Komplet skaderegistrering foretages på efterfølgende kontakt, `7` Komplet skaderegistrering foretaget på tidligere kontakt, `8` Andet, `9` Uoplyst |
@@ -101,6 +104,7 @@ What these code systems are:
 - []{#cs-t_psyk_adm-icd10_sks}**`icd10_sks`, ICD-10, Danish SKS form (D-prefixed):** Diagnosis codes as the patient registers store them: the WHO code with the letter D in front, so WHO's E11 appears as DE11. This is an LPR form, not a property of Danish ICD-10 in general. The cause-of-death registers store the plain WHO code and use `icd10` instead. The D prefix is a Danish addition, not part of the WHO code. Matching WHO codes directly against LPR without allowing for it returns nothing. Do not carry the habit across to the cause-of-death registers: they hold the plain code, so stripping a D there removes the first real character instead.
 - []{#cs-t_psyk_adm-indm}**`indm`, Indlaeggelsesmaade (LPR2 c_indm):** Whether the contact was acute or planned. Three codes, one of which was discontinued. From 2014 this is what separates an emergency-room visit from an ordinary outpatient one, because `c_pattype` code `3` was discontinued and both arrive as `2`. Code `9` (Uoplyst) stops at the end of 2003, so a missing value after that is genuinely missing rather than coded as unknown.
 - []{#cs-t_psyk_adm-c_udm}**`c_udm`, Udskrivningsmaade (LPR2 c_udm):** How the contact ended and where the patient went. Only four codes cover the whole register; the rest each have their own window, and the way a discharge to another hospital unit is coded changes completely at the end of 2003. Only codes 1, 8 and 9 reach back to 1987, and 9 stops in 2003. Discharge to another hospital unit is the trap: it was 3, 5, B or C until 2003 or 2004 and becomes F, G, K or L from 2004 onwards. Counting "discharged onwards to hospital" across the whole register therefore needs both sets, and either set alone gives a series with a hole in it. Codes 2, 4, 7 and A only begin in 1995, E in 2002, and K and L in 2006.
+- []{#cs-t_psyk_adm-sgh}**`sgh`, Sygehuskode (LPR hospital code):** The four-digit code of a hospital in the National Patient Register before LPR3, for example 1301 Rigshospitalet. Private hospitals and clinics have codes too. Hospitals open, close and merge, so each code is valid for a period: 1303 Kommunehospitalet in Copenhagen ran until 2003, and 1309 Bispebjerg og Frederiksberg Hospitaler starts in 2013. DST's list has 840 codes, 354 of them with no end date. The department within the hospital is a separate column.
 - []{#cs-t_psyk_adm-c_blok}**`c_blok`, Blokdiagnose (LPR2 c_blok):** Local LPR code list. Several codes have their own validity window, and a series that crosses one changes for administrative reasons alone.
 - []{#cs-t_psyk_adm-c_henm}**`c_henm`, Henvisningsmaade (LPR2 c_henm):** Where the patient was referred from. Almost every code carries its own validity window, and the set was restructured at the end of 2003, so the answer to "who referred this patient" is coded one way before 2004 and another way after. Only four codes cover the whole register: 0, 1, 2 and 8. Everything else has a window. Codes 3, 5, 9, B, C and D stop at the end of 2003 and 6 stops at the end of 1998, while F and G only begin in 2004, A in 1995 and E in 2002. The end of 2003 is a break: referrals from a hospital unit were coded 3, 5, B, C or D before it and F or G after it. Counting any of those across the whole period gives a number that changes for administrative reasons alone.
 - []{#cs-t_psyk_adm-c_kontaars}**`c_kontaars`, Kontaktaarsag (LPR2 c_kontaars):** Why the contact happened: disease, accident, violence, self-harm or a late effect. It is the variable an injury or self-harm study filters on, and code 4 does not mean the same thing across the register. Code 4 was Selvtilføjet skade until the end of 1993 and Selvmord/selvmordsforsøg from 1994. Those are not the same population: self-inflicted injury is wider than an attempt at suicide, so a series that spans 1994 changes definition rather than changing level. Codes 5 and 9 stop at the end of 2013. Code 7 only starts in 2011 and code 6 only in 2014, so neither says anything about earlier contacts.
@@ -112,6 +116,7 @@ Where these values come from:
 - **`icd10_sks`:** [SKS browser (medinfo.dk)](https://medinfo.dk/sks/brows.php).
 - **`indm`:** [Kodeark for Landspatientregisteret](https://www.esundhed.dk/-/media/Files/Dokumentation/Landspatientregisteret/5_Kodeark_LPR---pdf.ashx), published on [www.esundhed.dk](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5).
 - **`c_udm`:** [Kodeark for Landspatientregisteret](https://www.esundhed.dk/-/media/Files/Dokumentation/Landspatientregisteret/5_Kodeark_LPR---pdf.ashx), published on [www.esundhed.dk](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5).
+- **`sgh`:** [DST's TIMES page for SGH (value set D282170.TXT_SGH)](https://www.dst.dk/da/Statistik/dokumentation/Times/forebyggelsesregistret/sgh).
 - **`c_blok`:** [Kodeark for Landspatientregisteret](https://www.esundhed.dk/-/media/Files/Dokumentation/Landspatientregisteret/5_Kodeark_LPR---pdf.ashx), published on [www.esundhed.dk](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5).
 - **`c_henm`:** [Kodeark for Landspatientregisteret](https://www.esundhed.dk/-/media/Files/Dokumentation/Landspatientregisteret/5_Kodeark_LPR---pdf.ashx), published on [www.esundhed.dk](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5).
 - **`c_kontaars`:** [Kodeark for Landspatientregisteret](https://www.esundhed.dk/-/media/Files/Dokumentation/Landspatientregisteret/5_Kodeark_LPR---pdf.ashx), published on [www.esundhed.dk](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5).

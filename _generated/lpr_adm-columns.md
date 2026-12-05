@@ -31,8 +31,8 @@
 
 | Column | Type | Role | Label | Years |
 | --- | --- | --- | --- | --- |
-| `c_sgh` | character | code | Hospital | 1977 to 2019 |
-| `c_afd` | character | code | Department | 1977 to 2019 |
+| [`c_sgh`](#var-lpr_adm-c_sgh) | character | code | Hospital | 1977 to 2019 |
+| [`c_afd`](#var-lpr_adm-c_afd) | character | code | Department | 1977 to 2019 |
 | `v_alder` | numeric | value | Age at the start of the contact | 1977 to 2019 |
 | [`c_udm`](#var-lpr_adm-c_udm) | character | code | Discharge mode | 1987 to 2019 |
 | [`c_henm`](#var-lpr_adm-c_henm) | character | code | Referral mode | 1987 to 2019 |
@@ -75,6 +75,8 @@
 | `v_indtime` | numeric | date | Hour the contact started | 1977 to 2019 |
 | `v_udtime` | numeric | value | Hour the contact ended | 1994 to 2019 |
 
+- []{#var-lpr_adm-c_sgh}**`c_sgh`:** [Codes: [Sygehuskode (LPR hospital code)](#cs-lpr_adm-sgh).]{.col-codes}
+- []{#var-lpr_adm-c_afd}**`c_afd`:** Three characters, naming a department within the hospital in `c_sgh`, so read the two together. The first two characters are the department (one head consultant's area), the third the section within it, such as a subspecialty, an outpatient clinic or an emergency room. DST publishes no list of department codes ([TIMES: AFD](https://www.dst.dk/da/Statistik/dokumentation/Times/forebyggelsesregistret/afd)).
 - []{#var-lpr_adm-c_udm}**`c_udm`:** [Codes: [Udskrivningsmaade (LPR2 c_udm)](#cs-lpr_adm-c_udm).]{.col-codes} Starts in 1987, ten years after the register itself.
 - []{#var-lpr_adm-c_henm}**`c_henm`:** [Codes: [Henvisningsmaade (LPR2 c_henm)](#cs-lpr_adm-c_henm).]{.col-codes} Codes change twice: in 1999 code 6 was replaced by B, C and D, and in 2004 codes 3, 5, B, C and D were replaced by F and G.
 - []{#var-lpr_adm-c_kontaars}**`c_kontaars`:** [Codes: [Kontaktaarsag (LPR2 c_kontaars)](#cs-lpr_adm-c_kontaars).]{.col-codes}
@@ -111,11 +113,12 @@
 - `recnum` joins to **LPR_DIAG** (one-to-many).
 
 <details>
-<summary>Value sets for the coded columns (21)</summary>
+<summary>Value sets for the coded columns (22)</summary>
 
 | Code system | Values |
 | --- | --- |
 | `pattype` | `0` Heldoegnspatient (to 2001), Indlagt patient (2002-), `1` Dagpatient (to 1986), Deldoegnspatient (1987-2001), `2` Natpatient (to 1986), Ambulant patient (1987-), `3` Skadestuepatient |
+| `sgh` | Not listed here - see [DST's TIMES page for SGH (value set D282170.TXT_SGH)](https://www.dst.dk/da/Statistik/dokumentation/Times/forebyggelsesregistret/sgh) |
 | `icd10_sks` | Not listed here - see [SKS browser (medinfo.dk)](https://medinfo.dk/sks/brows.php) |
 | `indm` | `1` Akut, `2` Ikke akut, `9` Uoplyst |
 | `c_udm` | `1` Udskrevet/afsluttet til alment praktiserende læge, `2` Udskrevet/afsluttet til praktiserende speciallæge, `3` Udskrevet/afsluttet til eget heldøgnsafsnit eller eget deldøgnsafsnit, `4` Ingen lægelig opfølgning (må kun anvendes for psykiatriske afdelinger), `5` Udskrevet/afsluttet til andet heldøgnsafsnit eller andet deldøgnsafsnit, `6` Udskrevet/afsluttet til ambulatorium, `7` Udeblevet (kun ambulante patienter), `8` Død, `9` Uoplyst, `A` Andet, `B` Udskrevet/afsluttet til eget ambulatorium, `C` Udskrevet/afsluttet til andet ambulatorium, `E` Behandling i udlandet (hvor sygehus beslutter behandling i udlandet), `F` Afsluttet til sygehusafsnit, `G` Afsluttet til sygehusafsnit, venteforløb, `K` Afsluttet til sygehusafsnit (hjemmet), `L` Afsluttet til sygehusafsnit, venteforløb (hjemmet) |
@@ -140,6 +143,7 @@
 What these code systems are:
 
 - []{#cs-lpr_adm-pattype}**`pattype`, Patienttype (LPR2 c_pattype):** The patient's administrative relationship to the hospital. LPR2 only: LPR3 has no equivalent, and the type has to be derived from contact duration plus an acute marker. There are four codes, not six, and three of them changed meaning. Code `1` was Dagpatient until 1986 and Deldoegnspatient from 1987, and then stops entirely at the end of 2001. Code `2` was Natpatient until 1986 and Ambulant from 1987. Code `0` was Heldoegnspatient until 2001 and Indlagt patient from 2002. The register only started using `1`, `2` and `3` in 1994, so before that essentially every contact is `0`. Code `3` was discontinued at the end of 2013, and from 2014 an emergency-room visit arrives as `2` with an acute admission mode in `c_indm`. Reading `2` as outpatient across the whole register therefore mislabels night patients before 1987 and emergency visits after 2013.
+- []{#cs-lpr_adm-sgh}**`sgh`, Sygehuskode (LPR hospital code):** The four-digit code of a hospital in the National Patient Register before LPR3, for example 1301 Rigshospitalet. Private hospitals and clinics have codes too. Hospitals open, close and merge, so each code is valid for a period: 1303 Kommunehospitalet in Copenhagen ran until 2003, and 1309 Bispebjerg og Frederiksberg Hospitaler starts in 2013. DST's list has 840 codes, 354 of them with no end date. The department within the hospital is a separate column.
 - []{#cs-lpr_adm-icd10_sks}**`icd10_sks`, ICD-10, Danish SKS form (D-prefixed):** Diagnosis codes as the patient registers store them: the WHO code with the letter D in front, so WHO's E11 appears as DE11. This is an LPR form, not a property of Danish ICD-10 in general. The cause-of-death registers store the plain WHO code and use `icd10` instead. The D prefix is a Danish addition, not part of the WHO code. Matching WHO codes directly against LPR without allowing for it returns nothing. Do not carry the habit across to the cause-of-death registers: they hold the plain code, so stripping a D there removes the first real character instead.
 - []{#cs-lpr_adm-indm}**`indm`, Indlaeggelsesmaade (LPR2 c_indm):** Whether the contact was acute or planned. Three codes, one of which was discontinued. From 2014 this is what separates an emergency-room visit from an ordinary outpatient one, because `c_pattype` code `3` was discontinued and both arrive as `2`. Code `9` (Uoplyst) stops at the end of 2003, so a missing value after that is genuinely missing rather than coded as unknown.
 - []{#cs-lpr_adm-c_udm}**`c_udm`, Udskrivningsmaade (LPR2 c_udm):** How the contact ended and where the patient went. Only four codes cover the whole register; the rest each have their own window, and the way a discharge to another hospital unit is coded changes completely at the end of 2003. Only codes 1, 8 and 9 reach back to 1987, and 9 stops in 2003. Discharge to another hospital unit is the trap: it was 3, 5, B or C until 2003 or 2004 and becomes F, G, K or L from 2004 onwards. Counting "discharged onwards to hospital" across the whole register therefore needs both sets, and either set alone gives a series with a hole in it. Codes 2, 4, 7 and A only begin in 1995, E in 2002, and K and L in 2006.
@@ -164,6 +168,7 @@ What these code systems are:
 Where these values come from:
 
 - **`pattype`:** [Kodeark for Landspatientregisteret](https://www.esundhed.dk/-/media/Files/Dokumentation/Landspatientregisteret/5_Kodeark_LPR---pdf.ashx), published on [www.esundhed.dk](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5).
+- **`sgh`:** [DST's TIMES page for SGH (value set D282170.TXT_SGH)](https://www.dst.dk/da/Statistik/dokumentation/Times/forebyggelsesregistret/sgh).
 - **`icd10_sks`:** [SKS browser (medinfo.dk)](https://medinfo.dk/sks/brows.php).
 - **`indm`:** [Kodeark for Landspatientregisteret](https://www.esundhed.dk/-/media/Files/Dokumentation/Landspatientregisteret/5_Kodeark_LPR---pdf.ashx), published on [www.esundhed.dk](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5).
 - **`c_udm`:** [Kodeark for Landspatientregisteret](https://www.esundhed.dk/-/media/Files/Dokumentation/Landspatientregisteret/5_Kodeark_LPR---pdf.ashx), published on [www.esundhed.dk](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5).
